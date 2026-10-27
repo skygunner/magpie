@@ -1633,6 +1633,12 @@ func buildResponses(r *Request, model, host string, rejectTemp bool) []byte {
 			v == outputReplay && host != "chatgpt.com" && host != "api.openai.com" || !includeTaken(host, v) {
 			continue
 		}
+		// xAI (Grok) doesn't support output.encrypted_content in include;
+		// it uses reasoning.encrypted_content instead. Drop the unsupported
+		// value rather than sending it and getting a 400 (#3871).
+		if v == "output.encrypted_content" && host == "api.x.ai" {
+			continue
+		}
 		include = append(include, v)
 	}
 	if len(r.Tools) > 0 || r.WebSearch {
