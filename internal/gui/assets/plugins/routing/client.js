@@ -7210,7 +7210,7 @@ function routingPage(part) {
   let tellsFor = null, tellsOf = null;
   const tellOf = (m) => {
     if (!m) return "";
-    if (tellsFor !== groups?.models) { tellsFor = groups?.models; tellsOf = modelTells(tellsFor || [], (x) => x.name || x.id, (x) => x.id, (x) => x.provider || x.providerName || ""); }
+    if (tellsFor !== groups?.models) { tellsFor = groups?.models; tellsOf = modelTells(tellsFor || [], (x) => x.name || x.id, (x) => x.id, () => ""); }
     return tellsOf.get(m.id) || "";
   };
   const modelName = (m) => { const tell = tellOf(m); return (m.name || m.id) + (tell ? " · " + tell : ""); };
@@ -9198,7 +9198,7 @@ function routingPage(part) {
         const n = el("span", "n");
         // its whole name on hover, which a tight row ellipsizes
         const nm = el("span", "", memberName(id));
-        nm.title = memberName(id);
+        nm.title = memberLabel(d, id);
         n.append(nm);
         const out = m && !s && memberOut(d.accounts, id);
         if (m || s) n.append(el("small", "", subOf(id) || drawerOf(id) ? memberNote(id) : [m.providerName, memberAccount(id)?.name, out && t("not allowed in this group")].filter(Boolean).join(" · ")));
