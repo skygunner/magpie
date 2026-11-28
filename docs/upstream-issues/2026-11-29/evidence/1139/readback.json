@@ -1,0 +1,10 @@
+{
+  "id": 7244163572,
+  "html_url": "https://github.com/yetone/magpie/issues/1139#issuecomment-7244163572",
+  "body": "谢谢更新。我复验的是分支目前的 `d4b738dd`（基于 `0ff2c22ec`，晚于评论中的 `44fe592da`）。在隔离配置下，`internal/netproxy`、`internal/settings`、`internal/settingsapi` 整包测试，以及 `TestPluginNoProxyModes`、`TestCoreScriptBudget` 和 Linux `-tags nogui` 构建均通过。这次复验的结论限于该提交和这些检查，尚无实际 VPN 链路验证。",
+  "created_at": "2026-11-28T18:56:05Z",
+  "updated_at": "2026-11-28T18:56:05Z",
+  "author": "skygunner",
+  "author_id": 84759,
+  "sha256": "7991dfb189f15424742c72c499ab0e4bce1f34b7c85b8009c6d03940806c0dde"
+}

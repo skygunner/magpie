@@ -1,0 +1,1 @@
+谢谢更新。我复验的是分支目前的 `d4b738dd`（基于 `0ff2c22ec`，晚于评论中的 `44fe592da`）。在隔离配置下，`internal/netproxy`、`internal/settings`、`internal/settingsapi` 整包测试，以及 `TestPluginNoProxyModes`、`TestCoreScriptBudget` 和 Linux `-tags nogui` 构建均通过。这次复验的结论限于该提交和这些检查，尚无实际 VPN 链路验证。

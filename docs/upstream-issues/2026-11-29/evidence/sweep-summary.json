@@ -1,0 +1,557 @@
+{
+  "watermark": "2026-11-28T03:17:19Z",
+  "counts": {
+    "issues": 357,
+    "comments": 990,
+    "timeline": 3252,
+    "open": 310,
+    "new_comment": 9,
+    "referenced": 12,
+    "closed": 47,
+    "cross-referenced": 23,
+    "known_reply": 3,
+    "comment_counter_mismatch": 2
+  },
+  "missing_issues": [],
+  "active": [
+    {
+      "n": 1139,
+      "lang": "zh",
+      "state": "open",
+      "events": [
+        {
+          "kind": "new_comment",
+          "id": 7235230531,
+          "url": "https://github.com/yetone/magpie/issues/1139#issuecomment-7235230531",
+          "author": "comicchang",
+          "when": "2026-11-28T06:20:17Z"
+        },
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "59c71d4a0f46af3821bdce2b19c383b5053db036",
+          "commit_url": "https://api.github.com/repos/comicchang/magpie/commits/59c71d4a0f46af3821bdce2b19c383b5053db036",
+          "when": "2026-11-28T06:20:29Z"
+        },
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "47f273ec45d605446837af85e8d872818a4f9040",
+          "commit_url": "https://api.github.com/repos/comicchang/magpie/commits/47f273ec45d605446837af85e8d872818a4f9040",
+          "when": "2026-11-28T16:26:07Z"
+        }
+      ]
+    },
+    {
+      "n": 2008,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8069",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T08:11:02Z"
+        }
+      ]
+    },
+    {
+      "n": 2207,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8040",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T04:21:32Z"
+        },
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "494c7478d0eacc5eaa2bd958563f78d86d5857cf",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/494c7478d0eacc5eaa2bd958563f78d86d5857cf",
+          "when": "2026-11-28T12:57:45Z"
+        },
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "when": "2026-11-28T14:13:01Z"
+        }
+      ]
+    },
+    {
+      "n": 2301,
+      "lang": "zh",
+      "state": "open",
+      "events": [
+        {
+          "kind": "known_reply",
+          "id": 7233183274,
+          "url": "https://github.com/yetone/magpie/issues/2301#issuecomment-7233183274",
+          "author": "skygunner",
+          "when": "2026-11-28T03:34:19Z"
+        },
+        {
+          "kind": "new_comment",
+          "id": 7233398713,
+          "url": "https://github.com/yetone/magpie/issues/2301#issuecomment-7233398713",
+          "author": "NkAntony777",
+          "when": "2026-11-28T03:48:15Z"
+        }
+      ]
+    },
+    {
+      "n": 2949,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "be235c22bd34265e1229dd011095ee06dea65949",
+          "commit_url": "https://api.github.com/repos/yetone/magpie/commits/be235c22bd34265e1229dd011095ee06dea65949",
+          "when": "2026-11-28T14:41:42Z"
+        }
+      ]
+    },
+    {
+      "n": 3147,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8084",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T11:26:23Z"
+        }
+      ]
+    },
+    {
+      "n": 3152,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "cc6057db7e107455d0b273e8747c7b027fd36e00",
+          "commit_url": "https://api.github.com/repos/yetone/magpie/commits/cc6057db7e107455d0b273e8747c7b027fd36e00",
+          "when": "2026-11-28T07:25:49Z"
+        }
+      ]
+    },
+    {
+      "n": 3213,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "known_reply",
+          "id": 7233183088,
+          "url": "https://github.com/yetone/magpie/issues/3213#issuecomment-7233183088",
+          "author": "skygunner",
+          "when": "2026-11-28T03:34:18Z"
+        }
+      ]
+    },
+    {
+      "n": 3254,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "new_comment",
+          "id": 7239350818,
+          "url": "https://github.com/yetone/magpie/issues/3254#issuecomment-7239350818",
+          "author": "L0NE-6",
+          "when": "2026-11-28T12:37:05Z"
+        }
+      ]
+    },
+    {
+      "n": 3352,
+      "lang": "zh",
+      "state": "open",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "0bad4cd8bb6a914fbd31713ed400a5b696a65f05",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/0bad4cd8bb6a914fbd31713ed400a5b696a65f05",
+          "when": "2026-11-28T16:17:58Z"
+        }
+      ]
+    },
+    {
+      "n": 3358,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "5cc0221b25da9f48fd6f0d6f075513ba1829139c",
+          "commit_url": "https://api.github.com/repos/suisanpiaofeng/magpie-seu-chat/commits/5cc0221b25da9f48fd6f0d6f075513ba1829139c",
+          "when": "2026-11-28T06:01:32Z"
+        }
+      ]
+    },
+    {
+      "n": 3392,
+      "lang": "zh",
+      "state": "open",
+      "events": [
+        {
+          "kind": "known_reply",
+          "id": 7233182879,
+          "url": "https://github.com/yetone/magpie/issues/3392#issuecomment-7233182879",
+          "author": "skygunner",
+          "when": "2026-11-28T03:34:17Z"
+        },
+        {
+          "kind": "new_comment",
+          "id": 7239261609,
+          "url": "https://github.com/yetone/magpie/issues/3392#issuecomment-7239261609",
+          "author": "L0NE-6",
+          "when": "2026-11-28T12:29:21Z"
+        }
+      ]
+    },
+    {
+      "n": 3547,
+      "lang": "en",
+      "state": "closed",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "when": "2026-11-28T14:13:00Z"
+        }
+      ]
+    },
+    {
+      "n": 3549,
+      "lang": "en",
+      "state": "closed",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "when": "2026-11-28T14:13:00Z"
+        }
+      ]
+    },
+    {
+      "n": 3632,
+      "lang": "zh",
+      "state": "closed",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8086",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T11:34:54Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8090",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T12:10:44Z"
+        },
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "when": "2026-11-28T14:13:00Z"
+        }
+      ]
+    },
+    {
+      "n": 3680,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": null,
+          "pr": false,
+          "commit": "6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "commit_url": "https://api.github.com/repos/qq01-hub/magpie/commits/6a33e23c28ec530e97e469fbdbc1b68aeb0819d6",
+          "when": "2026-11-28T14:13:00Z"
+        }
+      ]
+    },
+    {
+      "n": 3690,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8086",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T11:34:54Z"
+        }
+      ]
+    },
+    {
+      "n": 3722,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8086",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T11:34:54Z"
+        }
+      ]
+    },
+    {
+      "n": 3909,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8027",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T05:27:02Z"
+        }
+      ]
+    },
+    {
+      "n": 4137,
+      "lang": "zh",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8129",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T17:13:11Z"
+        }
+      ]
+    },
+    {
+      "n": 4258,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "new_comment",
+          "id": 7239351308,
+          "url": "https://github.com/yetone/magpie/issues/4258#issuecomment-7239351308",
+          "author": "L0NE-6",
+          "when": "2026-11-28T12:37:07Z"
+        },
+        {
+          "kind": "new_comment",
+          "id": 7241356488,
+          "url": "https://github.com/yetone/magpie/issues/4258#issuecomment-7241356488",
+          "author": "skygunner",
+          "when": "2026-11-28T15:17:44Z"
+        }
+      ]
+    },
+    {
+      "n": 4872,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/6641",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T17:45:31Z"
+        }
+      ]
+    },
+    {
+      "n": 5150,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8040",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T04:21:32Z"
+        }
+      ]
+    },
+    {
+      "n": 5239,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8080",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T12:33:12Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8072",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T12:33:28Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/5263",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T12:33:43Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8070",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T13:02:25Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8061",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T14:17:19Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8089",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T14:17:39Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/6990",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T14:18:13Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8088",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T14:40:52Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8053",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T14:41:12Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8086",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T15:03:21Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8090",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T15:03:41Z"
+        },
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8104",
+          "pr": false,
+          "commit": null,
+          "commit_url": null,
+          "when": "2026-11-28T16:57:59Z"
+        }
+      ]
+    },
+    {
+      "n": 5435,
+      "lang": "en",
+      "state": "open",
+      "events": [
+        {
+          "kind": "new_comment",
+          "id": 7240886049,
+          "url": "https://github.com/yetone/magpie/issues/5435#issuecomment-7240886049",
+          "author": "L0NE-6",
+          "when": "2026-11-28T14:43:40Z"
+        },
+        {
+          "kind": "new_comment",
+          "id": 7240900149,
+          "url": "https://github.com/yetone/magpie/issues/5435#issuecomment-7240900149",
+          "author": "L0NE-6",
+          "when": "2026-11-28T14:44:50Z"
+        },
+        {
+          "kind": "new_comment",
+          "id": 7241447319,
+          "url": "https://github.com/yetone/magpie/issues/5435#issuecomment-7241447319",
+          "author": "skygunner",
+          "when": "2026-11-28T15:24:47Z"
+        }
+      ]
+    }
+  ]
+}

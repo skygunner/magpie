@@ -1,0 +1,10 @@
+{
+  "id": 7244138305,
+  "html_url": "https://github.com/yetone/magpie/issues/3392#issuecomment-7244138305",
+  "body": "补充更正：这条仍是开放状态。v0.1.4972 包含两项已验证的请求侧修复：`c1cd20407` 补齐 xAI 工具 schema 的 `required`，`8ff20ada7` 处理 Messages 和 Chat 的非空 stop 参数。维护者记录的是模拟上游和 CI 验证。目前没有更新后的真实 xAI 样本可以判断原报的 400 和 422 是否都消失，因此还无法给出三种结果中的任何一种。\n\n#8011 仍单独跟踪流式事件可能缺 `index` 的情况，当前也没有原始 SSE 证据把它和这里的 422 联系起来。",
+  "created_at": "2026-11-28T18:54:04Z",
+  "updated_at": "2026-11-28T18:54:04Z",
+  "author": "skygunner",
+  "author_id": 84759,
+  "sha256": "03a7bc731c635014798d8d63fc05071da2cdfdf759b3060cb981a5a9bf042d0c"
+}

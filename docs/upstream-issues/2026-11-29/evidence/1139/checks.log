@@ -1,0 +1,22 @@
+ok  	github.com/yetone/magpie/internal/netproxy	9.580s
+ok  	github.com/yetone/magpie/internal/settings	1.404s
+ok  	github.com/yetone/magpie/internal/settingsapi	0.054s
+Core tests exit 0
+=== RUN   TestPluginNoProxyModes
+2026/11/29 04:55:19 plugin: host starts with HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NODE_EXTRA_CA_CERTS=/home/vincenty/.local/share/magpie/trust/docker1.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/home/vincenty/.local/share/magpie/trust/docker1.crt
+2026/11/29 04:55:19 plugin: the proxy moved, from HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 to HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1 MAGPIE_NO_PROXY_MODE=none; a new host takes over
+2026/11/29 04:55:19 plugin: host starts with HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1 NODE_EXTRA_CA_CERTS=/home/vincenty/.local/share/magpie/trust/docker1.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/home/vincenty/.local/share/magpie/trust/docker1.crt
+2026/11/29 04:55:19 plugin: the proxy moved, from HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1 MAGPIE_NO_PROXY_MODE=none to HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1,198.51.100.0/24,.local MAGPIE_NO_PROXY_MODE=198.51.100.0/24, *.local; a new host takes over
+2026/11/29 04:55:19 plugin: host starts with HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1,198.51.100.0/24,.local NODE_EXTRA_CA_CERTS=/home/vincenty/.local/share/magpie/trust/docker1.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/home/vincenty/.local/share/magpie/trust/docker1.crt
+2026/11/29 04:55:19 plugin: the proxy moved, from HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1,198.51.100.0/24,.local MAGPIE_NO_PROXY_MODE=198.51.100.0/24, *.local to HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1,10.0.0.20/32,.local MAGPIE_NO_PROXY_MODE=10.0.0.20/32, *.local; a new host takes over
+2026/11/29 04:55:19 plugin: host starts with HTTPS_PROXY=http://127.0.0.1:37619 HTTP_PROXY=http://127.0.0.1:37619 NO_PROXY=localhost,127.0.0.1,::1,10.0.0.20/32,.local NODE_EXTRA_CA_CERTS=/home/vincenty/.local/share/magpie/trust/docker1.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/home/vincenty/.local/share/magpie/trust/docker1.crt
+--- PASS: TestPluginNoProxyModes (0.16s)
+PASS
+ok  	github.com/yetone/magpie/internal/plugin	0.193s
+Plugin tests exit 0
+=== RUN   TestCoreScriptBudget
+--- PASS: TestCoreScriptBudget (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/gui	0.048s
+Budget test exit 0
+Build exit 0
