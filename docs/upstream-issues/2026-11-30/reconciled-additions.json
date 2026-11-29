@@ -1,0 +1,11 @@
+[
+  {"n":3948,"evidence":"fix/request-protocol-visibility: 56eb1ba11, 171e12415; PATCHES.md; fork tag 0.1.5066-p2","scope":"protocol diagnostics"},
+  {"n":3476,"evidence":"0b8271889; issuecomment-6481411943","scope":"redraw scrolling assertion"},
+  {"n":3479,"evidence":"18fd2bbc7; issuecomment-6585199920","scope":"ResizeObserver notification; maintainer rejected"},
+  {"n":3501,"evidence":"fix/gui-fixtures-3295: 0ca5ca1e4, 2fb297ebc","scope":"Usage tab test fixture"},
+  {"n":4715,"evidence":"fix/gui-fixtures-3295: f8eca1920, 7d3efe849","scope":"simulate macOS in Linux sidebar animation fixtures"},
+  {"n":3579,"evidence":"fix/panel-plugins-discover: 41660bb2b; upstream ef9cd2fd6, v0.1.2181; issuecomment-6517921672","scope":"tray Plugins Discover entry; upstream alternative"},
+  {"n":5332,"evidence":"575d7bda3; upstream 331f4a139","scope":"comment scanning; upstream alternative"},
+  {"n":5426,"evidence":"575d7bda3; upstream 331f4a139","scope":"comment scanning; upstream alternative"},
+  {"n":5482,"evidence":"575d7bda3; upstream 331f4a139","scope":"comment scanning; upstream alternative"}
+]
