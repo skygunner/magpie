@@ -18,7 +18,7 @@ on the `integration/nightly` branch.
 
 ## Current production image
 
-`0.1.4984-p1` and `latest` point to the same accepted image. The upstream base is [v0.1.4984](https://github.com/yetone/magpie/releases/tag/v0.1.4984). [Exact build source](https://github.com/skygunner/magpie/commit/ced88b9d5567db1cd7580cee677aac5eb0a03377).
+`0.1.5066-p2` and `latest` point to the same accepted image. The upstream base is [v0.1.5066](https://github.com/yetone/magpie/releases/tag/v0.1.5066). [Exact build source](https://github.com/skygunner/magpie/commit/1dd02b62197a107ae1638661b103e60d5f9b6d5a).
 
 ### Hotfixes carried in this image
 
@@ -37,7 +37,7 @@ on the `integration/nightly` branch.
 | [#3624](https://github.com/yetone/magpie/issues/3624) · Usage navigation | Reveal the selected trace and its routing story when opening a request from Usage. |
 | [#4385](https://github.com/yetone/magpie/issues/4385) · Interrupted wheel scrolling | Restore the full interrupted pixel-wheel step from its original position in the WebKit UI. |
 | [Fork PR #2](https://github.com/skygunner/magpie/pull/2) · Slow first token | Back off the affected model on the same account or key from its first missed streaming deadline. The first rest is one minute, doubling up to one hour. Provider opt-outs and lower caps still apply. |
-| [Fork commit b3cbe9e7c](https://github.com/skygunner/magpie/commit/b3cbe9e7c) · Patched build versions | Compare a fork build such as `0.1.4984-p1` with upstream releases using its base version, including release-note ranges. This fork-specific change is tracked by commit. |
+| [Fork commit b3cbe9e7c](https://github.com/skygunner/magpie/commit/b3cbe9e7c) · Patched build versions | Compare a fork build such as `0.1.5066-p2` with upstream releases using its base version, including release-note ranges. This fork-specific change is tracked by commit. |
 
 The separate Cloudflare Workers AI plugin is installed in the persistent volume. Its [plugin PR #366](https://github.com/magpie-community/plugins/pull/366) is tracked separately from the image. The [fork manifest](https://github.com/skygunner/magpie/blob/integration/nightly/PATCHES.md) records retained, suspended and absorbed patches.
 
