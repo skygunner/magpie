@@ -1,0 +1,8 @@
+=== RUN   TestClaudePlanShownTakesTheNewerNameOverAStaleTier
+    claude_plan_shown_test.go:16: claudePlanShown("pro", "default", "max") = "pro", want "max"
+    claude_plan_shown_test.go:16: claudePlanShown("pro", "pro", "max") = "pro", want "max"
+    claude_plan_shown_test.go:16: claudePlanShown("pro", "default", "ultra") = "pro", want "ultra"
+--- FAIL: TestClaudePlanShownTakesTheNewerNameOverAStaleTier (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/provider	0.081s
+FAIL

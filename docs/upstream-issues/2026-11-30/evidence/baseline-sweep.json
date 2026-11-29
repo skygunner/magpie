@@ -1,0 +1,136 @@
+{
+  "watermark": "2026-11-28T18:51:49Z",
+  "counts": {
+    "issues": 357,
+    "comments": 993,
+    "timeline": 3259,
+    "state_open": 310,
+    "state_closed": 47,
+    "known_reply": 3,
+    "cross-referenced": 1,
+    "referenced": 3
+  },
+  "active": [
+    {
+      "n": 1139,
+      "lang": "zh",
+      "state": "open",
+      "title": "[Bug] 更新最新版本后“自动跟随系统代理”失效，导致上游请求 502 超时",
+      "events": [
+        {
+          "kind": "known_reply",
+          "id": 7244163572,
+          "url": "https://github.com/yetone/magpie/issues/1139#issuecomment-7244163572",
+          "author": "skygunner",
+          "at": "2026-11-28T18:56:05Z"
+        }
+      ]
+    },
+    {
+      "n": 2301,
+      "lang": "zh",
+      "state": "open",
+      "title": "[bug] 在会话不显示 MiniMax Code 的会话",
+      "events": [
+        {
+          "kind": "known_reply",
+          "id": 7244138610,
+          "url": "https://github.com/yetone/magpie/issues/2301#issuecomment-7244138610",
+          "author": "skygunner",
+          "at": "2026-11-28T18:54:05Z"
+        }
+      ]
+    },
+    {
+      "n": 3392,
+      "lang": "zh",
+      "state": "open",
+      "title": "「bug」　调用x.ai的bug，claude调用400错误、codex调用422错误",
+      "events": [
+        {
+          "kind": "known_reply",
+          "id": 7244138305,
+          "url": "https://github.com/yetone/magpie/issues/3392#issuecomment-7244138305",
+          "author": "skygunner",
+          "at": "2026-11-28T18:54:04Z"
+        }
+      ]
+    },
+    {
+      "n": 2838,
+      "lang": "en",
+      "state": "open",
+      "title": "[Bug] Claude subscription upgraded to Max still displays as Pro plan",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "url": "https://github.com/yetone/magpie/issues/8150",
+          "pr": false,
+          "commit": null,
+          "at": "2026-11-29T03:22:59Z"
+        }
+      ]
+    },
+    {
+      "n": 3656,
+      "lang": "zh",
+      "state": "closed",
+      "title": "[Bug] 账号打码遮蔽自定义别名，并误遮蔽套餐名称",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": "https://api.github.com/repos/yetone/magpie/commits/933fcc23f4d5357e1abe8da1a72724995c7d2a2a",
+          "pr": false,
+          "commit": "933fcc23f4d5357e1abe8da1a72724995c7d2a2a",
+          "at": "2026-11-29T07:42:20Z"
+        }
+      ]
+    },
+    {
+      "n": 3745,
+      "lang": "en",
+      "state": "closed",
+      "title": "[Bug] Library write-failure banner cannot be dismissed or collapsed",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": "https://api.github.com/repos/yetone/magpie/commits/ffc12fa96041fcd83f8f392ce515dece4345f664",
+          "pr": false,
+          "commit": "ffc12fa96041fcd83f8f392ce515dece4345f664",
+          "at": "2026-11-29T07:57:29Z"
+        }
+      ]
+    },
+    {
+      "n": 5290,
+      "lang": "en",
+      "state": "open",
+      "title": "test: Library subprocess fixtures fail the temporary HOME check on Linux",
+      "events": [
+        {
+          "kind": "referenced",
+          "url": "https://api.github.com/repos/qq01-hub/magpie/commits/76843ba7ff792c2d0e38066caba4b604c4a80b3b",
+          "pr": false,
+          "commit": "76843ba7ff792c2d0e38066caba4b604c4a80b3b",
+          "at": "2026-11-28T19:08:48Z"
+        }
+      ]
+    }
+  ],
+  "discrepancies": [
+    [
+      2744,
+      2,
+      1,
+      1,
+      true
+    ],
+    [
+      3621,
+      0,
+      1,
+      1,
+      true
+    ]
+  ]
+}

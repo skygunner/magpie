@@ -1,0 +1,6 @@
+=== RUN   TestClaudePlanShownTakesTheNewerNameOverAStaleTier
+--- PASS: TestClaudePlanShownTakesTheNewerNameOverAStaleTier (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/provider	0.074s
+tests exit=0
+build exit=0

@@ -1,0 +1,240 @@
+[
+  {
+    "n": 3512,
+    "title": "agent: Claude Code's first write in a fresh magpie takes a #1985 proxy for a relay (a CLI pick writes 127.0.0.1 over it, Disconnect forgets the user's endpoint)",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3512",
+    "branches": [
+      {
+        "branch": "fix/3512-first-write-waits",
+        "sha": "1b6961621c954bb4f14d4c13f9c48bac751b9a4c"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "claude: a write waits for magpie's answer at a proxy before it keeps …",
+      "url": "https://github.com/skygunner/magpie/commit/1b6961621c954bb4f14d4c13f9c48bac751b9a4c"
+    }
+  },
+  {
+    "n": 3847,
+    "title": "routing: a free seat inside a nested group loses its free flag, and its row reads \"100% used\" again",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3847",
+    "branches": [
+      {
+        "branch": "fix/3847-nested-free-seat",
+        "sha": "198934f5e67e6ffdb0862618f737103389126bfa"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "routing: a free seat inside a nested group keeps its free flag (#3847)",
+      "url": "https://github.com/skygunner/magpie/commit/198934f5e67e6ffdb0862618f737103389126bfa"
+    }
+  },
+  {
+    "n": 3852,
+    "title": "ZCode takeover writes variants/defaultVariant into the reasoning config — ZCode 3.12.3 reads levels/defaultLevel/providerOptionsByLevel, so it never sends `thinking`",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3852",
+    "branches": [
+      {
+        "branch": "fix/3852-zcode-reasoning-config",
+        "sha": "8dd2bbaeacc4a0c5cbe5be844b134da67c6f482c"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "agent: ZCode's models carry the reasoning schema ZCode 3.12.3 reads (…",
+      "url": "https://github.com/skygunner/magpie/commit/8dd2bbaeacc4a0c5cbe5be844b134da67c6f482c"
+    }
+  },
+  {
+    "n": 3858,
+    "title": "gui tests: icon-tile red on main f0ffee34c: penguin-color is solid but not in the tile rule",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3858",
+    "branches": [
+      {
+        "branch": "fix/3858-icon-tile-rule",
+        "sha": "8644ddcb2a0bd4c6d689ee5601273ae8a349bc82"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "gui: the tile rule names the PWA's icons and PenguinHarness's logo (#…",
+      "url": "https://github.com/skygunner/magpie/commit/8644ddcb2a0bd4c6d689ee5601273ae8a349bc82"
+    }
+  },
+  {
+    "n": 3860,
+    "title": "pii: TestLongTextKeepsPiecesWhenStopped red in a full suite: the fake pf-serve's first request comes after waitFor's 10s bar",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3860",
+    "branches": [
+      {
+        "branch": "fix/3860-pii-flaky-test",
+        "sha": "50be2d633d9347abe8a21f4ab56ac0d6464a5de4"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "pii: increase waitFor timeout to 30s for slow machines (#3860)",
+      "url": "https://github.com/skygunner/magpie/commit/50be2d633d9347abe8a21f4ab56ac0d6464a5de4"
+    }
+  },
+  {
+    "n": 3867,
+    "title": "gateway: Kimi types an untyped enum beside items from its values (string), as Gemini did",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3867",
+    "branches": [
+      {
+        "branch": "fix/3867-kimi-untyped-enum",
+        "sha": "ef025ea6c8f7db8e37f042387648327ab6d49bcf"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "gateway: Kimi types an untyped schema with items as an array, not its…",
+      "url": "https://github.com/skygunner/magpie/commit/ef025ea6c8f7db8e37f042387648327ab6d49bcf"
+    }
+  },
+  {
+    "n": 3868,
+    "title": "Codex 重新开启接管后显示“已接入”，但主连接未恢复",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3868",
+    "branches": [
+      {
+        "branch": "fix/3868-reenable-openai-base-url",
+        "sha": "30c692d738ef6aa057ee045f9300a2db96f5e14b"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "agent: reconnect requires the main connection, not just auxiliaries (…",
+      "url": "https://github.com/skygunner/magpie/commit/30c692d738ef6aa057ee045f9300a2db96f5e14b"
+    }
+  },
+  {
+    "n": 3871,
+    "title": "[Bug] Codex 桌面端 + Grok 4.7（SuperGrok）必现 400：Argument not supported: \"output.encrypted_content\" in \"include\" field",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3871",
+    "branches": [
+      {
+        "branch": "fix/3871-grok-encrypted-content",
+        "sha": "f9fa94c54725ac7b0740b47881d50bd16cf4d672"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "gateway: drop output.encrypted_content from include for xAI (Grok) (#…",
+      "url": "https://github.com/skygunner/magpie/commit/f9fa94c54725ac7b0740b47881d50bd16cf4d672"
+    }
+  },
+  {
+    "n": 3883,
+    "title": "OpenCode 2 shows a stale model list: models added in magpie land in the v1 `provider` block, while OpenCode 2 reads `providers`",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3883",
+    "branches": [
+      {
+        "branch": "fix/3883-opencode2-stale-models",
+        "sha": "356c3f3278b0b71dac8ec9cee4b0e1bdc65b1dd5"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "agent: OpenCode 2's providers block is now refreshed on sync (#3883)",
+      "url": "https://github.com/skygunner/magpie/commit/356c3f3278b0b71dac8ec9cee4b0e1bdc65b1dd5"
+    }
+  },
+  {
+    "n": 3884,
+    "title": "tests: TestFolderVarsAreListed red on main since e4552cca9: CARGO_HOME isn't in agentenv.Vars",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3884",
+    "branches": [
+      {
+        "branch": "fix/3884-folder-vars-listed",
+        "sha": "2638e5cf4b97528372b6c3c31eaf41d1adb4211d"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "agentenv: add CARGO_HOME to sandbox-cleared variables (#3884)",
+      "url": "https://github.com/skygunner/magpie/commit/2638e5cf4b97528372b6c3c31eaf41d1adb4211d"
+    }
+  },
+  {
+    "n": 3887,
+    "title": "[Bug] 包含联网搜索（web_search_call）历史的 Codex 会话在跨账号路由或 Affinity 冷却切换后必现 invalid_encrypted_content 400",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3887",
+    "branches": [
+      {
+        "branch": "fix/3887-web-search-call-encrypted",
+        "sha": "f4f122766ddbabe00d956cf752b5fdbc0227de1f"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "gateway: strip web_search_call.encrypted_content when switching accou…",
+      "url": "https://github.com/skygunner/magpie/commit/f4f122766ddbabe00d956cf752b5fdbc0227de1f"
+    }
+  },
+  {
+    "n": 3894,
+    "title": "[bug] 接入 magpie 后 Claude Desktop 与 Codex 的中文 UI 丢失",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3894",
+    "branches": [
+      {
+        "branch": "fix/3894-chinese-ui-lost",
+        "sha": "3861da37204378bae74444da990c9aa4ce0380a9"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "agent: preserve user's TOML keys when writing Codex config (#3894)",
+      "url": "https://github.com/skygunner/magpie/commit/3861da37204378bae74444da990c9aa4ce0380a9"
+    }
+  },
+  {
+    "n": 3897,
+    "title": "gui: i18n-keys \"a plugin's words are its own\" red on main since 7f827b3b0 (\"Runs as\" in claude_code_cli.go)",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3897",
+    "branches": [
+      {
+        "branch": "fix/3897-runs-as-i18n",
+        "sha": "161b13a1e8ea37f964479eba35baf75c99183710"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "gui: i18n-keys reads no comment as a word another page says (#3897)",
+      "url": "https://github.com/skygunner/magpie/commit/161b13a1e8ea37f964479eba35baf75c99183710"
+    }
+  },
+  {
+    "n": 3902,
+    "title": "plugins: the \"Serves\" chip cannot name a vendor magpie never had as a built-in",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3902",
+    "branches": [
+      {
+        "branch": "fix/3902-plugin-serves-chip",
+        "sha": "377acedb4f8ec4bafb4e40e4d921e9f459f7c9b5"
+      }
+    ],
+    "lang": null,
+    "branch_head": {
+      "messageHeadline": "gui: the plugin row's Serves chip reads the plugin's declared carries…",
+      "url": "https://github.com/skygunner/magpie/commit/377acedb4f8ec4bafb4e40e4d921e9f459f7c9b5"
+    }
+  }
+]

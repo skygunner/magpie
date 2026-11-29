@@ -1,0 +1,10 @@
+{
+  "id": 7260314083,
+  "html_url": "https://github.com/yetone/magpie/issues/2838#issuecomment-7260314083",
+  "body": "A follow-up from #8150 clarifies the remaining Pro-to-Max case. In the sanitized Max 5x sample, the saved account’s `.claude.json` contains `oauthAccount.organizationRateLimitTier: \"default_claude_max_5x\"`, with no `planDisplayName`, while `.credentials.json` still says `pro` and `default_claude_ai`. The shipped credential-tier fix (`108b72ee`) cannot use that newer profile tier.\n\nI checked the community candidate at `c8fc962`. Its six-case plan-name test passes, fails in three cases with the implementation reverted, and the Linux `nogui` build passes. That patch covers a profile with a recognized display name. The reported Max 5x sample has no such name, so its profile tier still needs to be read from the same saved account and covered by a regression fixture. I did not test against a live Claude account.",
+  "created_at": "2026-11-29T18:13:39Z",
+  "updated_at": "2026-11-29T18:13:39Z",
+  "author": "skygunner",
+  "author_id": 84759,
+  "sha256": "499700c195d8b2632e72bec08d5206dfe7f4d327b6aac956cd2d2cc8f18a302b"
+}
