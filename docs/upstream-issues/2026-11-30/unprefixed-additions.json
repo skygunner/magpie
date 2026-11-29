@@ -1,0 +1,121 @@
+[
+  {
+    "n": 7668,
+    "title": "Gateway: Hermes streaming fails on Raccoon SenseNova Flash when assistant history carries both reasoning fields",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/7668",
+    "branches": [
+      {
+        "branch": "fix/raccoon-hermes-reasoning-replay",
+        "sha": "827ff42e2895f61bae622969e6bedec1d6157a91"
+      }
+    ],
+    "comments": 4,
+    "timeline": 6,
+    "evidence_comment": 7132371102,
+    "comment_activity": [],
+    "timeline_activity": []
+  },
+  {
+    "n": 7864,
+    "title": "Chat relay forwards reasoning carry suffix in tool call IDs, exceeding upstream 64-character limit",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/7864",
+    "branches": [
+      {
+        "branch": "fix/chat-reasoning-carry-id",
+        "sha": "f4abd987e5abfd0eb787ad1169318a2ad15d8d95"
+      }
+    ],
+    "comments": 1,
+    "timeline": 2,
+    "evidence_comment": 7192017127,
+    "comment_activity": [],
+    "timeline_activity": []
+  },
+  {
+    "n": 7867,
+    "title": "OpenAI API group members reject custom temperature on GPT-6 Luna and GPT-6.1 Terra reasoning turns",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/7867",
+    "branches": [
+      {
+        "branch": "fix/openai-reasoning-temperature",
+        "sha": "8ee26c723f6962f8a4bfe5cae61cd471b4cfbd82"
+      }
+    ],
+    "comments": 1,
+    "timeline": 2,
+    "evidence_comment": 7192620987,
+    "comment_activity": [],
+    "timeline_activity": []
+  },
+  {
+    "n": 8028,
+    "title": "Group routing selects Raccoon GLM Flash for json_schema requests it rejects",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/8028",
+    "branches": [
+      {
+        "branch": "fix/raccoon-schema-route",
+        "sha": "ba92ede7e8352f81a7c89c8e4c6ccd66986774c3"
+      }
+    ],
+    "comments": 1,
+    "timeline": 2,
+    "evidence_comment": 7225160194,
+    "comment_activity": [],
+    "timeline_activity": []
+  },
+  {
+    "n": 3540,
+    "title": "masking: put-back counts and sent text live only in the gateway process's memory",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3540",
+    "branches": [
+      {
+        "branch": "fix/masking-insights-records",
+        "sha": "ee66ac406c209e96b511fe7beb334a02d2ea7525"
+      }
+    ],
+    "comments": 0,
+    "timeline": 0,
+    "evidence_comment": null,
+    "comment_activity": [],
+    "timeline_activity": []
+  },
+  {
+    "n": 3305,
+    "title": "[Bug] Retired model output limit blocks provider Save, even after deselecting all models",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/3305",
+    "branches": [
+      {
+        "branch": "fix/retired-model-output-save",
+        "sha": "5e68f183332497ce8b4509aa71e48eed4d98c7a6"
+      }
+    ],
+    "comments": 3,
+    "timeline": 13,
+    "evidence_comment": 6352280557,
+    "comment_activity": [],
+    "timeline_activity": []
+  },
+  {
+    "n": 3037,
+    "title": "WorkBuddy AI 国际版生图模型位于 /v3/config 的 data.modelPromotions，主程序仅读取 data.models 导致模型缺失",
+    "state": "closed",
+    "url": "https://github.com/yetone/magpie/issues/3037",
+    "branches": [
+      {
+        "branch": "fix/workbuddy-model-promotions",
+        "sha": "ceeb8b2541ee79d835169f1e4a428c039963d9fc"
+      }
+    ],
+    "comments": 1,
+    "timeline": 2,
+    "evidence_comment": 6288698571,
+    "comment_activity": [],
+    "timeline_activity": []
+  }
+]

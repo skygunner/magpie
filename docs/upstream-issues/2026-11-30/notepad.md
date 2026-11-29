@@ -13,3 +13,7 @@ Completed the interrupted 2026-11-29 sweep after resuming the missing requests. 
 - The baseline had three already recorded replies in the overlap window, one issue cross-reference and three commit references, with no new closures, reopens or linked PRs. Both comment endpoints agreed on the visible IDs for #2744 and #3621 despite issue-counter differences. [Baseline evidence](evidence/baseline-sweep.json)
 
 Git HTTPS certificate verification failed. Remote refs and docs were verified through the authenticated GitHub API, which also published the documentation with an expected-head check. Local certificate verification remained enabled. The original working tree's staged and unstaged changes were left in place.
+
+## Additional reconciliation of unnumbered branches
+
+Seven more upstream issues were matched to unnumbered fork fix branches using delivery records or commit history: #7668, #7864, #7867, #8028, #3540, #3305 and #3037. Their issue details and complete comment and timeline pages were fetched in the follow-up pass, with no missing payloads and no activity after the previous watermark. The total checked is **378 issues** and 1,134 payloads. #3540 has a fork patch but no issue reply; #3305 and #3037 already have upstream disposition, so retain their mappings without reopening the work. [Unnumbered branch mappings](inventory-unnumbered-additions.json)
