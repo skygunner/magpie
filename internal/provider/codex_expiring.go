@@ -138,8 +138,7 @@ func (e *expiringResets) check(user string, now time.Time, look func() ([]QuotaW
 		e.next[key] = now.Add(resetExpiryClose)
 		return ResetOutcome{}, nil
 	}
-	q := SubscriptionQuota{Windows: windows}
-	at := expiringResetSpent(until, now, usedUp(q, now), BackAt(q, now))
+	at := expiringResetSpent(until, now, false, time.Time{})
 	if at.IsZero() || at.After(now) || !windowsUsed(windows) {
 		// not yet, or nothing to start again yet: the account may be used,
 		// or held up, before it runs out; or out of the days set for a
@@ -211,21 +210,19 @@ func (e *expiringResets) wake(now time.Time) time.Duration {
 
 // expiringResetSpent is when a reset that runs out at until is spent by
 // itself (check, when the account's windows have been used by then):
-// resetLead before it runs out, or now once that has passed; now
-// too when the account is stopped (a window that stops it used up) and
-// back, when it is free again (zero: not known), isn't before then — what
-// the windows have left can't be used before the reset is spent anyway,
-// and spending it frees the account. Zero when it has run out already,
-// or when it has more or fewer days left then than the user lets a reset
-// used by itself have (settings' ResetDays; shangyuan0818 on X): it is
-// never spent by itself. Routing goes by the same time
-// (Allowance.Restarts; #717, #718), so the two can't drift apart.
-func expiringResetSpent(until, now time.Time, stopped bool, back time.Time) time.Time {
+// resetLead before it runs out, or now once that has passed. An exhausted
+// window and its predicted recovery time do not bring the spend forward
+// (#2078, #3417). Zero when it has run out already, or when it has more or
+// fewer days left then than the user lets a reset used by itself have
+// (settings' ResetDays; shangyuan0818 on X): it is never spent by itself.
+// Routing goes by the same time (Allowance.Restarts; #717, #718), so the
+// two can't drift apart.
+func expiringResetSpent(until, now time.Time, _ bool, _ time.Time) time.Time {
 	if !until.After(now) {
 		return time.Time{}
 	}
 	at := until.Add(-resetLead())
-	if !at.After(now) || stopped && (back.IsZero() || !back.Before(at)) {
+	if !at.After(now) {
 		at = now
 	}
 	if !resetInDays(&until, at) {
@@ -343,8 +340,7 @@ func spendExpiringNow(windows []QuotaWindow, resets *ResetCredits, now time.Time
 	if resets == nil || resets.Count <= 0 || resets.Until == nil || !windowsUsed(windows) {
 		return "", false
 	}
-	q := SubscriptionQuota{Windows: windows}
-	at := expiringResetSpent(resets.Until.Round(0), now, usedUp(q, now), BackAt(q, now))
+	at := expiringResetSpent(resets.Until.Round(0), now, false, time.Time{})
 	if at.IsZero() || at.After(now) {
 		return "", false
 	}

@@ -467,12 +467,11 @@ type Settings struct {
 	// apart take over from one another, where at one time they run out
 	// together (#957). An account not in it has CodexWarmAt.
 	CodexWarmAtOf map[string]string `json:"codexWarmAtOf,omitempty"`
-	// CodexAutoReset are the ChatGPT accounts (lower-case) that spend one
-	// of their rate-limit resets by themselves once their weekly window is
-	// used up and no other account can take the request: at most one a
-	// week each (see provider.AutoUseCodexReset); and one about to run out
-	// unused CodexResetLead before it does, or at once when the account is
-	// held up past then (provider.SpendExpiringCodexResets).
+// CodexAutoReset are the ChatGPT accounts (lower-case) that spend one
+// of their rate-limit resets by themselves once their weekly window is
+// used up and no other account can take the request: at most one a
+// week each (see provider.AutoUseCodexReset); and one about to run out
+// unused CodexResetLead before it does (provider.SpendExpiringCodexResets).
 	CodexAutoReset []string `json:"codexAutoReset,omitempty"`
 	// CodexAutoResetOnly narrows an account in CodexAutoReset to one of
 	// those two times (#2078, alanwalk: Codex's own resets come often, so
