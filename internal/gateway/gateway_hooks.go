@@ -13,9 +13,9 @@ import (
 // gatewayResponse observes the bytes delivered to the client without changing
 // them. The caller runs done after middleware has finished writing its reply.
 func gatewayResponse(w http.ResponseWriter, r *http.Request, proto provider.Protocol, body []byte, run *plugin.GatewayRun) (http.ResponseWriter, func()) {
-	capture := &conversationWriter{captureResponseWriter: &captureResponseWriter{
+	capture := &captureResponseWriter{
 		ResponseWriter: w, full: &spool{limit: conversationBodyMax, pattern: "magpie-hook-*"},
-	}}
+	}
 	return capture, func() {
 		defer capture.full.discard()
 		if streamOf(body) {
