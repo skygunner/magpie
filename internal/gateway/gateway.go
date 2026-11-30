@@ -10320,7 +10320,6 @@ func refusedOptional(status int, msg, body []byte) []string {
 // NVIDIA names all rejected fields together. Match only a complete list of
 // quoted top-level names, not an invalid value or a nested field path.
 var unsupportedParameterList = lazyre.New("(?i)^(?:[^:\r\n]+: )?(?:Validation: )?Unsupported parameter(?:s|\\(s\\)):\\s*([\"'\\x60][a-z_]+[\"'\\x60](?:,\\s*[\"'\\x60][a-z_]+[\"'\\x60])*)\\s*$")
-var parameterListName = lazyre.New("[\"'\\x60]([a-z_]+)[\"'\\x60]")
 
 // Dropping the alias must preserve every setting, including on later requests
 // after an upstream's refusal has been remembered.
@@ -10386,12 +10385,8 @@ func unsupportedOptionalField(fault any, field string) bool {
 			// error object before falling back to the original prose.
 			rest = rest[i+int(dec.InputOffset()):]
 		}
-		if list := unsupportedParameterList.FindStringSubmatch(strings.TrimSpace(v)); list != nil {
-			for _, name := range parameterListName.FindAllStringSubmatch(list[1], -1) {
-				if field == "" || name[1] == field {
-					return true
-				}
-			}
+		if field == "" && unsupportedParameterList.MatchString(strings.TrimSpace(v)) {
+			return true
 		}
 		for _, match := range unknownOptionalField.FindAllStringSubmatchIndex(v, -1) {
 			if v[match[2]:match[3]] != field {
