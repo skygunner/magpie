@@ -495,19 +495,19 @@ func (a Allowance) WeekUsedUp(now time.Time) bool {
 }
 
 // Restarts is when an auto-used reset starts the account's windows again,
-	// as the Codex reset about to run out is spent (expiringResetSpent):
-	// resetLead before it runs out, or now once that has passed. What they
-	// have left then is lost, as at their own reset, so Use before expiry
-	// and Smart take it for their renewal when it comes sooner (#717, #718).
-	// Zero when none will be.
-	func (a Allowance) Restarts(now time.Time) time.Time {
-		for _, l := range a {
-			if !l.ResetRunsOut.IsZero() {
-				return expiringResetSpent(l.ResetRunsOut, now, false, time.Time{})
-			}
+// as the Codex reset about to run out is spent (expiringResetSpent):
+// resetLead before it runs out, or now once that has passed. What they
+// have left then is lost, as at their own reset, so Use before expiry
+// and Smart take it for their renewal when it comes sooner (#717, #718).
+// Zero when none will be.
+func (a Allowance) Restarts(now time.Time) time.Time {
+	for _, l := range a {
+		if !l.ResetRunsOut.IsZero() {
+			return expiringResetSpent(l.ResetRunsOut, now)
 		}
-		return time.Time{}
 	}
+	return time.Time{}
+}
 
 // heldUp is usedUp and BackAt by an allowance: whether a window that
 // stops the account, for every model, is used up, and when the last of
