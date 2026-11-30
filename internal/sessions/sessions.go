@@ -1585,7 +1585,10 @@ func readsVersion(v int) bool { return v == cacheVersion || v == cacheBeforePeak
 // claude 1: a fork subagent's copy of its parent's reply (ForkHead).
 // dim 1: the id the gateway keys its requests by, from its first prompt
 // (Convs, DimConv).
-var parseVersions = map[string]int{"codex": 3, "zcode": 1, "dsh": 3, "antigravity": 3, "agy": 2, "pi": 1, "raft": 1, "cindy": 1, "workbuddy": 1, "workbuddy-ai": 1, "codebuddy": 1, "claude": 1, "dim": 1}
+// dsh 4: a damaged frame is passed and the frames after it count (frames'
+// resync, #4144); a summary kept from before holds only what its read
+// reached, and reads again from the first.
+var parseVersions = map[string]int{"codex": 3, "zcode": 1, "dsh": 4, "antigravity": 3, "agy": 2, "pi": 1, "raft": 1, "cindy": 1, "workbuddy": 1, "workbuddy-ai": 1, "codebuddy": 1, "claude": 1, "dim": 1}
 
 type cacheFile struct {
 	Version int    `json:"version"`

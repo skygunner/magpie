@@ -183,10 +183,35 @@ func frameSize(f io.ReaderAt, off int64) int {
 	return int(at - off)
 }
 
+// resync finds the next complete zstd frame candidate. The caller checks
+// that it decodes before moving the tail past the damage.
+func resync(f *os.File, r *bufio.Reader, from int64) int64 {
+	fi, err := f.Stat()
+	if err != nil || from >= fi.Size() {
+		return -1
+	}
+	r.Reset(io.NewSectionReader(f, from, fi.Size()-from))
+	for at := from; ; at++ {
+		h, err := r.Peek(4)
+		if err != nil {
+			return -1
+		}
+		if binary.LittleEndian.Uint32(h) == 0xFD2FB528 && frameSize(f, at) > 0 {
+			return at
+		}
+		r.Discard(1) // Peek already buffered this byte.
+	}
+}
+
 // scanFrames hands fn each whole line of a file of zstd frames, from the
 // frame at off, skip bytes into what that frame holds. It returns where to
 // go on from (the frame the first line not yet whole starts in, and how far
-// into it) and where the last whole frame read ends.
+// into it) and where the last whole frame read ends. A damaged frame — a
+// header that is no frame's, or blocks that do not decode — is passed:
+// lines the frames after it hold are read as before, where a stop would
+// have held the file's tail on the damage while it grew past (#4144). The
+// frame's own lines are lost, as nothing of a frame can be had without
+// decoding it.
 func scanFrames(path string, off, skip int64, fn func([]byte) bool) (next, nextSkip, end int64, err error) {
 	if scanHook != nil {
 		scanHook(path, off)
@@ -210,11 +235,30 @@ func scanFrames(path string, off, skip int64, fn func([]byte) bool) (next, nextS
 	for {
 		var n int64
 		frame, n, err = readFrame(r, frame, frameSize(f, at))
+		if err == nil && frame != nil {
+			out, err = dec.DecodeAll(frame, out[:0])
+		}
 		if err != nil {
-			// the end, a frame still being written, or not one at all:
-			// what was read stands, the rest waits for the next read
-			err = nil
-			return
+			if err == io.EOF {
+				err = nil
+				return
+			}
+			// Search from inside the bad frame because its length can be
+			// wrong too. If no later frame decodes, keep the old tail so
+			// an append in flight can finish before the next read.
+			at = resync(f, r, at+1)
+			if at < 0 {
+				err = nil
+				return
+			}
+			if _, err = f.Seek(at, io.SeekStart); err != nil {
+				return
+			}
+			r.Reset(f)
+			// The partial line and saved skip belong to the lost frame.
+			pending = pending[:0]
+			first = false
+			continue
 		}
 		start := at
 		at += n
@@ -224,11 +268,6 @@ func scanFrames(path string, off, skip int64, fn func([]byte) bool) (next, nextS
 				next, nextSkip = at, 0
 			}
 			continue
-		}
-		if out, err = dec.DecodeAll(frame, out[:0]); err != nil {
-			err = nil
-			end = start
-			return
 		}
 		from := int64(0)
 		if first {
