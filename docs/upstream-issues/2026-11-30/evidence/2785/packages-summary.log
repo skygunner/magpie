@@ -1,0 +1,8 @@
+Suite exit code 1
+--- FAIL: TestSessionReadsRoutes (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gui	90.390s
+FAIL
+Vet exit code 0
+Build exit code 0
+2ba6e8f66357c67d0d8e75a4522909beed27c73b

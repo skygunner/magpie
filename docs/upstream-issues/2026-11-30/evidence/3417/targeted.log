@@ -1,0 +1,4 @@
+ok  	github.com/yetone/magpie/internal/provider	0.253s
+ok  	github.com/yetone/magpie/internal/cli	3.734s
+ok  	github.com/yetone/magpie/internal/gateway	0.198s
+ok  	github.com/yetone/magpie/internal/settings	0.197s [no tests to run]

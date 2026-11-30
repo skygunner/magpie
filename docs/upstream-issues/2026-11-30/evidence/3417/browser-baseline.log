@@ -1,0 +1,91 @@
+✖ webkit de 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (9643.711361ms)
+✖ webkit de 420: a Codex account's resets used by themselves, each time its own switch, set held or not (9599.559647ms)
+✖ webkit ja 420: Codex's editor sets the days a reset used by itself may have left (69735.477031ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89351.210208
+
+✖ failing tests:
+
+test at internal/gui/tests/codex-auto-reset.test.cjs:134:5
+✖ webkit de 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (9643.711361ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+    - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')
+      - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>
+    - attempting click action
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+      - waiting 20ms
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 100ms
+      9 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+  
+      at flip (/tmp/magpie-sweep.Q6fuMbdt/baseline/internal/gui/tests/codex-auto-reset.test.cjs:165:17)
+      at async TestContext.<anonymous> (/tmp/magpie-sweep.Q6fuMbdt/baseline/internal/gui/tests/codex-auto-reset.test.cjs:284:7) {
+    name: 'TimeoutError',
+    log: [ `  - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')`, '    - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>', '  - attempting click action', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '    - waiting 20ms', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 100ms', '    9 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 500ms' ]
+  }
+
+test at internal/gui/tests/codex-auto-reset.test.cjs:134:5
+✖ webkit de 420: a Codex account's resets used by themselves, each time its own switch, set held or not (9599.559647ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+    - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')
+      - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>
+    - attempting click action
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+      - waiting 20ms
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 100ms
+      9 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+  
+      at flip (/tmp/magpie-sweep.Q6fuMbdt/baseline/internal/gui/tests/codex-auto-reset.test.cjs:165:17)
+      at async TestContext.<anonymous> (/tmp/magpie-sweep.Q6fuMbdt/baseline/internal/gui/tests/codex-auto-reset.test.cjs:284:7) {
+    name: 'TimeoutError',
+    log: [ `  - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')`, '    - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>', '  - attempting click action', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '    - waiting 20ms', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 100ms', '    9 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 500ms' ]
+  }
+
+test at internal/gui/tests/codex-reset-days.test.cjs:110:7
+✖ webkit ja 420: Codex's editor sets the days a reset used by itself may have left (69735.477031ms)
+  Error: not brought into the editor's sight: locator('#codexResetDaysRow').locator('.name')
+      at inEditor (/tmp/magpie-sweep.Q6fuMbdt/baseline/internal/gui/tests/reader.cjs:311:9)
+      at async TestContext.<anonymous> (/tmp/magpie-sweep.Q6fuMbdt/baseline/internal/gui/tests/codex-reset-days.test.cjs:155:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

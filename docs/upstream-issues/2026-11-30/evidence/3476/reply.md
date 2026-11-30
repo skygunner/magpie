@@ -1,0 +1,3 @@
+The fork's [updated GUI fixture branch](https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f) includes the scroll-assertion part of the fix. After the editor redraws, the assertion compares scroll offsets so a change to the `.holds` class alone does not count as scrolling. I reran `key-replace.test.cjs` on Linux: all 40 cases passed in Chromium and WebKit across five languages and two widths.
+
+The original five-second action timeout remains a separate part of this report. The [community patch and test results](https://github.com/yetone/magpie/issues/3476#issuecomment-6705477217) cover both parts. This run did not reproduce the original timeout under load.

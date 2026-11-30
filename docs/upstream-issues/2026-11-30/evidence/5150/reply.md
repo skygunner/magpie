@@ -1,0 +1,3 @@
+I rebased the [fork's test isolation fix](https://github.com/skygunner/magpie/commit/31726ec2c67a90608b6272d744d6beafde8a33f1) onto upstream `d165cca2a`. With the test isolation removed, a controlled owner supplied a `fixture-owner` lane and the empty-lanes assertion failed. With isolation restored, the route test used its own local 404 owner. A separate test still checks that production owner fallback can report remote lanes.
+
+The targeted lane tests passed with and without `-race`; `go vet` and the Linux `nogui` build also passed. The full GUI Go package run failed at `TestSessionReadsRoutes`, which passed on its own on the clean baseline. The full package run therefore remains unverified as green.

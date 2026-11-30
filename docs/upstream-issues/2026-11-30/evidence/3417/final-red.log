@@ -1,0 +1,32 @@
+--- FAIL: TestExpiringResetWaitsForExpiry (0.00s)
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/0s/144h0m0s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/1h0m0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/143h30m0s/144h0m0s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/143h30m0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/168h0m0s/144h0m0s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/5h0m0s/168h0m0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/0s/144h0m0s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/1h0m0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/143h30m0s/144h0m0s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/143h30m0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/168h0m0s/144h0m0s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+    --- FAIL: TestExpiringResetWaitsForExpiry/168h0m0s/168h0m0s/30m1s (0.00s)
+        codex_expiring_test.go:86: check spent 1: {Code:reset Windows:0}, <nil>; want spend false
+FAIL
+FAIL	github.com/yetone/magpie/internal/provider	0.144s
+FAIL

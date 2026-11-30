@@ -1,0 +1,231 @@
+diff --git a/internal/gateway/tool_loop.go b/internal/gateway/tool_loop.go
+index 7dd979398..435d5b9b8 100644
+--- a/internal/gateway/tool_loop.go
++++ b/internal/gateway/tool_loop.go
+@@ -40,6 +40,8 @@ import (
+ // a turn without calls, so the user's next word goes on with the
+ // conversation. Both are on with Settings' Stop looping replies
+ // (settings.NoLoopGuard off), as loopGuard is.
++// An empty write_stdin poll of a process whose result names the same
++// running session is a wait, as a sleep is.
+ 
+ // toolLoopRepeats is how many turns in a row of the same calls answered
+ // with the same results have the model told so, on the next request.
+@@ -191,7 +193,7 @@ func toolLoopOf(msgs []Message) (toolLoop, bool) {
+ 		return toolLoop{}, false
+ 	}
+ 	last := turns[len(turns)-1]
+-	if allWaits(last.calls) {
++	if allWaits(last.calls) || last.wait {
+ 		return toolLoop{}, false
+ 	}
+ 	n := 0
+@@ -279,6 +281,81 @@ func isWait(c Part) bool {
+ type exchange struct {
+ 	sum   uint64
+ 	calls []Part
++	wait  bool
++}
++
++// pendingWait is Codex's empty write_stdin poll of a process the result
++// says is still running. Its session id must match, and the turn must have
++// nothing else on the user's side: a non-empty input, another call, an
++// error, an ended session or a different handle is work as before. Without
++// this, a silent long-running command polled every 30 seconds is stopped
++// after eight polls even though the process is making progress (#3655).
++func pendingWait(c Part, results []string) bool {
++	name := c.Name
++	for _, sep := range []string{"__", ".", "/", ":"} {
++		if i := strings.LastIndex(name, sep); i >= 0 {
++			name = name[i+len(sep):]
++		}
++	}
++	if !strings.EqualFold(strings.ReplaceAll(name, "_", ""), "writestdin") {
++		return false
++	}
++	var a struct {
++		Chars     string          `json:"chars"`
++		SessionID json.RawMessage `json:"session_id"`
++	}
++	if json.Unmarshal(c.Args, &a) != nil || a.Chars != "" {
++		return false
++	}
++	id, ok := sessionID(a.SessionID)
++	if !ok {
++		return false
++	}
++	running := "Process running with session ID " + id
++	for _, r := range results {
++		if strings.HasPrefix(r, "error\x00") {
++			return false
++		}
++		for _, line := range strings.Split(r, "\n") {
++			if strings.TrimSuffix(line, "\r") == running {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// sessionID is a tool's session handle as digits: Codex writes a number,
++// and some clients write the same number as a string.
++func sessionID(raw json.RawMessage) (string, bool) {
++	dec := json.NewDecoder(bytes.NewReader(raw))
++	dec.UseNumber()
++	var v any
++	if dec.Decode(&v) != nil {
++		return "", false
++	}
++	var s string
++	switch x := v.(type) {
++	case json.Number:
++		s = x.String()
++	case string:
++		s = strings.TrimSpace(x)
++	default:
++		return "", false
++	}
++	return s, digits(s) && s != "0"
++}
++
++func digits(s string) bool {
++	if s == "" {
++		return false
++	}
++	for _, r := range s {
++		if r < '0' || r > '9' {
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // exchanges are the turns of tool use msgs end in, oldest first, back to
+@@ -356,13 +433,16 @@ func exchangeOf(asked, said []Part) (exchange, bool) {
+ 	if len(calls) == 0 || !hasResult {
+ 		return exchange{}, false
+ 	}
++	wait := len(rest) == 0
+ 	keys := make([]string, 0, len(calls)+1)
+ 	for _, c := range calls {
+ 		got := results[c.ID]
+ 		delete(results, c.ID)
+ 		keys = append(keys, c.Name+"\x00"+steadyArgs(c.Args)+"\x00"+strings.Join(got, "\x01"))
++		wait = wait && pendingWait(c, got)
+ 	}
+ 	for _, got := range results { // results of no call here
++		wait = false
+ 		keys = append(keys, "\x00\x00"+strings.Join(got, "\x01"))
+ 	}
+ 	slices.Sort(keys)
+@@ -375,7 +455,7 @@ func exchangeOf(asked, said []Part) (exchange, bool) {
+ 		h.Write([]byte(k))
+ 		h.Write([]byte{0xfe})
+ 	}
+-	return exchange{sum: h.Sum64(), calls: calls}, true
++	return exchange{sum: h.Sum64(), calls: calls, wait: wait}, true
+ }
+ 
+ // steadyArgs is a call's arguments with their keys in one order, as two
+diff --git a/internal/gateway/tool_loop_test.go b/internal/gateway/tool_loop_test.go
+index b2ae4d1e5..2bb25b70e 100644
+--- a/internal/gateway/tool_loop_test.go
++++ b/internal/gateway/tool_loop_test.go
+@@ -417,6 +417,28 @@ func TestToolLoopLetsProgressBy(t *testing.T) {
+ 	}
+ }
+ 
++// The reporter's exact case: a long-running command with no output is
++// polled by empty write_stdin calls, and every result says the same
++// session is still running. It reaches the model, on every protocol.
++func TestToolLoopLetsPendingWaitOnEveryProtocol(t *testing.T) {
++	pending := func(i int) (args, result string) {
++		return `{"chars":"","max_output_tokens":12000,"session_id":56788,"yield_time_ms":30000}`,
++			fmt.Sprintf("Chunk ID: %06x\nWall time: 30.%04d seconds\nProcess running with session ID 56788\nOriginal token count: 0\nOutput:\n", i+1, i)
++	}
++	for _, x := range toolLoopAsks {
++		t.Run(x.name, func(t *testing.T) {
++			v := &countingVendor{}
++			gw := toolLoopOn(t, v)
++			body := toolTurns(x.from, toolLoopRepeats+2, pending, x.stream)
++			body = strings.NewReplacer("exec_command", "write_stdin", "Bash", "write_stdin", "run_shell_command", "write_stdin").Replace(body)
++			got := askAgent(t, gw+x.path, body)
++			if strings.Contains(got, "This turn was stopped") || v.asked.Load() != 1 {
++				t.Fatalf("a pending wait was stopped (vendor asked %d):\n%s", v.asked.Load(), got)
++			}
++		})
++	}
++}
++
+ // What tells one exchange from another: the call's name and arguments
+ // (whatever their keys' order), its result less what Codex writes of the
+ // run, and whether it failed; never the call's id.
+@@ -544,3 +566,67 @@ func TestToolLoopLetsWaitsBy(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// An empty write_stdin poll of a process still running is a wait, not a
++// repeated call: the same "Process running" answer eight times is the
++// process not having finished. A poll that writes input, names another
++// session, gets an error, or sees the process end is work as before.
++func TestToolLoopLetsPendingWaitsBy(t *testing.T) {
++	loopOf := func(tool, args, text string, isErr bool) bool {
++		var msgs []Message
++		for i := range toolLoopRepeats + 2 {
++			id := fmt.Sprintf("call_%d", i)
++			result := fmt.Sprintf("Chunk ID: %06x\nWall time: 30.%04d seconds\n%s", i+1, i, text)
++			msgs = append(msgs,
++				Message{Role: "assistant", Parts: []Part{{Kind: ToolCall, ID: id, Name: tool, Args: json.RawMessage(args)}}},
++				Message{Role: "user", Parts: []Part{{Kind: ToolResult, CallID: id, Text: result, IsError: isErr}}})
++		}
++		_, ok := toolLoopOf(msgs)
++		return ok
++	}
++	const (
++		args    = `{"chars":"","max_output_tokens":12000,"session_id":56788,"yield_time_ms":30000}`
++		running = "Process running with session ID 56788\nOriginal token count: 0\nOutput:\n"
++	)
++	for _, c := range []struct {
++		name, tool, args, text string
++		isErr, stop            bool
++	}{
++		{"empty poll", "write_stdin", args, running, false, false},
++		{"session id as a string", "write_stdin", `{"chars":"","session_id":"56788"}`, running, false, false},
++		{"namespaced tool", "functions.write_stdin", args, running, false, false},
++		{"camel case tool", "writeStdin", args, running, false, false},
++		{"input is work", "write_stdin", `{"chars":"y","session_id":56788}`, running, false, true},
++		{"wrong session is work", "write_stdin", args, "Process running with session ID 56789\n", false, true},
++		{"ended session is work", "write_stdin", args, "Process exited with code 0\n", false, true},
++		{"no session is work", "write_stdin", `{"chars":""}`, running, false, true},
++		{"error is work", "write_stdin", args, running, true, true},
++		{"another tool is work", "exec_command", `{"cmd":"cat example.txt"}`, running, false, true},
++	} {
++		t.Run(c.name, func(t *testing.T) {
++			if got := loopOf(c.tool, c.args, c.text, c.isErr); got != c.stop {
++				t.Fatalf("%s %s: stopped=%t, want %t", c.tool, c.args, got, c.stop)
++			}
++		})
++	}
++
++	// A wait beside another call is judged as before, and so is one with
++	// anything else on the user's side.
++	var mixed []Message
++	for i := range toolLoopRepeats + 2 {
++		id := fmt.Sprintf("call_%d", i)
++		mixed = append(mixed,
++			Message{Role: "assistant", Parts: []Part{
++				{Kind: ToolCall, ID: id + "_wait", Name: "write_stdin", Args: json.RawMessage(args)},
++				{Kind: ToolCall, ID: id + "_read", Name: "exec_command", Args: json.RawMessage(`{"cmd":"cat x"}`)},
++			}},
++			Message{Role: "user", Parts: []Part{
++				{Kind: ToolResult, CallID: id + "_wait", Text: running},
++				{Kind: ToolResult, CallID: id + "_read", Text: "same\n"},
++				{Kind: Text, Text: "a reminder"},
++			}})
++	}
++	if _, ok := toolLoopOf(mixed); !ok {
++		t.Fatal("a pending wait beside another call was let by")
++	}
++}

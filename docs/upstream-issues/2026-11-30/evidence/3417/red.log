@@ -1,0 +1,6 @@
+2026/11/30 10:04:08 codex reset about to run out: me@example.com used it: 2 windows started again
+--- FAIL: TestSpendExpiringCodexResets (0.01s)
+    codex_expiring_test.go:193: expiry-only, card lasts six days, recovery 1796601848: spent 1
+FAIL
+FAIL	github.com/yetone/magpie/internal/provider	0.097s
+FAIL

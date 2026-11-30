@@ -1,0 +1,14 @@
+--- FAIL: TestClaudeSignInRunsTheNewestClaudeCode (4.89s)
+--- FAIL: TestClaudeSignInSaysClaudeCodeIsTooOld (3.92s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/provider	136.141s
+--- FAIL: TestAgentOpenCodeDefaultPutsBackTheModel (0.20s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/cli	193.763s
+--- FAIL: TestClaudeClientCacheAbsentUnchanged (0.00s)
+panic: test timed out after 10m0s
+		TestQueuedStreamKeptAliveOnceSentToItsVendor (3s)
+		TestQueuedStreamKeptAliveOnceSentToItsVendor/responses (0s)
+FAIL	github.com/yetone/magpie/internal/gateway	600.051s
+ok  	github.com/yetone/magpie/internal/settings	1.650s
+FAIL

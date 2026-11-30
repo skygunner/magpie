@@ -1,0 +1,14 @@
+Suite exit code 1
+--- FAIL: TestClaudeClientCacheAbsentUnchanged (0.00s)
+FAIL	github.com/yetone/magpie/internal/gateway	600.031s
+FAIL
+Vet exit code 0
+Build exit code 0
+d6c06f1d64dc27bb0f3a9b79b8a220753d62e662
+panic: test timed out after 10m0s
+	running tests:
+		TestRateLimitedCodexAccountsHeldUntilTheirReset (6s)
+		TestRateLimitedCodexAccountsHeldUntilTheirReset/Retry-After/1_accounts (2s)
+
+goroutine 120700 [running]:
+testing.(*M).startAlarm.func1()

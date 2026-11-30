@@ -1,0 +1,93 @@
+{
+  "cutoff": "2026-11-29T18:53:06Z",
+  "next_watermark": "2026-11-30T00:01:23Z",
+  "total": 387,
+  "counts": {
+    "issues": 387,
+    "open": 328,
+    "comments": 1079,
+    "timeline": 3887,
+    "closed": 59
+  },
+  "missing": [],
+  "mismatches": [
+    [
+      2744,
+      2,
+      1,
+      1,
+      true
+    ],
+    [
+      3621,
+      0,
+      1,
+      1,
+      true
+    ]
+  ],
+  "activity": {
+    "3417": [
+      {
+        "type": "referenced",
+        "at": "2026-11-29T19:59:54Z",
+        "url": "https://api.github.com/repos/skygunner/magpie/commits/defa60ead8e2ec1299afd57df42e24110d79eb59",
+        "commit": "defa60ead8e2ec1299afd57df42e24110d79eb59",
+        "pr": false
+      }
+    ],
+    "3476": [
+      {
+        "type": "referenced",
+        "at": "2026-11-29T19:59:09Z",
+        "url": "https://api.github.com/repos/skygunner/magpie/commits/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "pr": false
+      }
+    ],
+    "3479": [
+      {
+        "type": "referenced",
+        "at": "2026-11-29T19:59:09Z",
+        "url": "https://api.github.com/repos/skygunner/magpie/commits/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "pr": false
+      }
+    ],
+    "3501": [
+      {
+        "type": "referenced",
+        "at": "2026-11-29T19:59:09Z",
+        "url": "https://api.github.com/repos/skygunner/magpie/commits/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "pr": false
+      }
+    ],
+    "3634": [
+      {
+        "type": "cross-referenced",
+        "at": "2026-11-29T19:12:38Z",
+        "url": "https://github.com/yetone/magpie/issues/8237",
+        "commit": null,
+        "pr": false
+      },
+      {
+        "type": "cross-referenced",
+        "at": "2026-11-29T19:33:16Z",
+        "url": "https://github.com/yetone/magpie/issues/8239",
+        "commit": null,
+        "pr": false
+      }
+    ],
+    "4715": [
+      {
+        "type": "referenced",
+        "at": "2026-11-29T19:59:09Z",
+        "url": "https://api.github.com/repos/skygunner/magpie/commits/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+        "pr": false
+      }
+    ]
+  },
+  "first_review": {}
+}

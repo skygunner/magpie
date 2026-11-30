@@ -1,0 +1,44 @@
+--- FAIL: TestClaudeSignInRunsTheNewestClaudeCode (3.82s)
+    signin_claude_newest_test.go:76: Couldn't log in: That code wasn't accepted. It may be incomplete, expired, already used, or from an earlier sign-in attempt. Sign in again to get a new code.
+--- FAIL: TestClaudeSignInSaysClaudeCodeIsTooOld (3.20s)
+    signin_claude_newest_test.go:97: signed in through a Claude Code with no --claudeai
+FAIL
+FAIL	github.com/yetone/magpie/internal/provider	7.197s
+✓ OpenCode model magpie/a/m
+✓ DevEco Code model magpie/a/m
+✓ DevEco Code model native/glm-5
+  disconnected from magpie, back to what it had before
+--- FAIL: TestAgentOpenCodeDefaultPutsBackTheModel (0.59s)
+    --- FAIL: TestAgentOpenCodeDefaultPutsBackTheModel/opencode (0.36s)
+        opencode_default_cli_test.go:43: not wired:
+            {
+              "providers": {
+                "magpie": {
+                  "compatibility": {
+                    "supportsPromptCacheKey": true
+                  },
+                  "name": "magpie",
+                  "package": "aisdk:@ai-sdk/openai-compatible",
+                  "settings": {
+                    "apiKey": "magpie",
+                    "baseURL": "http://127.0.0.1:3425/v1"
+                  }
+                }
+              },
+              "$schema": "https://opencode.ai/config.json",
+              "model": "magpie/a/m",
+              "small_model": "native/glm-5-mini",
+              "theme": "dark"
+            }
+FAIL
+FAIL	github.com/yetone/magpie/internal/cli	0.718s
+2026/11/30 10:10:13 claude: Claude Code pid 3336259 started, a run on claude-sonnet-5 (claude -p)
+2026/11/30 10:10:13 claude: Claude Code pid 3336259 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 89 MiB resident at most
+--- FAIL: TestClaudeClientCacheAbsentUnchanged (0.02s)
+    claude_client_cache_test.go:295: ordinary prompt changed: args -p --output-format stream-json --input-format stream-json --include-partial-messages --verbose --model claude-sonnet-5 --tools  --strict-mcp-config --mcp-config {"mcpServers":{"magpie":{"args":["claude-mcp-helper","/mnt/ssassd/build-cache/tmp/TestClaudeClientCacheAbsentUnchanged2769034112/002/magpie-claude-539299313/callback","/mnt/ssassd/build-cache/tmp/TestClaudeClientCacheAbsentUnchanged2769034112/002/magpie-claude-539299313/tools.json","/mnt/ssassd/build-cache/tmp/TestClaudeClientCacheAbsentUnchanged2769034112/002/magpie-claude-539299313/listed"],"command":"/mnt/ssassd/build-cache/tmp/go-build1609879752/b797/gateway.test"}}} --setting-sources  --settings {"disableDeepLinkRegistration":"disable","env":{"ANTHROPIC_DEFAULT_FABLE_MODEL":"","ANTHROPIC_DEFAULT_FABLE_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_FABLE_MODEL_NAME":"","ANTHROPIC_DEFAULT_FABLE_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_DEFAULT_HAIKU_MODEL":"","ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME":"","ANTHROPIC_DEFAULT_HAIKU_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_DEFAULT_MODEL":"","ANTHROPIC_DEFAULT_OPUS_MODEL":"","ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_OPUS_MODEL_NAME":"","ANTHROPIC_DEFAULT_OPUS_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_DEFAULT_SONNET_MODEL":"","ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_SONNET_MODEL_NAME":"","ANTHROPIC_DEFAULT_SONNET_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_MODEL":"","ANTHROPIC_SMALL_FAST_MODEL":"","CLAUDE_CODE_AUTO_MODE_MODEL":"","CLAUDE_CODE_SUBAGENT_MODEL":""},"showThinkingSummaries":true} --dangerously-skip-permissions --session-id 533aafd6-1489-4a5e-bd7b-a0619ed2e68b
+        cache-disabled 0
+        told {"message":{"content":[{"cache_control":{"ttl":"1h","type":"ephemeral"},"text":"\u003cexternal_system_instructions\u003e\nshared\n\u003c/external_system_instructions\u003e\n\n","type":"text"},{"text":"Human: hello\n\n","type":"text"}],"role":"user"},"type":"user"}
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.049s
+ok  	github.com/yetone/magpie/internal/settings	0.073s [no tests to run]
+FAIL

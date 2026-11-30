@@ -1,0 +1,3 @@
+The fork's [updated GUI fixture branch](https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f) carries the same approach as the [community patch](https://github.com/yetone/magpie/issues/3501#issuecomment-6387456192). The test looks up the selected Usage tab and reads its position in one page evaluation, so a redraw between separate browser calls cannot leave it reading a detached element.
+
+All four `usage-focus-steady.test.cjs` cases passed on Linux, in Chromium and WebKit with English and Chinese. This was a targeted run. The original intermittent failure under the full suite's load was not reproduced in this run.

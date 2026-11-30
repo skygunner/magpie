@@ -1,0 +1,190 @@
+✔ chromium en 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (3869.238802ms)
+✔ chromium en 420: a Codex account's resets used by themselves, each time its own switch, set held or not (3709.021693ms)
+✔ chromium zh 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (3827.476196ms)
+✔ chromium zh 420: a Codex account's resets used by themselves, each time its own switch, set held or not (4207.417187ms)
+✔ chromium zh-TW 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (4120.637285ms)
+✔ chromium zh-TW 420: a Codex account's resets used by themselves, each time its own switch, set held or not (3828.448869ms)
+✔ chromium ja 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (3811.161294ms)
+✔ chromium ja 420: a Codex account's resets used by themselves, each time its own switch, set held or not (11909.595306ms)
+✔ chromium de 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (6318.795157ms)
+✔ chromium de 420: a Codex account's resets used by themselves, each time its own switch, set held or not (5955.380189ms)
+✔ webkit en 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (5746.810509ms)
+✔ webkit en 420: a Codex account's resets used by themselves, each time its own switch, set held or not (4362.419679ms)
+✔ webkit zh 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (4388.488142ms)
+✔ webkit zh 420: a Codex account's resets used by themselves, each time its own switch, set held or not (4404.293766ms)
+✔ webkit zh-TW 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (6679.005679ms)
+✔ webkit zh-TW 420: a Codex account's resets used by themselves, each time its own switch, set held or not (7254.472566ms)
+✔ webkit ja 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (12149.820001ms)
+✔ webkit ja 420: a Codex account's resets used by themselves, each time its own switch, set held or not (12330.814367ms)
+✖ webkit de 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (15481.065853ms)
+✖ webkit de 420: a Codex account's resets used by themselves, each time its own switch, set held or not (21205.690661ms)
+✔ chromium en 1100: Codex's editor sets the days a reset used by itself may have left (3882.436565ms)
+✔ chromium en 420: Codex's editor sets the days a reset used by itself may have left (2628.508197ms)
+✔ chromium zh 1100: Codex's editor sets the days a reset used by itself may have left (2252.854098ms)
+✔ chromium zh 420: Codex's editor sets the days a reset used by itself may have left (2578.289542ms)
+✔ chromium zh-TW 1100: Codex's editor sets the days a reset used by itself may have left (4279.778936ms)
+✔ chromium zh-TW 420: Codex's editor sets the days a reset used by itself may have left (5116.645019ms)
+✔ chromium ja 1100: Codex's editor sets the days a reset used by itself may have left (5120.732831ms)
+✔ chromium ja 420: Codex's editor sets the days a reset used by itself may have left (4942.005813ms)
+✔ chromium de 1100: Codex's editor sets the days a reset used by itself may have left (16178.831187ms)
+✔ chromium de 420: Codex's editor sets the days a reset used by itself may have left (5053.866009ms)
+✔ chromium: an account's card says a reset out of the days isn't auto-used (958.758712ms)
+✔ chromium: with no Codex account the days aren't there (3029.446419ms)
+✔ webkit en 1100: Codex's editor sets the days a reset used by itself may have left (11085.88268ms)
+✔ webkit en 420: Codex's editor sets the days a reset used by itself may have left (3836.068215ms)
+✔ webkit zh 1100: Codex's editor sets the days a reset used by itself may have left (3773.92039ms)
+✔ webkit zh 420: Codex's editor sets the days a reset used by itself may have left (3978.014612ms)
+✔ webkit zh-TW 1100: Codex's editor sets the days a reset used by itself may have left (3096.080794ms)
+✔ webkit zh-TW 420: Codex's editor sets the days a reset used by itself may have left (3657.591706ms)
+✔ webkit ja 1100: Codex's editor sets the days a reset used by itself may have left (3000.168765ms)
+✖ webkit ja 420: Codex's editor sets the days a reset used by itself may have left (70627.944233ms)
+✔ webkit de 1100: Codex's editor sets the days a reset used by itself may have left (3146.473936ms)
+✔ webkit de 420: Codex's editor sets the days a reset used by itself may have left (3496.837162ms)
+✔ webkit: an account's card says a reset out of the days isn't auto-used (984.207265ms)
+✔ webkit: with no Codex account the days aren't there (875.491416ms)
+✔ chromium en 1100: Codex's editor picks how early a reset about to expire is used (2776.021532ms)
+✔ chromium en 420: Codex's editor picks how early a reset about to expire is used (2631.690955ms)
+✔ chromium zh 1100: Codex's editor picks how early a reset about to expire is used (2213.39669ms)
+✔ chromium zh 420: Codex's editor picks how early a reset about to expire is used (2352.63415ms)
+✔ chromium zh-TW 1100: Codex's editor picks how early a reset about to expire is used (2213.467479ms)
+✔ chromium zh-TW 420: Codex's editor picks how early a reset about to expire is used (2670.095467ms)
+✔ chromium ja 1100: Codex's editor picks how early a reset about to expire is used (2477.565968ms)
+✔ chromium ja 420: Codex's editor picks how early a reset about to expire is used (3055.822843ms)
+✔ chromium de 1100: Codex's editor picks how early a reset about to expire is used (2616.214624ms)
+✔ chromium de 420: Codex's editor picks how early a reset about to expire is used (2912.556081ms)
+✔ chromium: a lead set outside the choices is shown and kept; one out of range reads as half an hour (2363.039471ms)
+✔ chromium: with no Codex account the lead isn't there (707.926931ms)
+✔ webkit en 1100: Codex's editor picks how early a reset about to expire is used (3059.284306ms)
+✔ webkit en 420: Codex's editor picks how early a reset about to expire is used (3547.510044ms)
+✔ webkit zh 1100: Codex's editor picks how early a reset about to expire is used (3124.498191ms)
+✔ webkit zh 420: Codex's editor picks how early a reset about to expire is used (4131.139647ms)
+✔ webkit zh-TW 1100: Codex's editor picks how early a reset about to expire is used (3869.297168ms)
+✔ webkit zh-TW 420: Codex's editor picks how early a reset about to expire is used (4677.59739ms)
+✔ webkit ja 1100: Codex's editor picks how early a reset about to expire is used (3768.649147ms)
+✔ webkit ja 420: Codex's editor picks how early a reset about to expire is used (8506.132586ms)
+✔ webkit de 1100: Codex's editor picks how early a reset about to expire is used (9025.520278ms)
+✔ webkit de 420: Codex's editor picks how early a reset about to expire is used (4180.673348ms)
+✔ webkit: a lead set outside the choices is shown and kept; one out of range reads as half an hour (2846.872423ms)
+✔ webkit: with no Codex account the lead isn't there (1097.584636ms)
+✔ chromium en 1100: Codex's editor picks how near its renewal a used-up week is waited for (2808.280882ms)
+✔ chromium en 420: Codex's editor picks how near its renewal a used-up week is waited for (2186.98879ms)
+✔ chromium zh 1100: Codex's editor picks how near its renewal a used-up week is waited for (3020.569797ms)
+✔ chromium zh 420: Codex's editor picks how near its renewal a used-up week is waited for (2631.868781ms)
+✔ chromium zh-TW 1100: Codex's editor picks how near its renewal a used-up week is waited for (1834.867924ms)
+✔ chromium zh-TW 420: Codex's editor picks how near its renewal a used-up week is waited for (1981.035388ms)
+✔ chromium ja 1100: Codex's editor picks how near its renewal a used-up week is waited for (1720.103031ms)
+✔ chromium ja 420: Codex's editor picks how near its renewal a used-up week is waited for (2557.423796ms)
+✔ chromium de 1100: Codex's editor picks how near its renewal a used-up week is waited for (1715.871411ms)
+✔ chromium de 420: Codex's editor picks how near its renewal a used-up week is waited for (2059.703775ms)
+✔ chromium: a wait set from the CLI, outside the choices, is shown and kept (1591.555502ms)
+✔ chromium: an account's card says the week's reset waits for a week about to renew (752.739858ms)
+✔ chromium: with no Codex account the wait isn't there (731.482456ms)
+✔ webkit en 1100: Codex's editor picks how near its renewal a used-up week is waited for (3262.075269ms)
+✔ webkit en 420: Codex's editor picks how near its renewal a used-up week is waited for (2988.194069ms)
+✔ webkit zh 1100: Codex's editor picks how near its renewal a used-up week is waited for (2204.40211ms)
+✔ webkit zh 420: Codex's editor picks how near its renewal a used-up week is waited for (2673.980302ms)
+✔ webkit zh-TW 1100: Codex's editor picks how near its renewal a used-up week is waited for (2145.40432ms)
+✔ webkit zh-TW 420: Codex's editor picks how near its renewal a used-up week is waited for (2725.059106ms)
+✔ webkit ja 1100: Codex's editor picks how near its renewal a used-up week is waited for (2299.039264ms)
+✔ webkit ja 420: Codex's editor picks how near its renewal a used-up week is waited for (3146.64332ms)
+✔ webkit de 1100: Codex's editor picks how near its renewal a used-up week is waited for (2208.788299ms)
+✔ webkit de 420: Codex's editor picks how near its renewal a used-up week is waited for (2578.714423ms)
+✔ webkit: a wait set from the CLI, outside the choices, is shown and kept (1980.087805ms)
+✔ webkit: an account's card says the week's reset waits for a week about to renew (995.801387ms)
+✔ webkit: with no Codex account the wait isn't there (1072.840741ms)
+✔ no language has a key twice (72.518294ms)
+✔ a plugin's words are said in every language (29.309454ms)
+✔ a plugin's words are its own (20049.408437ms)
+✔ every word the window says has a key (38.648955ms)
+✔ chromium en: a reset spent before the week renews is told as the deadline (654.23794ms)
+✔ chromium zh: a reset spent before the week renews is told as the deadline (637.225706ms)
+✔ webkit en: a reset spent before the week renews is told as the deadline (981.439626ms)
+✔ webkit zh: a reset spent before the week renews is told as the deadline (1114.08945ms)
+ℹ tests 102
+ℹ suites 0
+ℹ pass 99
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 474800.556769
+
+✖ failing tests:
+
+test at internal/gui/tests/codex-auto-reset.test.cjs:134:5
+✖ webkit de 1100: a Codex account's resets used by themselves, each time its own switch, set held or not (15481.065853ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+    - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')
+      - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>
+    - attempting click action
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+      - waiting 20ms
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 100ms
+      9 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+  
+      at flip (/tmp/magpie-sweep.Q6fuMbdt/current/internal/gui/tests/codex-auto-reset.test.cjs:165:17)
+      at async TestContext.<anonymous> (/tmp/magpie-sweep.Q6fuMbdt/current/internal/gui/tests/codex-auto-reset.test.cjs:284:7) {
+    name: 'TimeoutError',
+    log: [ `  - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')`, '    - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>', '  - attempting click action', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '    - waiting 20ms', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 100ms', '    9 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 500ms' ]
+  }
+
+test at internal/gui/tests/codex-auto-reset.test.cjs:134:5
+✖ webkit de 420: a Codex account's resets used by themselves, each time its own switch, set held or not (21205.690661ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+    - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')
+      - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>
+    - attempting click action
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+      - waiting 20ms
+      2 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 100ms
+      9 × waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+  
+      at flip (/tmp/magpie-sweep.Q6fuMbdt/current/internal/gui/tests/codex-auto-reset.test.cjs:165:17)
+      at async TestContext.<anonymous> (/tmp/magpie-sweep.Q6fuMbdt/current/internal/gui/tests/codex-auto-reset.test.cjs:284:7) {
+    name: 'TimeoutError',
+    log: [ `  - waiting for locator('.pq-autoreset[data-user="two@example.com"] .ar-case[data-case="expiring"] .auto-reset')`, '    - locator resolved to <button type="button" role="switch" aria-checked="false" data-case="expiring" class="lib-switch auto-reset" aria-label="Resets automatisch einlösen · bevor einer abläuft" title="Aus: Ein Reset, der ungenutzt abläuft, verfällt. Klicken zum Einschalten.">…</button>', '  - attempting click action', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '    - waiting 20ms', '    2 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 100ms', '    9 × waiting for element to be visible, enabled and stable', '      - element is visible, enabled and stable', '      - scrolling into view if needed', '      - done scrolling', '      - <span id="status" role="status" aria-atomic="true" class="status ok lift" title="Me@example.com löst automatisch einen Reset ein, wenn die Woche aufgebraucht ist oder bevor einer abläuft">Me@example.com löst automatisch einen Reset ein, …</span> from <footer class="foot">…</footer> subtree intercepts pointer events', '    - retrying click action', '      - waiting 500ms' ]
+  }
+
+test at internal/gui/tests/codex-reset-days.test.cjs:110:7
+✖ webkit ja 420: Codex's editor sets the days a reset used by itself may have left (70627.944233ms)
+  Error: not brought into the editor's sight: locator('#codexResetDaysRow').locator('.name')
+      at inEditor (/tmp/magpie-sweep.Q6fuMbdt/current/internal/gui/tests/reader.cjs:311:9)
+      at async TestContext.<anonymous> (/tmp/magpie-sweep.Q6fuMbdt/current/internal/gui/tests/codex-reset-days.test.cjs:155:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

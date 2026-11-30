@@ -1,0 +1,282 @@
+diff --git a/internal/gateway/qoder_addon_routing_test.go b/internal/gateway/qoder_addon_routing_test.go
+new file mode 100644
+index 000000000..8bd57211e
+--- /dev/null
++++ b/internal/gateway/qoder_addon_routing_test.go
+@@ -0,0 +1,99 @@
++package gateway
++
++import (
++	"testing"
++	"time"
++
++	"github.com/yetone/magpie/internal/provider"
++)
++
++// #2878 (gtk96): a Qoder account whose Credits window is used up (300 / 300)
++// still has its Add-on credits (400 / 900) and Qoder answers on them. Smart
++// weighed the member by that full window alone and kept it for last, so a
++// group whose other member always answered never asked it, first in the
++// group or not.
++func TestGroupTriesAQoderAccountOnItsAddOnCredits(t *testing.T) {
++	forgetRouting()
++	now := time.Now()
++	old, oldKey := allowances, keyAllowance
++	t.Cleanup(func() { allowances, keyAllowance = old, oldKey })
++	keyAllowance = func(provider.Provider) (provider.Allowance, bool) { return nil, false }
++	// the Qoder plugin's usage answer, as packages/qoder/index.mjs builds it
++	card := func(addonUsed, addonDisplay string) provider.Allowance {
++		return provider.PluginAllowanceForTest([]byte(`{"windows":[`+
++			`{"name":"Credits","used":100,"display":"300 / 300 credits"},`+
++			`{"name":"Add-on credits","used":`+addonUsed+`,"display":"`+addonDisplay+`"}]}`), now)
++	}
++	qoder := candidate{p: provider.Provider{ID: "qoder-cn", Account: &provider.Account{Agent: "plugin:qoder-cn", User: "me@x.com"}}, model: "dfmodel", rest: "qoder-cn"}
++	// the group's other member: a plain key, its windows read by nobody, so
++	// it weighs as fresh and answers whatever it is asked
++	dsh := candidate{p: provider.Provider{ID: "dsh-fe", Key: "sk-dsh", Chat: "http://192.168.4.236:3001"}, model: "deepseek-v4-flash", rest: "dsh-fe"}
++	group := provider.Provider{ID: "group/auto-deepseek-v4-1-flash"}
++
++	allowances = func(string) map[string]provider.Allowance {
++		return map[string]provider.Allowance{"me@x.com": card("44.444444", "400 / 900 credits")}
++	}
++	got, wg := weigh(group, []candidate{qoder, dsh}, "dfmodel", provider.Chat)
++	if got[0].rest != "qoder-cn" {
++		t.Fatalf("Credits used up, Add-on credits left: the group tries %s, want qoder-cn first", restsOf(got))
++	}
++	if l := wg.lefts[qoder.allowanceKey()]; l.used < 44 || l.used > 45 {
++		t.Fatalf("the account is weighed at %v%% used, want the Add-on pool's 44.4", l.used)
++	}
++
++	// both pools used up: kept for when nothing else can take a request
++	allowances = func(string) map[string]provider.Allowance {
++		return map[string]provider.Allowance{"me@x.com": card("100", "900 / 900 credits")}
++	}
++	if got, _ := weigh(group, []candidate{qoder, dsh}, "dfmodel", provider.Chat); got[0].rest != "dsh-fe" {
++		t.Fatalf("both pools used up: the group tries %s, want the fresh key first", restsOf(got))
++	}
++}
++
++// #2878 (LUDA0831, v0.1.3871, the plugin since plugins#454): the card tells
++// the pools spent in turn beside their Total credits, set aside, and a
++// dedicated campaign package (act-20261007-561, 1000 / 1000) that counts
++// every model. Weighed by that used-up package alone the member went to
++// Smart's spent queue and a group whose other member always answered never
++// asked it, though Qoder serves the model on its Total credits (1742 /
++// 5000): the reporter's trace said used 100, amount 1000, limit 1000.
++func TestGroupTriesAQoderAccountOnItsTotalCredits(t *testing.T) {
++	forgetRouting()
++	now := time.Now()
++	old, oldKey := allowances, keyAllowance
++	t.Cleanup(func() { allowances, keyAllowance = old, oldKey })
++	keyAllowance = func(provider.Provider) (provider.Allowance, bool) { return nil, false }
++	until := now.Add(11 * 24 * time.Hour).UTC().Format(time.RFC3339)
++	// the Qoder plugin's usage answer, as packages/qoder/index.mjs builds
++	// it since plugins#454
++	card := func(totalShare, totalUsed, totalLimit, totalDisplay string) provider.Allowance {
++		return provider.PluginAllowanceForTest([]byte(`{"windows":[`+
++			`{"name":"Total credits","used":`+totalShare+`,"amount":`+totalUsed+`,"limit":`+totalLimit+`,"unit":"credits","resetsAt":"`+until+`","display":"`+totalDisplay+`"},`+
++			`{"name":"Credits","used":37.1,"amount":742,"limit":2000,"unit":"credits","resetsAt":"`+until+`","display":"742 / 2,000 credits","aside":true},`+
++			`{"name":"Add-on credits","used":33.333333,"amount":1000,"limit":3000,"unit":"credits","display":"1,000 / 3,000 credits","aside":true},`+
++			`{"name":"act-20261007-561","used":100,"amount":1000,"limit":1000,"unit":"credits","display":"1,000 / 1,000 credits"}]}`), now)
++	}
++	qoder := candidate{p: provider.Provider{ID: "qoder-cn", Account: &provider.Account{Agent: "plugin:qoder-cn", User: "me@x.com"}}, model: "dfmodel", rest: "qoder-cn"}
++	// the group's other member: a plain key that always answers
++	dsh := candidate{p: provider.Provider{ID: "dsh-fe", Key: "sk-dsh", Chat: "http://192.168.4.236:3001"}, model: "deepseek-v4-flash", rest: "dsh-fe"}
++	group := provider.Provider{ID: "group/auto-deepseek-v4-1-flash"}
++
++	allowances = func(string) map[string]provider.Allowance {
++		return map[string]provider.Allowance{"me@x.com": card("34.84", "1742", "5000", "1,742 / 5,000 credits")}
++	}
++	got, wg := weigh(group, []candidate{qoder, dsh}, "dfmodel", provider.Chat)
++	if got[0].rest != "qoder-cn" {
++		t.Fatalf("dedicated package used up, Total credits left: the group tries %s, want qoder-cn first", restsOf(got))
++	}
++	if l := wg.lefts[qoder.allowanceKey()]; l.used < 34 || l.used > 35 {
++		t.Fatalf("the account is weighed at %v%% used, want the Total pool's 34.84", l.used)
++	}
++
++	// the Total pool used up too: kept for when nothing else can take a request
++	allowances = func(string) map[string]provider.Allowance {
++		return map[string]provider.Allowance{"me@x.com": card("100", "5000", "5000", "5,000 / 5,000 credits")}
++	}
++	if got, _ := weigh(group, []candidate{qoder, dsh}, "dfmodel", provider.Chat); got[0].rest != "dsh-fe" {
++		t.Fatalf("dedicated package and Total credits both used up: the group tries %s, want the fresh key first", restsOf(got))
++	}
++}
+diff --git a/internal/provider/allowance_credits_pool_test.go b/internal/provider/allowance_credits_pool_test.go
+new file mode 100644
+index 000000000..4f41b3fcf
+--- /dev/null
++++ b/internal/provider/allowance_credits_pool_test.go
+@@ -0,0 +1,93 @@
++package provider
++
++import (
++	"testing"
++	"time"
++)
++
++// #2878 (gtk96): a Qoder account whose Credits window is used up still has
++// its Add-on credits, and Qoder answers on them (the reporter's card:
++// Credits 300 / 300, Add-on credits 400 / 900). Routing weighed the card by
++// that full window alone, so Smart kept the account for last and a group
++// whose other member answered never sent it a request.
++func TestACreditsPoolUsedUpIsNoShareUsed(t *testing.T) {
++	now := time.Now()
++	// the Qoder plugin's usage answer (packages/qoder/index.mjs, parseUsage):
++	// one window per pool, a share and the pool's own count
++	card := func(credits, addon float64) Allowance {
++		return PluginAllowanceForTest([]byte(`{"plan":"personal_professional","windows":[`+
++			`{"name":"Credits","used":`+jsonNum(credits)+`,"display":"`+jsonNum(credits*3)+` / 300 credits"},`+
++			`{"name":"Add-on credits","used":`+jsonNum(addon)+`,"display":"`+jsonNum(addon*9)+` / 900 credits"}]}`), now)
++	}
++	near := func(used, want float64) bool { return used > want-0.01 && used < want+0.01 }
++
++	// the check-in's Credits used up, Add-on credits with room
++	if used, _ := card(100, 44.444444).For("qmodel_38max", now); !near(used, 44.444444) {
++		t.Fatalf("Credits used up, Add-on credits left: %v%% used, want the Add-on pool's 44.4", used)
++	}
++	// the other way round, and both used up: out as before
++	if used, _ := card(0, 100).For("qmodel_38max", now); !near(used, 0) {
++		t.Fatalf("Add-on credits used up, Credits left: %v%% used", used)
++	}
++	if used, _ := card(100, 100).For("qmodel_38max", now); !near(used, 100) {
++		t.Fatalf("both pools used up: %v%% used, want 100", used)
++	}
++	// both read used up, the Add-on pool's reset passed since: empty again
++	reset := now.Add(-time.Hour).UTC().Format(time.RFC3339)
++	if used, _ := PluginAllowanceForTest([]byte(`{"windows":[`+
++		`{"name":"Credits","used":100,"display":"300 / 300 credits"},`+
++		`{"name":"Add-on credits","used":100,"resetsAt":"`+reset+`","display":"900 / 900 credits"}]}`), now).For("qmodel_38max", now); !near(used, 0) {
++		t.Fatalf("Add-on credits started again while Credits is used up: %v%% used, want 0", used)
++	}
++
++	// a card's windows that aren't credit pools are limits over each other,
++	// not buckets: percentages renewing alike, and credits over two spans
++	// (Open Design's five hours and its week), are still the fullest's
++	limits := func(ws string) Allowance {
++		return PluginAllowanceForTest([]byte(`{"windows":[`+ws+`]}`), now)
++	}
++	share := limits(`{"name":"5 hours","used":100,"span":18000,"display":"100% used"},` +
++		`{"name":"7 days","used":40,"span":604800,"display":"40% used"}`)
++	if used, _ := share.For("gpt-6-astra", now); !near(used, 100) {
++		t.Fatalf("one of two percent windows used up: %v%% used, want 100", used)
++	}
++	spans := limits(`{"name":"5 hours","used":100,"span":18000,"display":"5 / 5 credits"},` +
++		`{"name":"Week","used":40,"span":604800,"display":"400 / 1000 credits"}`)
++	if used, _ := spans.For("kimi-for-coding", now); !near(used, 100) {
++		t.Fatalf("one allowance over two spans, the short one used up: %v%% used, want 100", used)
++	}
++}
++
++// #2878 (LUDA0831, v0.1.3871): the plugin since plugins#454 tells the
++// pools spent in turn as windows set aside beside their Total credits, so
++// a card reads Total credits with room beside a dedicated package used up
++// (act-20261007-561, 1000 / 1000, a campaign's Qwen credits). The package
++// drowned the Total pool in For — the trace said used 100, amount 1000,
++// limit 1000 — and Smart kept the account for last while Qoder answered
++// on its Total credits. The plugin tells no span, so both pools are the
++// same (none) long and the used-up one is no share used.
++func TestAUsedUpDedicatedPackageIsNoShareUsed(t *testing.T) {
++	now := time.Now()
++	until := now.Add(11 * 24 * time.Hour).UTC().Format(time.RFC3339)
++	card := func(totalUsed, totalLimit float64, totalDisplay string) Allowance {
++		// the Qoder plugin's usage answer (packages/qoder/index.mjs,
++		// parseUsage): Total credits first, the pools spent in turn set
++		// aside, the dedicated package after
++		return PluginAllowanceForTest([]byte(`{"plan":"personal_professional","windows":[`+
++			`{"name":"Total credits","used":`+jsonNum(100*totalUsed/totalLimit)+`,"amount":`+jsonNum(totalUsed)+`,"limit":`+jsonNum(totalLimit)+`,"unit":"credits","resetsAt":"`+until+`","display":"`+totalDisplay+`"},`+
++			`{"name":"Credits","used":37.1,"amount":742,"limit":2000,"unit":"credits","resetsAt":"`+until+`","display":"742 / 2,000 credits","aside":true},`+
++			`{"name":"Add-on credits","used":33.333333,"amount":1000,"limit":3000,"unit":"credits","display":"1,000 / 3,000 credits","aside":true},`+
++			`{"name":"act-20261007-561","used":100,"amount":1000,"limit":1000,"unit":"credits","display":"1,000 / 1,000 credits"}]}`), now)
++	}
++	near := func(used, want float64) bool { return used > want-0.01 && used < want+0.01 }
++
++	// the reporter's card: the dedicated package used up, Total credits
++	// (1742 / 5000) with room
++	if used, _ := card(1742, 5000, "1,742 / 5,000 credits").For("dfmodel", now); !near(used, 34.84) {
++		t.Fatalf("dedicated package used up, Total credits left: %v%% used, want the Total pool's 34.84", used)
++	}
++	// the Total pool used up too: out as before
++	if used, _ := card(5000, 5000, "5,000 / 5,000 credits").For("dfmodel", now); !near(used, 100) {
++		t.Fatalf("dedicated package and Total credits both used up: %v%% used, want 100", used)
++	}
++}
+diff --git a/internal/provider/routing.go b/internal/provider/routing.go
+index 7fa2891b2..47be9659e 100644
+--- a/internal/provider/routing.go
++++ b/internal/provider/routing.go
+@@ -456,6 +456,13 @@ type Limit struct {
+ 	// Balance is how much is left in Unit, a wallet's reading with no
+ 	// share (QuotaWindow.Balance); nil when not told
+ 	Balance *float64
++	// creditPool: the window is one of the card's credit pools — a
++	// bucket of its own rather than a limit over the others — which the
++	// vendor spends one after another (Qoder's Credits, the one its
++	// check-in fills, then its Add-on credits). Used up, one is no
++	// obstacle while another of the same span still has room
++	// (usedUpPoolAside).
++	creditPool bool
+ }
+ 
+ // OnCredits says whether the account goes on past its allowance on its
+@@ -535,6 +542,8 @@ func (l Limit) applies(model string) bool {
+ // used of the fullest window that counts it, and when those windows renew,
+ // the biggest first — the longest, the week before the five hours in it.
+ // A window whose reset has passed is empty again, its next reset not known.
++// A credit pool the card has used up while another still has room is no
++// share used (usedUpPoolAside).
+ func (a Allowance) For(model string, now time.Time) (used float64, renews []time.Time) {
+ 	model = strings.ToLower(model)
+ 	var ls []Limit
+@@ -545,7 +554,9 @@ func (a Allowance) For(model string, now time.Time) (used float64, renews []time
+ 		if !l.Resets.IsZero() && !l.Resets.After(now) {
+ 			l.Used, l.Resets = 0, time.Time{}
+ 		}
+-		used = max(used, l.Used)
++		if !a.usedUpPoolAside(l, now) {
++			used = max(used, l.Used)
++		}
+ 		ls = append(ls, l)
+ 	}
+ 	sort.SliceStable(ls, func(i, j int) bool {
+@@ -583,6 +594,27 @@ func (a Allowance) CapUsed(model string, now time.Time) float64 {
+ 	return used
+ }
+ 
++// usedUpPoolAside says whether l is one of a card's credit pools that is
++// used up while another pool of the card, the same span long, still has
++// room: a vendor spends its pools one after another, not together, as
++// Qoder answers on its Add-on credits once the Credits its check-in fills
++// are used up (gtk96's card, 300 / 300 and 400 / 900, #2878). A window one
++// model's own is no pool: what it has left is that model's. Windows of
++// different spans are one allowance read over each (Open Design's five
++// hours and its week), not pools.
++func (a Allowance) usedUpPoolAside(l Limit, now time.Time) bool {
++	if !l.creditPool || l.Used < 100 {
++		return false
++	}
++	for _, o := range a {
++		// a pool whose reset passed is empty again, as For reads it
++		if o.creditPool && o.Span == l.Span && (o.Used < 100 || !o.Resets.IsZero() && !o.Resets.After(now)) {
++			return true
++		}
++	}
++	return false
++}
++
+ // Fullest is when the window For's share is of renews: the fullest that
+ // counts model, the later of those as full. A display pairs the two, so
+ // it names one window: a Factory account 32% into its week and 16% into
+@@ -1429,6 +1461,11 @@ func allowanceOf(ws []QuotaWindow, now time.Time) Allowance {
+ 			continue
+ 		}
+ 		l := Limit{Used: w.Used, Span: w.Span, Model: w.Model, Amount: w.Amount, Of: w.Limit, Unit: w.Unit, matches: w.matches, partial: w.partial, Name: w.Name, Credits: w.Credits, Resets: resets(w)}
++		if _, ok := creditOf(w); ok && w.Model == "" && w.matches == nil {
++			// a card's credit pools: each is a bucket of its own, spent one
++			// after another (usedUpPoolAside)
++			l.creditPool = true
++		}
+ 		if ids := families[w.Model]; ids != nil && w.Family != "" && w.matches == nil {
+ 			l.Model = ""
+ 			l.matches = func(model string) bool { return ids[model] }

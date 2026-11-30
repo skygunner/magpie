@@ -1,0 +1,3 @@
+I refreshed the [fork's GUI fixture branch](https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f). It uses the same platform setup as the [community fix](https://github.com/yetone/magpie/issues/4715#issuecomment-6559206778): the two tests that expect a transition now explicitly simulate macOS. The Linux-specific case still checks that the layout changes immediately without a transition.
+
+`side-toggle.test.cjs` passed on Linux with both Chromium and WebKit, including those three cases in each engine. This exercises the platform selection in the browser fixture. I did not run the native macOS app or change the separate animation timing assertion from #2732.
