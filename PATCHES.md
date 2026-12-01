@@ -13,11 +13,11 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Production is **0.1.5066-p2**, upstream v0.1.5066, image source
-  `1dd02b62197a107ae1638661b103e60d5f9b6d5a`. Docker Hub tags `0.1.5066-p2` and `latest` serve
-  the accepted image. The retry completed 46 minutes with matching
-  authenticated snapshots and three successful inference probes.
-  [Regression, retry, HTTPS and publication evidence](docs/fork/evidence/2026-11-29-5066/README.md).
+- Production is **0.1.5295-p3**, upstream v0.1.5295, image source
+  `519a40c72b3d51d4dd8f8833f5312ab0df5b06f1`. Docker Hub tags `0.1.5295-p3` and `latest` serve
+  the accepted image. The owner approved the Devin catalog change and
+  shortened observation after live HTTPS inference and health checks.
+  [Integration and deployment evidence](docs/fork/evidence/2026-12-01-5295/README.md).
 
 ## Changes in v0.1.4335-p1 (candidate)
 
