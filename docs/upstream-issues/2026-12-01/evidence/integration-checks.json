@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-12-01T17:10:37+08:00",
+  "upstreamMain": "3ff1b38e341a18d1f2cc111aae543afbfc57e721",
+  "latestRelease": {
+    "tag": "v0.1.5275",
+    "commit": "61c2da9b371168fcf27607c2489127b485e1c16a"
+  },
+  "issues": {
+    "2785": {
+      "result": "not integrated",
+      "evidence": "Upstream main and v0.1.5275 internal/gui/lightweight_darwin.go lack the AppKit visibleFrame fallback; internal/gui/lightweight.go lacks the work-area restoration hook. The rebased GTK test TestOpenAtBeforeScreenCache passes on Linux; native macOS build/runtime was not checked."
+    },
+    "3302": {
+      "result": "not integrated",
+      "evidence": "Upstream main and v0.1.5275 internal/gateway/embeddings.go lack missing/null data[i].index normalization. TestEmbeddingsSupplyMissingIndices and TestEmbeddingIndicesPreserveOtherAnswers pass on the rebased head."
+    },
+    "4144": {
+      "result": "not integrated",
+      "evidence": "Upstream main and v0.1.5275 internal/sessions/sessions.go still declare DSH parse version 3; internal/sessions/frames.go lacks damaged-frame resynchronization. The full internal/sessions suite passes on the rebased head."
+    }
+  }
+}

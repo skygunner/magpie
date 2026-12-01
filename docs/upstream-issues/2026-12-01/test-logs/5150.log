@@ -1,0 +1,3 @@
+9582df4544fbf9a7ca9460196872e8e651c6b1b7
+go test -tags gtk3 ./internal/gui -run ^(TestLaneLimitRoutes|TestLaneLimitRoutesIsolatedFromOwner|TestLanesShowRemoteOwner)$ -count=1 -timeout=2m
+ok  	github.com/yetone/magpie/internal/gui	0.322s

@@ -1,0 +1,3 @@
+c41aaa8ca58afeaaf55e30d89be1158ec50c89ed
+go test ./internal/gateway -run ^(TestEmbeddingsSupplyMissingIndices|TestEmbeddingIndicesPreserveOtherAnswers)$ -count=1 -timeout=2m
+ok  	github.com/yetone/magpie/internal/gateway	0.035s

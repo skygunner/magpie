@@ -1,0 +1,3 @@
+f09a1954c207fe2318d02555073c9f58b9ce560a
+go test ./internal/sessions -count=1 -timeout=5m
+ok  	github.com/yetone/magpie/internal/sessions	22.451s

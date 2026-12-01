@@ -1,0 +1,3 @@
+716dac9d173ed21c34ee4d6126bede7a7e12a654
+go test -tags dev gtk3 ./internal/gui -run ^TestDevBackendHandoverAnswersAConnectionItTook$ -count=1 -timeout=2m
+ok  	github.com/yetone/magpie/internal/gui	0.083s

@@ -1,0 +1,51 @@
+[
+  {
+    "id": 7308505604,
+    "html_url": "https://github.com/yetone/magpie/issues/2729#issuecomment-7308505604",
+    "created_at": "2026-12-01T10:39:05Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/2729",
+    "body": "I refreshed the fork fix onto upstream `main` at `3ff1b38` in [`fix/2729-gateway-deepseek-s-search-api`](https://github.com/skygunner/magpie/commit/a320b0f388e6acebc3802fc67763350c6e62f2a4). The two simulated regressions for Magpie search and translation to DeepSeek's Anthropic search both pass on this head. No live DeepSeek credentials were used. The latest upstream release I checked is `v0.1.5275`; it does not include this change."
+  },
+  {
+    "id": 7308506173,
+    "html_url": "https://github.com/yetone/magpie/issues/2785#issuecomment-7308506173",
+    "created_at": "2026-12-01T10:39:06Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/2785",
+    "body": "I refreshed the fork fix onto upstream `main` at `3ff1b38` in [`fix/2785-window-place-before-screens`](https://github.com/skygunner/magpie/commit/17f243f5bff650d2b29404081289f27bfd7a6df8). Its GTK regression test passes on Linux. I have not compiled or run the native macOS path, so this is not a release notice; the latest upstream release I checked, `v0.1.5275`, does not include the fix."
+  },
+  {
+    "id": 7308506745,
+    "html_url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7308506745",
+    "created_at": "2026-12-01T10:39:07Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/3302",
+    "body": "Thanks for the newer Gemini embedding reproduction. I refreshed the fix onto upstream `main` at `3ff1b38` in [`fix/3302-embedding-indices`](https://github.com/skygunner/magpie/commit/a28b6a353918df888679b3def180a0ade2cffea8). Missing and null `data[i].index` values are filled from their array positions while explicit indices are preserved. Both targeted regression tests pass on this rebased head. I also checked `v0.1.5275`; the release still lacks this normalization."
+  },
+  {
+    "id": 7308507458,
+    "html_url": "https://github.com/yetone/magpie/issues/3417#issuecomment-7308507458",
+    "created_at": "2026-12-01T10:39:09Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/3417",
+    "body": "已将 fork 的临期用卡修复再次 rebase 到当前上游 `main`（`3ff1b38`）：[`fix/codex-expiry-window`](https://github.com/skygunner/magpie/commit/80d409d3235e906173c3965ba74971f0e2b632ac)。本次在新基线上重跑了 `TestExpiringResetWaitsForExpiry`，测试通过；没有使用真实重置卡。"
+  },
+  {
+    "id": 7308508195,
+    "html_url": "https://github.com/yetone/magpie/issues/4144#issuecomment-7308508195",
+    "created_at": "2026-12-01T10:39:11Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/4144",
+    "body": "I refreshed [`fix/4144-scanframes-resync`](https://github.com/skygunner/magpie/commit/2aa555e2296bd248d28d5f615dd324459d3b8abe) onto upstream `main` at `3ff1b38`, retaining the current DSH cache version and the frame resynchronization change. The full `internal/sessions` package test suite passes on this head. The release `v0.1.5275` still has DSH cache version 3 and does not include this fix."
+  },
+  {
+    "id": 7308508724,
+    "html_url": "https://github.com/yetone/magpie/issues/5150#issuecomment-7308508724",
+    "created_at": "2026-12-01T10:39:12Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/5150",
+    "body": "I refreshed the fork's lane owner isolation fix onto upstream `main` at `3ff1b38` in [`fix/5150-lane-test-owner-isolation`](https://github.com/skygunner/magpie/commit/9a276eb7f91749aad2f1ded9826f32897c22fd44). The targeted tests pass: the lane limit test uses its own loopback owner fixture, and the separate route test still verifies remote owner lanes."
+  },
+  {
+    "id": 7308533868,
+    "html_url": "https://github.com/yetone/magpie/issues/3648#issuecomment-7308533868",
+    "created_at": "2026-12-01T10:40:15Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/3648",
+    "body": "I rebased [`fix/r25-dev-backend-handover`](https://github.com/skygunner/magpie/commit/332399ff9004eb5eaec0005413547d6fc77d46a4) onto upstream `main` at `3ff1b38`. The focused `TestDevBackendHandoverAnswersAConnectionItTook` regression passes on the rebased head; it covers the server finishing a request already accepted before handover."
+  }
+]

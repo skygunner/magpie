@@ -1,0 +1,3 @@
+cf712b58be3a786793e89aec788ab17b10ad7a4e
+go test -tags gtk3 ./internal/gui -run ^TestOpenAtBeforeScreenCache$ -count=1 -timeout=2m
+ok  	github.com/yetone/magpie/internal/gui	0.101s
