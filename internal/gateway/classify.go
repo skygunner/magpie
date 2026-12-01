@@ -67,6 +67,14 @@ type before struct {
 	Effort string // the reasoning picked for it, or ""
 	User   string // the user's message before this one (userSaid), cut to priorCap; "" for none
 	Reply  string // the assistant's last words before this message, its text alone, cut to priorCap; "" for none
+	// Task: the conversation's first user message, the task it began
+	// with (openingTask), cut to openingCap; "" when that is the message
+	// itself or User
+	Task string
+	// Tools: the agent's latest tool calls since the user's message
+	// before, each with what it gave back, one line each (priorTools);
+	// "" for none
+	Tools string
 	// Then: how many of the group's classifiers are left to ask after
 	// this one should it not answer (Group.Classifiers). One with others
 	// after it is given part of the request's wait, not all of it, and
@@ -200,7 +208,7 @@ func classify(ask classifier, held access.Identity, model string, intents []stri
 		rest += "\x00" + strings.Join(held.Accounts, "\x00")
 	}
 	h := sha256.New()
-	h.Write([]byte(model + "\x00" + strings.ToLower(strings.Join(intents, "\x00")) + "\x00" + prev.Intent + "\x00" + prev.Effort + "\x00" + prev.User + "\x00" + prev.Reply + "\x00" + prev.Prompt + "\x00" + strconv.FormatBool(effort) + "\x00" + text))
+	h.Write([]byte(model + "\x00" + strings.ToLower(strings.Join(intents, "\x00")) + "\x00" + prev.Intent + "\x00" + prev.Effort + "\x00" + prev.Task + "\x00" + prev.User + "\x00" + prev.Reply + "\x00" + prev.Tools + "\x00" + prev.Prompt + "\x00" + strconv.FormatBool(effort) + "\x00" + text))
 	key := hex.EncodeToString(h.Sum(nil))
 	now := time.Now()
 	classified.Lock()
@@ -413,6 +421,33 @@ func turnBefore(req *Request) (user, reply string) {
 	return cutMiddle(user, priorCap*3/4, priorCap/4), reply
 }
 
+// openingCap is how much of a conversation's first user message the
+// classifier is told (openingTask), in runes: what the task is, not all
+// of how it is asked for.
+const openingCap = 600
+
+// openingTask is the conversation's first user message (userSaid), its
+// middle left out past openingCap, when it is neither the message the
+// classifier is asked about nor the one before it (turnBefore's user):
+// deep in a long session the two latest messages (继续, now the tests)
+// say little of what the work is, and Switchyard's judge is told the
+// task the session began with for it.
+func openingTask(req *Request) string {
+	at, _ := lastSaid(req, len(req.Messages))
+	if at < 0 {
+		return ""
+	}
+	from, _ := lastSaid(req, at)
+	for i := 0; i < from; i++ {
+		if m := req.Messages[i]; m.Role == "user" {
+			if text := userSaid(m); text != "" {
+				return cutMiddle(text, openingCap*3/4, openingCap/4)
+			}
+		}
+	}
+	return ""
+}
+
 // assistantSaid is the text an assistant message holds: no tool call,
 // thinking or search in it.
 func assistantSaid(m Message) string {
@@ -473,6 +508,10 @@ func classifyBody(model, effort string, intents []string, prev before, text stri
 			"A message that only carries on from it — go on, yes, do it, fix that — is of kind %d too; "+
 			"one that asks for something of its own is of the kind that fits it.\n", i+1, i+1)
 	}
+	if k := slices.Index(intents, redoKind(intents, prev)); k >= 0 {
+		fmt.Fprintf(&b, "\nA message that says the assistant's last reply was wrong, didn't work or missed what was asked, "+
+			"or asks again for something already asked, is of kind %d, even when it is short or otherwise only carries on.\n", k+1)
+	}
 	b.WriteString("\nThe user's message:\n<message>\n")
 	b.WriteString(text)
 	b.WriteString("\n</message>\n\n")
@@ -498,19 +537,46 @@ func classifyBody(model, effort string, intents []string, prev before, text stri
 	return body
 }
 
+// redoKind is the kind a message saying the last reply failed is of: the
+// smart template's hard one, when the classifier chooses between its two
+// (provider.IntentHard and IntentEasy) by magpie's own instructions and
+// there was a reply to be unhappy with; "" otherwise. A correction often
+// reads as a follow-up (还是不行, that didn't work) that would carry on
+// the turn before's kind, while the user saying the last answer failed
+// is the best sign the next one is hard too (Applied Compute's Shift-1:
+// a message with negative feedback is followed by another 1.6 times as
+// often), and a turn left on the cheap model that failed once is likely
+// to fail again. Intents a user wrote, and a group's own instructions,
+// judge as they say.
+func redoKind(intents []string, prev before) string {
+	if strings.TrimSpace(prev.Prompt) != "" || prev.Reply == "" ||
+		!slices.Contains(intents, provider.IntentHard) || !slices.Contains(intents, provider.IntentEasy) {
+		return ""
+	}
+	return provider.IntentHard
+}
+
 // writePrior tells a classifier asked in words what was said before the
 // message (turnBefore), when anything was: a short follow-up is judged
 // with what it follows.
 func writePrior(b *strings.Builder, prev before) {
-	if prev.User == "" && prev.Reply == "" {
+	if prev.Task == "" && prev.User == "" && prev.Reply == "" && prev.Tools == "" {
 		return
 	}
 	b.WriteString("\nWhat came before the user's message, in the same conversation, to judge a short follow-up (go on, yes, fix that) by:\n")
+	if prev.Task != "" {
+		b.WriteString("The user's first message in the conversation, the task it began with:\n<opening_task>\n" + prev.Task + "\n</opening_task>\n")
+	}
 	if prev.User != "" {
 		b.WriteString("<previous_user_message>\n" + prev.User + "\n</previous_user_message>\n")
 	}
 	if prev.Reply != "" {
 		b.WriteString("<previous_assistant_reply>\n" + prev.Reply + "\n</previous_assistant_reply>\n")
+	}
+	if prev.Tools != "" {
+		// how the work went: a follow-up to a failure is more work left
+		// than its few words say
+		b.WriteString("The assistant's latest tool calls, each with what it gave back, oldest first:\n<recent_tool_results>\n" + prev.Tools + "\n</recent_tool_results>\n")
 	}
 }
 

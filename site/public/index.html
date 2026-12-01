@@ -261,8 +261,10 @@ html[data-os="windows"] .btn .os-windows, html[data-os="linux"] .btn .os-linux {
 .chan + .plats { margin-top: 16px; }
 .chan[hidden], .to-stable[hidden] { display: none; }
 footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13.5px; color: var(--ink3); }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
-footer .links { margin-left: auto; display: flex; gap: 20px; }
+footer .wrap { display: flex; flex-direction: column; gap: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+footer .legal { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; }
+:lang(ja) footer .legal { word-break: keep-all; }
 footer a { text-decoration: none; }
 footer a:hover { color: var(--ink); }
 
@@ -402,7 +404,7 @@ footer a:hover { color: var(--ink); }
   nav .wrap { gap: 8px; }
   nav .links { padding: 4px 16px 12px; }
   nav .wrap > .gh { display: none; }
-  footer .links { margin-left: 0; flex-wrap: wrap; gap: 10px 18px; }
+  footer .links { gap: 10px 18px; }
   .rt-tabs { flex-wrap: wrap; }
   pre { font-size: 12px; padding: 16px; }
   .hero { padding-top: 40px; }
@@ -503,7 +505,14 @@ footer a:hover { color: var(--ink); }
       <img class="for-light" src="/img/sponsor-ccodes.png" width="680" height="170" alt="Ccode-AI">
       <img class="for-dark" src="/img/sponsor-ccodes-dark.png" width="680" height="170" alt="Ccode-AI">
       <hr>
-      <span data-i18n="sponsor.ccodes">One platform to reach and manage AI model APIs for text, image and video generation, with one interface, usage billing and channel management.</span>
+      <span data-i18n="sponsor.ccodes">Ccode-AI is one platform to reach and route AI models. Issues 6% VAT special invoices for companies, and signs contracts with entities in mainland China and abroad.</span>
+      <i aria-hidden="true">→</i>
+    </a>
+    <a class="card" href="/go/modelgo/home" target="_blank" rel="noopener sponsored">
+      <img class="for-light" src="/img/sponsor-modelgo.svg" width="293" height="59" alt="ModelGo">
+      <img class="for-dark" src="/img/sponsor-modelgo-dark.svg" width="293" height="59" alt="ModelGo">
+      <hr>
+      <span data-i18n="sponsor.modelgo">An enterprise-grade AI API platform. Access leading models like Claude, GPT, Gemini, and DeepSeek with a single API key. Sign up to get 40% off DeepSeek V4.1 Flash and up to $25 in bonus credits when you top up.</span>
       <i aria-hidden="true">→</i>
     </a>
     </div>
@@ -550,6 +559,7 @@ footer a:hover { color: var(--ink); }
       <li><img src="/icons/atomcode.png" alt="">AtomCode</li>
       <li><img src="/icons/open-code-review.svg" alt="">Open Code Review</li>
       <li><img class="bird" src="/icons/bub.svg" alt="">Bub</li>
+      <li><img class="bird" src="/icons/oi.svg" alt="">oi</li>
       <li><img src="/icons/snow.png" alt="">Snow CLI</li>
       <li><img src="/icons/qwenpaw.svg" alt="">QwenPaw</li>
       <li><img src="/icons/alma.png" alt="">Alma</li>
@@ -779,17 +789,19 @@ magpie tui                             <span class="c" data-i18n="cli.c.tui"># t
 
 
 <footer><div class="wrap">
-  <span>© 2026 magpie · MIT</span>
-  <span data-i18n="foot.apache">Not affiliated with <a href="https://magpie.apache.org">Apache Magpie</a> or the <a href="https://apache.org">Apache Software Foundation</a>.</span>
   <div class="links">
     <a href="/docs/start" data-i18n="foot.start">Get started</a>
-    <a href="/docs/import">Add to magpie</a>
+    <a href="/docs/import" data-i18n="foot.import">Add to magpie</a>
     <a href="https://github.com/yetone/magpie">GitHub</a>
     <a href="https://discord.gg/vGSnD3ZKQF">Discord</a>
     <a href="https://github.com/yetone/magpie-releases/releases" data-i18n="nav.releases">Releases</a>
     <a href="/docs/contributors" data-i18n="foot.contrib">Contributors</a>
     <a href="/api/latest" data-i18n="foot.feed">Update feed</a>
     <a href="https://x.com/yetone">@yetone</a>
+  </div>
+  <div class="legal">
+    <span>© 2026 magpie · MIT</span>
+    <span data-i18n="foot.apache">Not affiliated with <a href="https://magpie.apache.org">Apache Magpie</a> or the <a href="https://apache.org">Apache Software Foundation</a>.</span>
   </div>
 </div></footer>
 

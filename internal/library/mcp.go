@@ -58,9 +58,9 @@ type Server struct {
 	// OAuth sign-ins to the server have their accounts in mcpauth.
 	Accounts []Account `json:"accounts,omitempty"`
 	Account  string    `json:"account,omitempty"`
-	// StartupTimeout is the seconds an agent waits for the server to start
-	// and list its tools: Codex's startup_timeout_sec (#3168), the only
-	// agent given it. 0 leaves it to the agent (Codex's own is 30s).
+	// StartupTimeout is the seconds an agent waits for the server to start,
+	// where it has an independent startup setting (startupKey, #3168,
+	// #3536). 0 leaves the agent's own default.
 	StartupTimeout int `json:"startupTimeout,omitempty"`
 	// CallTimeout is the seconds a call of one of the server's tools may
 	// take (steinxia on X): the MCP hub waits that long for it, not its
@@ -107,6 +107,10 @@ type Server struct {
 	// Discord: with many of them, which is which). Only the library keeps
 	// it, and a sync carries it; no agent is given it (TestNoteNeverGiven).
 	Note string `json:"note,omitempty"`
+	// OwnIcon is the picture the user gave the server as its icon, by
+	// its name in ServerIconDir (server_icon.go). This computer's own: a
+	// sync or a backup never carries it, and no agent is given it.
+	OwnIcon string `json:"ownIcon,omitempty"`
 	// Shared is set when this computer starts the server its own way
 	// (#3836, #6426; jinpwng on X: one server on a Mac and in WSL, each
 	// with its own path): Command, Args and Env are then this computer's,
@@ -122,9 +126,9 @@ type Server struct {
 	// (piDirect)
 	direct []string
 
-	// startupWrote is the startup_timeout_sec magpie last wrote in the
-	// entry being written, 0 for none: one the entry has otherwise is the
-	// user's, and stays (startupTheirs)
+	// startupWrote is the startup timeout magpie last wrote in the entry,
+	// in seconds, 0 for none: any other value is the user's, and stays
+	// (startupTheirs)
 	startupWrote float64
 	// callWrote is the tool timeout magpie last wrote in the entry, in
 	// the entry's own unit (callKeys), 0 for none: one the entry has
@@ -416,12 +420,21 @@ const (
 	// fmtPIDesktop is PI-Desktop's servers folder, a file a server by its
 	// id: stdio or streamable HTTP (pidesktop.go)
 	fmtPIDesktop
+	// fmtOi is oi's mcp.json in its config folder: servers (or, in a file
+	// that has only them, mcpServers) of command/args/env or url/headers,
+	// no type, and a credential only as a {"env": NAME} reference
+	// (egoist/oi src/plane/mcp.zig, docs/mcp.md)
+	fmtOi
 )
 
 // mcpFile is the file an agent keeps its user-wide MCP servers in.
 type mcpFile struct {
 	Path   string
 	Format mcpFormat
+	// Key, when set, is the object the servers are kept under in place of
+	// the format's own (key): oi's mcpServers in a file of the user's
+	// that has no servers
+	Key string
 	// Also are files given the same servers, read from Path: dsh's other
 	// profiles, pi-mcp-extension's mcp.json beside pi-mcp-adapter's file,
 	// Claude Desktop's Claude-3p file (each with the user's own fields in
@@ -448,6 +461,16 @@ type mcpFile struct {
 	// Call is the agent's own tool timeout key, where it isn't its
 	// format's (OmO's, AtomCode's)
 	Call *callKey
+	// Managed are Claude Desktop's profiles of magpie's, where a remote
+	// server goes (desktop_managed.go): none while it is off magpie's
+	// gateway, which then reaches no remote server
+	Managed []string
+}
+
+// takes is whether a server goes into the file: Claude Desktop's remote
+// ones go into its profile instead (syncDesktopManaged).
+func (f *mcpFile) takes(s *Server) bool {
+	return f.Format != fmtDesktop || !s.Remote()
 }
 
 // files are every file the servers are written into.
@@ -461,7 +484,12 @@ func (f *mcpFile) files() []string {
 
 // key is the object the servers are kept under.
 func (f *mcpFile) key() string {
+	if f.Key != "" {
+		return f.Key
+	}
 	switch f.Format {
+	case fmtOi:
+		return "servers"
 	case fmtCodex, fmtHermes, fmtGrok:
 		return "mcp_servers"
 	case fmtOpenCode, fmtCrush:
@@ -479,10 +507,22 @@ func (f *mcpFile) key() string {
 // supports says why the agent can't reach a server, or nil when it can.
 func (f *mcpFile) supports(s *Server) error {
 	if f.Format == fmtDesktop && s.Remote() {
-		return errNoRemote
+		// a remote one goes into the profile of magpie's it applies, while
+		// it is on magpie's gateway (desktop_managed.go)
+		if len(f.Managed) == 0 {
+			return errNoRemote
+		}
+		if s.URL != "" && !desktopURLOK(s.URL) {
+			return errDesktopURL
+		}
 	}
-	if s.Transport == "sse" && (f.Format == fmtCodex || f.Format == fmtGoose || f.Format == fmtDsh || f.Format == fmtPiNative || f.Format == fmtGrok || f.Format == fmtCommandCode || f.Format == fmtZed || f.Format == fmtKiro || f.Format == fmtTrae || f.Format == fmtLiveAgent || f.Format == fmtPIDesktop) {
+	if s.Transport == "sse" && (f.Format == fmtCodex || f.Format == fmtGoose || f.Format == fmtDsh || f.Format == fmtPiNative || f.Format == fmtGrok || f.Format == fmtCommandCode || f.Format == fmtZed || f.Format == fmtKiro || f.Format == fmtTrae || f.Format == fmtLiveAgent || f.Format == fmtPIDesktop || f.Format == fmtOi) {
 		return errNoSSE
+	}
+	if f.Format == fmtOi {
+		if err := oiTakes(s); err != nil {
+			return err
+		}
 	}
 	if f.Format == fmtDsh && s.Name != "" && !dshServerName.MatchString(s.Name) {
 		return errDshName
@@ -524,7 +564,8 @@ func (f *mcpFile) foreign(old map[string]any) error {
 var errZedExtension = errors.New("Zed has a server by this name from one of its extensions, which magpie leaves as it is: give the server another name to give it to Zed")
 
 // errNoRemote is what the page says of an app that reaches only a server
-// it runs itself (Claude Desktop, whose remote ones are its Connectors).
+// it runs itself (Claude Desktop off magpie's gateway, whose remote ones
+// are its Connectors).
 var errNoRemote = errors.New("no-remote")
 
 // errNoSSE is what the page says of an agent that can't reach a server
@@ -632,35 +673,53 @@ func (s *Server) idleFor(def time.Duration) time.Duration {
 // day, as a hook's timeout.
 const maxStartupTimeout = 86400
 
-// startupTheirs says whether old, a Codex entry, has a startup timeout
-// magpie didn't write: a startup_timeout_ms (magpie writes only _sec, and
-// Codex reads _ms only without it), or a startup_timeout_sec other than
-// the one magpie wrote last. That one is the user's, and magpie's value
-// never goes over it.
-func startupTheirs(s *Server, old map[string]any) bool {
-	if _, ok := old["startup_timeout_ms"]; ok {
-		return true
+// startupKey is an independent startup timeout in the agent's own entry,
+// in seconds. These are not the shared request/tool timeouts (callKeys):
+// Grok/Kigi's McpServerConfig.startup_timeout_sec, Hermes' connect_timeout
+// in mcp_tool_discovery/transport.py, and Crush's MCPConfig.timeout in
+// createSession and pingSession (RunTool uses its caller's context).
+func (f *mcpFile) startupKey() string {
+	switch f.Format {
+	case fmtCodex, fmtGrok:
+		return "startup_timeout_sec"
+	case fmtHermes:
+		return "connect_timeout"
+	case fmtCrush:
+		return "timeout"
 	}
-	v, ok := old["startup_timeout_sec"]
+	return ""
+}
+
+// startupTheirs says whether old has a startup timeout magpie didn't
+// write. Codex's legacy _ms is the user's too: it is read only without
+// _sec. A field with any other value than magpie's last write stays.
+func (f *mcpFile) startupTheirs(s *Server, old map[string]any) bool {
+	if f.Format == fmtCodex {
+		if _, ok := old["startup_timeout_ms"]; ok {
+			return true
+		}
+	}
+	v, ok := old[f.startupKey()]
 	return ok && (s.startupWrote == 0 || !isNumber(v, s.startupWrote))
 }
 
-// startupWritten is the startup_timeout_sec of magpie's in the entry it
-// writes for s over old, for the next write to know it by: 0 for none.
+// startupWritten records magpie's startup timeout in seconds for its next
+// write: 0 for none. Existing Applied.Startup records keep the same unit.
 func (f *mcpFile) startupWritten(s *Server, old map[string]any) float64 {
-	if f.Format != fmtCodex || startupTheirs(s, old) {
+	if f.startupKey() == "" || f.startupTheirs(s, old) {
 		return 0
 	}
 	return float64(s.StartupTimeout)
 }
 
-// startupBehind says whether a Codex entry lacks the startup timeout
+// startupBehind says whether an entry lacks the startup timeout
 // magpie gives s, or has one magpie wrote that s no longer has.
-func startupBehind(s *Server, old map[string]any) bool {
-	if startupTheirs(s, old) {
+func (f *mcpFile) startupBehind(s *Server, old map[string]any) bool {
+	k := f.startupKey()
+	if k == "" || f.startupTheirs(s, old) {
 		return false
 	}
-	v, ok := old["startup_timeout_sec"]
+	v, ok := old[k]
 	if s.StartupTimeout == 0 {
 		return ok
 	}
@@ -668,8 +727,8 @@ func startupBehind(s *Server, old map[string]any) bool {
 }
 
 // timesWrote is what magpie last wrote in a server's entry of the timeouts it
-// keeps a record of, each in the entry's own unit: Codex's
-// startup_timeout_sec, and the agent's tool timeout (callKeys). One there
+// keeps a record of: the startup timeout in seconds, and the agent's tool
+// timeout in its own unit (callKeys). One there
 // other than these is the user's.
 type timesWrote struct{ startup, call float64 }
 
@@ -722,11 +781,11 @@ const gooseOldTimeout = 300
 // behind says whether an entry magpie wrote before lacks the timeout it
 // gives s now: its tool timeout isn't the one magpie gives s
 // (callBehind: Codex's tool_timeout_sec missing, Goose's timeout still the
-// gooseOldTimeout every server had), or Codex's startup timeout isn't the
+// gooseOldTimeout every server had), or the startup timeout isn't the
 // one s has (startupBehind). A value the user chose is none of these, so
 // it is left as it is.
 func (f *mcpFile) behind(s *Server, old map[string]any) bool {
-	if f.Format == fmtCodex && old != nil && startupBehind(s, old) {
+	if old != nil && f.startupBehind(s, old) {
 		return true
 	}
 	// a key Codex refuses for the entry's transport stops Codex from
@@ -1155,6 +1214,21 @@ func (f *mcpFile) encode(s *Server) ordered {
 		if t := f.callFor(s); t > 0 {
 			add("requestTimeoutMs", t)
 		}
+	case fmtOi:
+		// as docs/mcp.md shows them: command/args/env, or url/headers, no
+		// type; a reference is oi's {"env": NAME} (oiRefs)
+		if s.Remote() {
+			add("url", s.URL)
+			if len(s.Headers) > 0 {
+				add("headers", oiRefs(s.Headers))
+			}
+		} else {
+			add("command", s.Command)
+			add("args", list(s.Args))
+			if len(s.Env) > 0 {
+				add("env", oiRefs(s.Env))
+			}
+		}
 	case fmtKiro, fmtTrae:
 		// as the docs show them: command/args/env, or url/headers — no
 		// type, the entry's shape saying which (kiro.dev/docs/mcp/
@@ -1280,10 +1354,6 @@ func (f *mcpFile) encode(s *Server) ordered {
 		if t := f.callFor(s); t > 0 {
 			add("tool_timeout_sec", t)
 		}
-		// and 30s to start and list its tools unless its entry says more
-		if s.StartupTimeout > 0 {
-			add("startup_timeout_sec", s.StartupTimeout)
-		}
 	case fmtDsh:
 		// a reference is a !!js expression dsh evaluates (dshRef)
 		add("serverName", s.Name)
@@ -1301,6 +1371,9 @@ func (f *mcpFile) encode(s *Server) ordered {
 				add("env", dshRefs(s.Env))
 			}
 		}
+	}
+	if k := f.startupKey(); k != "" && s.StartupTimeout > 0 {
+		add(k, s.StartupTimeout)
 	}
 	switch f.Format {
 	case fmtCodex, fmtGoose, fmtOpenClaw:
@@ -1497,6 +1570,19 @@ func (f *mcpFile) decode(name string, m map[string]any) (*Server, bool) {
 		// the hub entry's description is magpie's; any other is the user's
 		if f.Format == fmtPiNative && name == HubEntry {
 			s.about = str(m, "description")
+		}
+	case fmtOi:
+		// a reference comes back as ${NAME}; an entry with a keychain
+		// item is the user's own, which magpie can't hold
+		headers, okh := oiUnrefs(m["headers"])
+		env, oke := oiUnrefs(m["env"])
+		if !okh || !oke {
+			return nil, false
+		}
+		if u := str(m, "url"); u != "" {
+			remote("http", u, headers)
+		} else {
+			local(str(m, "command"), m["args"], env)
 		}
 	case fmtKiro, fmtTrae:
 		// a url is streamable HTTP: the docs give no way to name SSE
@@ -1843,6 +1929,9 @@ var owned = map[mcpFormat][]string{
 	// cwd, oauth, disabled and fromGalleryId are the user's (TRAE CN's
 	// own entries); a transport names nothing TRAE CN reads
 	fmtTrae: {"transport", "url", "headers", "command", "args", "env"},
+	// description and oauth are the user's; a type or transport names
+	// only SSE to oi, which it refuses
+	fmtOi: {"type", "transport", "url", "headers", "command", "args", "env"},
 	// enabled, and the id's description, docsUrl, cwd, timeoutMs,
 	// workspaceRoots, policy and auth, are the user's
 	fmtLiveAgent: {"transport", "url", "headers", "command", "args", "env"},
@@ -1914,14 +2003,13 @@ func (f *mcpFile) current(name string, m map[string]any, s *Server) (*Server, bo
 func (f *mcpFile) merged(s *Server, old map[string]any) ordered {
 	o := f.encode(s)
 	mine := f.mine(s)
-	// Codex's startup timeout is magpie's unless the user wrote one
-	// (startupTheirs): theirs is kept as it is, below, with no _sec of
-	// magpie's beside a _ms of theirs
-	if f.Format == fmtCodex {
-		if startupTheirs(s, old) {
-			o = slices.DeleteFunc(o, func(e kv) bool { return e.k == "startup_timeout_sec" })
+	// A startup timeout is magpie's unless the user wrote one; Codex's
+	// _ms also wins over a _sec magpie would otherwise add.
+	if k := f.startupKey(); k != "" {
+		if f.startupTheirs(s, old) {
+			o = slices.DeleteFunc(o, func(e kv) bool { return e.k == k })
 		} else {
-			mine = append(slices.Clone(mine), "startup_timeout_sec")
+			mine = append(slices.Clone(mine), k)
 		}
 	}
 	// the tool timeout is magpie's unless the user wrote one

@@ -743,6 +743,9 @@
   // that has come, and for a short list, every card is drawn
   let vg;
   const inst = { kind: "", src: "" }, iload = () => iload.p ||= import("./plugininstalled.js").then(drawBody, () => {});
+  // what each version changed (plugins#1736): an update's What's new, a
+  // plugin's Changelog
+  const cload = () => cload.p ||= import("./pluginchanges.js").catch(() => {});
   const vload = () => vload.p = vload.p || import("./plugingrid.js").then(() => vg = pmVirtualGrids(page, card, () => body, drawBody), () => {});
   function cardGrid(list) {
     const g = el("div", "pm-grid");
@@ -1239,7 +1242,7 @@
     spec.autocomplete = "off";
     spec.setAttribute("aria-label", t("Plugin"));
     spec.onkeydown = (ev) => ev.stopPropagation();
-    const go = el("button", "text primary", t("Install"));
+    const go = el("button", "pm-act primary", t("Install"));
     go.type = "submit";
     go.disabled = busy.size > 0;
     if (busy.has("+")) { go.textContent = t("Installing…"); spec.disabled = true; }
@@ -1249,11 +1252,14 @@
       if (!s || busy.size || !await replaceOK(s, true)) return;
       act("+", "add", { spec: s }, () => status(t("{name} is installed", { name: s }), "ok"));
     };
-    box.append(spec);
+    // the field and what acts on it wrap as one: when the row is too narrow
+    // (a phone's 44px controls, gandli on X) the label goes above them,
+    // never Install alone onto a row of its own
+    const row = box.appendChild(el("span", "pm-mrow", spec));
     // a folder is picked, not typed, where magpie can show the system's
     // picker (`magpie web` can't, and the market says so)
-    if (mine?.picker) box.append(browse(spec, go));
-    box.append(go);
+    if (mine?.picker) row.append(browse(spec, go));
+    row.append(go);
     return box;
   }
 
@@ -1336,6 +1342,8 @@
       up.onclick = () => act("*", "update", {}, () => status(t("Plugins updated"), "ok"));
       bar.append(up);
       body.append(bar);
+      const ns = outdated.filter((e) => onNPM(e.spec)).map((e) => name(e.spec));
+      if (ns.length) cload().then(() => window.pmChanges?.ask(ns)).then((f) => f && drawBody());
     }
     // narrowed by Discover's kinds and origins (plugininstalled.js), the
     // list drawn whole until that has come
@@ -1495,6 +1503,7 @@
     if (e.panels?.length && !ask) who.append(panelsLine(e.panels, e.panelReads));
     if (e.actions?.length && !ask) who.append(actionsLine(e.actions));
     if ((mw || e.isGateway || ownOpts) && !e.off && !ask && editing?.pkg === pkg) who.append(optionsEditor(e));
+    if (!ask && onNPM(e.spec) && e.latest && newer(e.latest, e.version)) who.append(window.pmChanges?.fold(pkg, e.version, e.latest, newer) || "");
     // the plugin's own picture (package.json's magpie.icon) before its
     // first provider's, which a plugin of several gives each its own (#1775)
     r.append(logo(l?.icon || l?.npm?.icon || e.icon || subs[0]?.icon || ag?.icon, false, e.middlewareOnly ? "mw" : e.isAgent && !e.isMiddleware && !e.providers.length ? "ag" : e.inMagpieOnly && (e.page || e.panels?.length) && !e.isAgent && !e.isMiddleware ? "pg" : toolsOnly && !e.page && !mw && !ag ? "tl" : ""), who);
@@ -1507,7 +1516,7 @@
     if (updateButton(up, e)) val.append(up);
     const here = !e.off && !e.error && !subs.some((x) => x.signedIn) && cands[0];
     if (here && !ask) {
-      const mv = el("button", "text primary", b === "move" ? t("Moving…") : t("Move {name} here", { name: here.name }));
+      const mv = el("button", "pm-act primary", b === "move" ? t("Moving…") : t("Move {name} here", { name: here.name }));
       mv.title = t("Runs {name} on this plugin in place of the built-in, with the same accounts; nothing changes if one doesn't work through it", { name: here.name });
       mv.disabled = busy.size > 0;
       mv.onclick = () => move(here);
@@ -1525,7 +1534,7 @@
       // CN; #556): a blue Sign in read as the plugin signed out, so the
       // button names the one it signs in to and stays quiet
       const outs = subs.filter((x) => !x.signedIn), some = subs.some((x) => x.signedIn);
-      const s = el("button", "text" + (here || some ? "" : " primary"), !some ? t("Sign in") : outs.length > 1 ? t("Sign in to another…") : t("Sign in to {name}", { name: subName(outs[0]) }));
+      const s = el("button", here || some ? "text" : "pm-act primary", !some ? t("Sign in") : outs.length > 1 ? t("Sign in to another…") : t("Sign in to {name}", { name: subName(outs[0]) }));
       if (outs.length > 1) s.setAttribute("aria-haspopup", "menu");
       s.onclick = (ev) => { ev.stopPropagation(); signInTo(s, outs, ev); };
       val.append(s);
@@ -1537,7 +1546,7 @@
     const remove = () => act(pkg, "remove", { spec: e.spec }, () => status(t("{name} removed", { name: l?.name || pkg }), "ok"));
     if (ask) {
       // asked in the row, not a dialog: the user sees which go back
-      const yes = el("button", "text primary", t(ask === "move" ? "Move" : ask === "remove" ? "Remove" : "Switch off"));
+      const yes = el("button", "pm-act primary", t(ask === "move" ? "Move" : ask === "remove" ? "Remove" : "Switch off"));
       yes.onclick = () => { asking = null; ask === "move" ? move(cands[0]) : ask === "remove" ? remove() : off(); };
       const no = el("button", "text", t(ask === "move" ? "Not now" : "Cancel"));
       no.onclick = () => { asking = null; draw(); };
@@ -1575,7 +1584,7 @@
     };
     val.append(onoff, rm);
     r.append(val);
-    r.onclick = (ev) => { if (!ev.target.closest("button, .pm-opts")) detail(l || (isGit(e.spec) ? { package: e.spec, name: shownName(e), icon: e.icon, npm: { version: e.version, repository: gitWeb(e.spec) } } : { package: pkg, name: shownName(e), icon: e.icon, npm: { version: e.latest } })); };
+    r.onclick = (ev) => { if (!ev.target.closest("button, .pm-opts, .pm-chgs")) detail(l || (isGit(e.spec) ? { package: e.spec, name: shownName(e), icon: e.icon, npm: { version: e.version, repository: gitWeb(e.spec) } } : { package: pkg, name: shownName(e), icon: e.icon, npm: { version: e.latest } })); };
     return r;
   }
 
@@ -1609,7 +1618,7 @@
       editing = null;
       act(name(e.spec), "options", { spec: e.spec, options: v }, () => status(t("{name}'s options saved", { name: shownName(e) }), "ok"));
     };
-    const ok = el("button", "text primary", t("Save"));
+    const ok = el("button", "pm-act primary", t("Save"));
     ok.onclick = save;
     const no = el("button", "text", t("Cancel"));
     no.onclick = () => { editing = null; draw(); };
@@ -1738,13 +1747,20 @@
     const d = el("div", "sub pm-mw pm-page");
     const reads = (p.reads || []).map((r) => t(READS[r] || r));
     const page = p.replaces && t(PAGES[p.replaces] || p.replaces);
-    d.textContent = d.title = page
+    // hooks and a page's service run outside its sandbox: what they can
+    // read is said on the same line, whatever the page's reads (#4187)
+    const hosted = p.hooks || p.service;
+    const base = page
       ? reads.length
         ? t("Takes the place of the {page} page, and can read {reads}", { page, reads: reads.join(t(", ")) })
-        : t("Takes the place of the {page} page, and reads nothing of magpie's", { page })
+        : hosted ? t("Takes the place of the {page} page", { page }) : t("Takes the place of the {page} page, and reads nothing of magpie's", { page })
       : reads.length
         ? t("Adds a page to the sidebar, which can read {reads}", { reads: reads.join(t(", ")) })
-        : t("Adds a page to the sidebar, which reads nothing of magpie's");
+        : t(hosted ? "Adds a page to the sidebar" : "Adds a page to the sidebar, which reads nothing of magpie's");
+    const access = hosted && t(p.hooks && p.service ? "runs hooks and a local service that can read local files, including your agents' sessions"
+      : p.hooks ? "runs hooks that can read local files, including your agents' sessions" : "runs a local service that can read local files, including your agents' sessions");
+    if (hosted) d.classList.add("wraps");
+    d.textContent = d.title = access ? t("{page}; {access}", { page: base, access }) : base;
     return d;
   }
 
@@ -1998,11 +2014,14 @@
     const pageKey = l.package + "\n" + (document.documentElement.lang || "en");
     const had = pages.get(pageKey);
     const day = (p) => {
-      const at = l.github && !entryOf(l.package) ? l.github.pushed : p.updated;
+      // the page's own date (npm's, or a repository's release or tag, #5206)
+      // when it has one; Go's zero time "0001-…" sorts below "1"
+      const at = p.updated > "1" ? p.updated : l.github?.pushed;
       upd.textContent = at && !at.startsWith("0001") ? new Date(at).toLocaleDateString(intlLang(), { year: "numeric", month: "short", day: "numeric" }) : "—";
     };
     if (had) day(had);
     readme.append(had ? markdown(had.readme || t("No README")) : bounceLoader());
+    if (!local) { const h = el("div", "pm-hist"); main.append(h); cload().then(() => window.pmChanges?.history(l.package, h)); }
     main.append(readme);
     ed.append(main);
     const bar = el("div", "bar");
