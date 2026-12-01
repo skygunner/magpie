@@ -71,7 +71,7 @@ and relevant inputs are unchanged. State the actual tested scope in the evidence
 | --- | --- | --- |
 | #3035 | retain | Keep the explicit guided-grammar format downgrade. The bare Invalid request extension is suspended; opaque errors follow upstream. |
 | #3487 | suspend remainder | Upstream changed the amount model and zero-count rules; do not carry competing unknown/zero interpretations or its associated old fixtures. |
-| #3635 | retain | NVIDIA explicit parameter-list repair and synchronized equivalent reasoning settings. |
+| #3635 | retain | Upstream #6132 recognizes NVIDIA’s named optional fields. Keep the fork’s safe removal and synchronization of equivalent reasoning settings. |
 | #3636 | retain | Unresolved explicit parameter lists fail over without resting accounts. |
 | #3624 | retain | Usage navigation reveals the selected trace. |
 | #3788 | suspend | Upstream now owns the changing group-budget/slow-start rules; use its current streaming-only FirstToken behavior. The 540s total budget is not an equivalent non-streaming deadline. |

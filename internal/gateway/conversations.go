@@ -44,18 +44,6 @@ func init() {
 	})
 }
 
-type conversationWriter struct {
-	*captureResponseWriter
-	status int
-}
-
-func (w *conversationWriter) WriteHeader(status int) {
-	if w.status == 0 {
-		w.status = status
-	}
-	w.ResponseWriter.WriteHeader(status)
-}
-
 // recordConversation wraps the client-facing path, outside middleware and
 // translation, so retries never become duplicate assistant replies.
 func recordConversation(w http.ResponseWriter, r *http.Request, proto provider.Protocol, body []byte) (http.ResponseWriter, func()) {
@@ -69,9 +57,9 @@ func recordConversation(w http.ResponseWriter, r *http.Request, proto provider.P
 	// pictures isn't cut past conversationBodyMax (leanImages)
 	body = leanImages(body, false)
 	input := append([]byte(nil), body[:min(len(body), conversationBodyMax)]...)
-	sink := &conversationWriter{captureResponseWriter: &captureResponseWriter{
+	sink := &captureResponseWriter{
 		ResponseWriter: w, full: &spool{limit: conversationBodyMax, pattern: "magpie-conversation-*"},
-	}}
+	}
 	return sink, func() {
 		defer sink.full.discard()
 		cut := len(body) > conversationBodyMax || sink.full.cut()

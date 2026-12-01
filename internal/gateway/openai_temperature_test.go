@@ -45,7 +45,7 @@ func TestOpenAIReasoningTemperature(t *testing.T) {
 					body = withBodyEffort(tc.proto, body, tc.effort)
 				}
 			}
-			res, err := New().forwardOnce(context.Background(), p, tc.proto, upstreamPath(p, tc.proto, tc.model), body, nil)
+			res, err := New().forwardOnce(context.Background(), p, tc.proto, upstreamPath(p, tc.proto, tc.model, tc.model), body, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
