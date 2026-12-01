@@ -1,0 +1,762 @@
+[
+  {
+    "branch": "fix/2729-gateway-deepseek-s-search-api",
+    "previous_head": "a320b0f388e6acebc3802fc67763350c6e62f2a4",
+    "new_head": "3132c09673863d601fb47ff52bbcbad3ff55e85c",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "3132c09673863d601fb47ff52bbcbad3ff55e85c"
+  },
+  {
+    "branch": "fix/2785-window-place-before-screens",
+    "previous_head": "17f243f5bff650d2b29404081289f27bfd7a6df8",
+    "new_head": "a1ffecf76b8d700f918ce7ca5163685bc99603d4",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a1ffecf76b8d700f918ce7ca5163685bc99603d4"
+  },
+  {
+    "branch": "fix/3302-embedding-indices",
+    "previous_head": "a28b6a353918df888679b3def180a0ade2cffea8",
+    "new_head": "57f9e22ca882648521a3315e772a758023b5f400",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "57f9e22ca882648521a3315e772a758023b5f400"
+  },
+  {
+    "branch": "fix/4144-scanframes-resync",
+    "previous_head": "2aa555e2296bd248d28d5f615dd324459d3b8abe",
+    "new_head": "e737c3be36ac1570c6cfbd39718e4f3e3a7892ca",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "e737c3be36ac1570c6cfbd39718e4f3e3a7892ca"
+  },
+  {
+    "branch": "fix/5150-lane-test-owner-isolation",
+    "previous_head": "9a276eb7f91749aad2f1ded9826f32897c22fd44",
+    "new_head": "fd520ef7ced603137ae6a7538fa3fd02f7127004",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "fd520ef7ced603137ae6a7538fa3fd02f7127004"
+  },
+  {
+    "branch": "fix/codex-expiry-window",
+    "previous_head": "80d409d3235e906173c3965ba74971f0e2b632ac",
+    "new_head": "f9309a73054fb2885815ebcbb0717d090e90fa36",
+    "status": "rebased",
+    "detail": "3 unmatched commits",
+    "published_head": "f9309a73054fb2885815ebcbb0717d090e90fa36"
+  },
+  {
+    "branch": "fix/1139-issue-1139",
+    "previous_head": "0ef7b0d2cd9f5734d0c3cebbd7d43ddd5edcdce6",
+    "new_head": "b6a32a1ac26d427bc4b32425284316f9589810d2",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "b6a32a1ac26d427bc4b32425284316f9589810d2"
+  },
+  {
+    "branch": "fix/1903-setaside-leftbehind",
+    "previous_head": "97f7e6b7c281d6b2716eb680d4f7685de65cadf7",
+    "new_head": "3275d6036f16f42da66328f5916c29f38735bd63",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "3275d6036f16f42da66328f5916c29f38735bd63"
+  },
+  {
+    "branch": "fix/1971-rate-limit-test-clock",
+    "previous_head": "db288536eccb33e2188eaee8dc813f3dcfe4e9be",
+    "new_head": "07612dc3c378c3a0a0814b9de04750ab624c881d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "07612dc3c378c3a0a0814b9de04750ab624c881d"
+  },
+  {
+    "branch": "fix/2099-risk-wrap",
+    "previous_head": "290d178120ff890efca03d5af9585c841132685b",
+    "new_head": "91575cb429a1e36a5327a6aa39dc9748088389e5",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "91575cb429a1e36a5327a6aa39dc9748088389e5"
+  },
+  {
+    "branch": "fix/2207-socks-proxy-test-deterministic",
+    "previous_head": "f7b61bac07711b3a0fe10503ef76e4ca592fa844",
+    "new_head": "d5b15a6ed6d14da517eb8fa80a9ae1ce6550fdd1",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "d5b15a6ed6d14da517eb8fa80a9ae1ce6550fdd1"
+  },
+  {
+    "branch": "fix/2389-systemone-state-redaction",
+    "previous_head": "c83091a0fa1358527ade0d5792b8d95329113502",
+    "new_head": "46b3f1bd96bda63aa67b5edb9b612655534db38a",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "46b3f1bd96bda63aa67b5edb9b612655534db38a"
+  },
+  {
+    "branch": "fix/2541-queue-ledger-identity",
+    "previous_head": "dfaa9a2299b8e99da91f0228411414e0e83c948b",
+    "new_head": "5f777aff3333c10c9b849499eeb0522b9fa9bcfe",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "5f777aff3333c10c9b849499eeb0522b9fa9bcfe"
+  },
+  {
+    "branch": "fix/2541-queue-test-budget",
+    "previous_head": "a7375b7d107ed8618d3e97252eb6c9f118205453",
+    "new_head": "ade9e9b66b3efdb3da482d24e19666fa09ec379f",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "ade9e9b66b3efdb3da482d24e19666fa09ec379f"
+  },
+  {
+    "branch": "fix/2621-tests-three-guarantees-lost-their",
+    "previous_head": "8f727990e63e1244bf07c58d1848746fc276b8a4",
+    "new_head": "5ff8d4755079854561a10f8bdbf4ba27672f4848",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "5ff8d4755079854561a10f8bdbf4ba27672f4848"
+  },
+  {
+    "branch": "fix/2674-blocklist-tail",
+    "previous_head": "98d148e9391bc99f75a9e2536351747c75650df4",
+    "new_head": "2824a7af4c29d04cd687ad289cb4ec4219203bc2",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "2824a7af4c29d04cd687ad289cb4ec4219203bc2"
+  },
+  {
+    "branch": "fix/2728-docs-strategy-test-budget",
+    "previous_head": "6b60ea86265adb49a81326fc7d5ce2f0cdc9b5f0",
+    "new_head": "9680060597c838b27989b4de3345b0f28503192a",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "9680060597c838b27989b4de3345b0f28503192a"
+  },
+  {
+    "branch": "fix/2746-unlisted-by-group",
+    "previous_head": "e6f7e6e171d2e8aaeb6449ed2cfb95743e5ae2a0",
+    "new_head": "01b952a98cd7d385570e912c57a7df41a41dbb24",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "01b952a98cd7d385570e912c57a7df41a41dbb24"
+  },
+  {
+    "branch": "fix/2785-window-monitor",
+    "previous_head": "d46fa4120d567dd1c1430783434fd6a4732bd75c",
+    "new_head": "60cd97aa601514566754e3b2e7313bb0ff4ada80",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "60cd97aa601514566754e3b2e7313bb0ff4ada80"
+  },
+  {
+    "branch": "fix/2785-window-monitor-r2",
+    "previous_head": "d46fa4120d567dd1c1430783434fd6a4732bd75c",
+    "new_head": "60cd97aa601514566754e3b2e7313bb0ff4ada80",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "60cd97aa601514566754e3b2e7313bb0ff4ada80"
+  },
+  {
+    "branch": "fix/2804-linux-duplicate-tray-icon-on",
+    "previous_head": "0d4d8ada0b5ce9f4bd999f42aaaae52402816184",
+    "new_head": "8afa162a6f4c5864923263f83a5e3221184ca804",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "8afa162a6f4c5864923263f83a5e3221184ca804"
+  },
+  {
+    "branch": "fix/2808-keychain-windows-reds-v2",
+    "previous_head": "824beb41618a7ccee3c7ed5648938444d0ab6bb6",
+    "new_head": "4e32613a6cc397ee5f370a36892dd56a06f71a6e",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "4e32613a6cc397ee5f370a36892dd56a06f71a6e"
+  },
+  {
+    "branch": "fix/2808-test-eight-codex-keychain-tests",
+    "previous_head": "ae42ab3ccdc0ada31c36d090403a6d4cc36e8a11",
+    "new_head": "311129869bbde9bd32e6edc2679fa97fd2040ecc",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "311129869bbde9bd32e6edc2679fa97fd2040ecc"
+  },
+  {
+    "branch": "fix/3005-local-session-rows",
+    "previous_head": "71192407f345964fd547eee4e19d1ca8aca82b77",
+    "new_head": "379ccd197f401d992031b58b58c047acd927725a",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "379ccd197f401d992031b58b58c047acd927725a"
+  },
+  {
+    "branch": "fix/3074-plugin-a-request-s-body",
+    "previous_head": "f0fd48d0a12ad067c2f74474f5de0c43fdecbf4a",
+    "new_head": "44c845eb81dc36232da9d01512ce91c7c1f82b9d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "44c845eb81dc36232da9d01512ce91c7c1f82b9d"
+  },
+  {
+    "branch": "fix/3128-provider-workbuddy",
+    "previous_head": "2a4820f696664da79b1ff70fee514212cbb92d32",
+    "new_head": "19027b28b668fcdcb3d6217f87a4a4fb9590a64d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "19027b28b668fcdcb3d6217f87a4a4fb9590a64d"
+  },
+  {
+    "branch": "fix/3137-proxy-advice-address",
+    "previous_head": "382f6fb1f4d76589611fd3602fe2a1bf88f8500b",
+    "new_head": "54ea9163c3318475840e6a0d981c24cd19aa161e",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "54ea9163c3318475840e6a0d981c24cd19aa161e"
+  },
+  {
+    "branch": "fix/3163-issue-3163",
+    "previous_head": "eb7001c51b7dd6a95971b3fd2434b69911338a19",
+    "new_head": "e148e20569e01d7420fdec42da411e5dd47e2f7d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "e148e20569e01d7420fdec42da411e5dd47e2f7d"
+  },
+  {
+    "branch": "fix/3165-reasoning-faces-current",
+    "previous_head": "0bb726b8a6be29c243053dbc97c2465c2c22e17f",
+    "new_head": "107f5cd6be705cfba6a3841edc11cafb1642787c",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "107f5cd6be705cfba6a3841edc11cafb1642787c"
+  },
+  {
+    "branch": "fix/3197-orphan-event",
+    "previous_head": "0637d65c91373e6e64b0f21d9048bb0aeb16bae6",
+    "new_head": "327abeb6868126046765fd46e5f07a73c2a86137",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "327abeb6868126046765fd46e5f07a73c2a86137"
+  },
+  {
+    "branch": "fix/3278-day-window-budget",
+    "previous_head": "5a48672ad76d7e840cbe6f973e83c9db6e6c974c",
+    "new_head": "47d912f3bcc032638839758ed60a45900d80833e",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "47d912f3bcc032638839758ed60a45900d80833e"
+  },
+  {
+    "branch": "fix/3311-panel-request-isolation",
+    "previous_head": "4d51c76c2eb74bd00c7c50f549cdc4e2a298dd98",
+    "new_head": "3bc126aeafa1282a7a58578bc85588b2755d8ac0",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "3bc126aeafa1282a7a58578bc85588b2755d8ac0"
+  },
+  {
+    "branch": "fix/3313-magpie-mcp-image-nano-banana",
+    "previous_head": "244cadc3f445bc34c5b7957695e7182cace5fdbe",
+    "new_head": "05376d3ed46edb34d1c54455df0bf009c518b039",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "05376d3ed46edb34d1c54455df0bf009c518b039"
+  },
+  {
+    "branch": "fix/3365-known-common-words",
+    "previous_head": "601894a6a538f37c8d46b4124d9e45d7098b88a4",
+    "new_head": "a3bdd708e4a50b98cb629ca5955964dd4267015b",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a3bdd708e4a50b98cb629ca5955964dd4267015b"
+  },
+  {
+    "branch": "fix/3397-bun-proxy-default-port",
+    "previous_head": "5a0fc11a4fe439c4f665a5673aef8e69c4435a06",
+    "new_head": "90abcaf8f9373bb87391f51f6d78cfe9df59ce47",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "90abcaf8f9373bb87391f51f6d78cfe9df59ce47"
+  },
+  {
+    "branch": "fix/3566-kimi-typed-ref-untyped-union",
+    "previous_head": "e4ce99869dfcfa6149204908fda8c9bdf4471837",
+    "new_head": "a51377a2b67a6a728ccf5dda022704798579766f",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a51377a2b67a6a728ccf5dda022704798579766f"
+  },
+  {
+    "branch": "fix/3574-prose-password",
+    "previous_head": "b679829e7945dde078ffe8e673a6175012a890d3",
+    "new_head": "acbd884b17e33d3e87256cd997e9a0368c58e57f",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "acbd884b17e33d3e87256cd997e9a0368c58e57f"
+  },
+  {
+    "branch": "fix/3655-pending-wait-not-a-loop",
+    "previous_head": "06b4ffacd3a42b35f7c2572d7664c9eb316cdfe7",
+    "new_head": "2d99357eb9551235a264f7f0e7453b75974ca543",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "2d99357eb9551235a264f7f0e7453b75974ca543"
+  },
+  {
+    "branch": "fix/3680-wsl-probe-fresh-connection",
+    "previous_head": "b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+    "new_head": "64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "64d62bd68508dd5e9822e08c90b6d2caa174fe72"
+  },
+  {
+    "branch": "fix/3723-import-stamps",
+    "previous_head": "cfef9330fb57be43ad6c644d5e3b8a02fe526fb0",
+    "new_head": "dd9958c7fc082f320ce24d8281bdcdfd7aff4edc",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "dd9958c7fc082f320ce24d8281bdcdfd7aff4edc"
+  },
+  {
+    "branch": "fix/3742-late-interrupt",
+    "previous_head": "cf48fc17773d4b4d8268e44b65af2578d1703d71",
+    "new_head": "eb48059979651c5b3af85bcb9b5522b71c22afb6",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "eb48059979651c5b3af85bcb9b5522b71c22afb6"
+  },
+  {
+    "branch": "fix/3792-chat-error-no-start",
+    "previous_head": "9cadbce202b6a612674d87dcf1b1dcc32d5e34bf",
+    "new_head": "0c1511b77596d320a2c44e251369ed166dd5bdea",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "0c1511b77596d320a2c44e251369ed166dd5bdea"
+  },
+  {
+    "branch": "fix/3812-workdir-enterable",
+    "previous_head": "474750cf2c6bb6a05f6c4e57790e71c0d15a6e2a",
+    "new_head": "9ba84bbd070f990289cb78c78cbd5554700e2578",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "9ba84bbd070f990289cb78c78cbd5554700e2578"
+  },
+  {
+    "branch": "fix/3814-inline-object-bytes",
+    "previous_head": "82b2389bff26fa7758e74a8a487af5bcc1e32455",
+    "new_head": "789c8a0e63d4e800d518336308d0cd968e25f2d7",
+    "status": "rebased",
+    "detail": "3 unmatched commits",
+    "published_head": "789c8a0e63d4e800d518336308d0cd968e25f2d7"
+  },
+  {
+    "branch": "fix/3846-mainview-view-param",
+    "previous_head": "b73244511d9a8f964cfe8331c8b5119d218a9eb3",
+    "new_head": "2874973f5107d96a89d9124dc4eb9269eaf8684b",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "2874973f5107d96a89d9124dc4eb9269eaf8684b"
+  },
+  {
+    "branch": "fix/3848-probe-timeout-flaky",
+    "previous_head": "6e04158d4e22c57d383ec72daed2887c2df3b18d",
+    "new_head": "0e146e4cecd5e64731da0e2ae2aae5e8c747a9f1",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "0e146e4cecd5e64731da0e2ae2aae5e8c747a9f1"
+  },
+  {
+    "branch": "fix/3868-reenable-openai-base-url",
+    "previous_head": "62a10c679cb17bd731ab1d245eba2a2f4baed7aa",
+    "new_head": "f5673fa24c7b647c342e6aea5d5e136ae763c77b",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "f5673fa24c7b647c342e6aea5d5e136ae763c77b"
+  },
+  {
+    "branch": "fix/3871-grok-encrypted-content",
+    "previous_head": "74b8c76ef06b406173dbf658432ebd872e20b1fe",
+    "new_head": "7c70f9584e658c3eacba3351a4e7982bc051ee9d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "7c70f9584e658c3eacba3351a4e7982bc051ee9d"
+  },
+  {
+    "branch": "fix/3903-input-prediction-off",
+    "previous_head": "d33024b63b7806c53080a82a0450465aaa9f344f",
+    "new_head": "326228f81b5e1a734c323e3a7fe65cd867567704",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "326228f81b5e1a734c323e3a7fe65cd867567704"
+  },
+  {
+    "branch": "fix/3909-stale-upload-test-comment",
+    "previous_head": "730f089f84c10c03872250a617e6f05dbbc887c8",
+    "new_head": "c8533feffdb98fafaa1e8dec595865fc80e8bd3c",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "c8533feffdb98fafaa1e8dec595865fc80e8bd3c"
+  },
+  {
+    "branch": "fix/3930-gui-a-repository-s-card",
+    "previous_head": "6cf52a288e454ddef2113fe6b5021c992ce5d710",
+    "new_head": "8ada67995d1c90ece60d9c660df63dc1d52b53bc",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "8ada67995d1c90ece60d9c660df63dc1d52b53bc"
+  },
+  {
+    "branch": "fix/4234-account-list-test-budget",
+    "previous_head": "3caf8523a672bacfaf65e538607775625acb1b3a",
+    "new_head": "cd23a07a380fa008091788a9bff8b95deceda1f0",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "cd23a07a380fa008091788a9bff8b95deceda1f0"
+  },
+  {
+    "branch": "fix/4235-busy-test-handler-completion",
+    "previous_head": "128343b3844fa1ef7ee134e529adf7e92a0a4557",
+    "new_head": "a2caff28a95cd9efe74601c548a8d167d757b687",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a2caff28a95cd9efe74601c548a8d167d757b687"
+  },
+  {
+    "branch": "fix/4592-claude-switch-credential-first",
+    "previous_head": "ee9f4895ce760a19b5f73d6fd996ea674e06c9b0",
+    "new_head": "897849a8b251d6388c40dfade4dffd275e41fe6c",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "897849a8b251d6388c40dfade4dffd275e41fe6c"
+  },
+  {
+    "branch": "fix/4603-dpkg-fixture-windows-name",
+    "previous_head": "e166dae01404fe2a09ad8f843e677883e20bbbd9",
+    "new_head": "015e2c72524e8ab4aec33f92186a1c410e7c29a9",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "015e2c72524e8ab4aec33f92186a1c410e7c29a9"
+  },
+  {
+    "branch": "fix/4831-wallet-balance-no-line",
+    "previous_head": "14674cb5ffc2001cc09e5fb01975612b86f04908",
+    "new_head": "712624c793bf29a458f0ff7d858e3337634b886b",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "712624c793bf29a458f0ff7d858e3337634b886b"
+  },
+  {
+    "branch": "fix/4843-status-lists-bound-addr",
+    "previous_head": "91f18c2363693f9509256300cbd97f1c2f4fa8f7",
+    "new_head": "09fb8383083fa629bd16a4229585079b4475fca3",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "09fb8383083fa629bd16a4229585079b4475fca3"
+  },
+  {
+    "branch": "fix/4878-rune-clip-current",
+    "previous_head": "4f647511070a3f303499ed83cb5798ac84910885",
+    "new_head": "29e95bd960aca697924a13387d06c4aee7d4c3be",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "29e95bd960aca697924a13387d06c4aee7d4c3be"
+  },
+  {
+    "branch": "fix/4942-title-function-call",
+    "previous_head": "4ced7f0c17b0e9a9d0aec869697a74048ef2ac34",
+    "new_head": "56bd984a879ee9a76bc1e8040f3a7d7c2aa5dd2c",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "56bd984a879ee9a76bc1e8040f3a7d7c2aa5dd2c"
+  },
+  {
+    "branch": "fix/4953-translated-first-line",
+    "previous_head": "a7f561f6dfa05f750dc26e92922591559d3d882b",
+    "new_head": "5cfb9165ab627d7c571fb1c33200664bd7a237d0",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "5cfb9165ab627d7c571fb1c33200664bd7a237d0"
+  },
+  {
+    "branch": "fix/5063-bun-standard-stream-guard",
+    "previous_head": "2847ed159cd206e2898f174228123540fabfbd93",
+    "new_head": "567b025d8807925242176bea2fcb22759f8fb8f1",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "567b025d8807925242176bea2fcb22759f8fb8f1"
+  },
+  {
+    "branch": "fix/5069-desktop-test-windows-skip",
+    "previous_head": "79dce1ba225549933f97c773ddebbb7ce183a109",
+    "new_head": "3c733e358211cdfab60b58f9e2be2250c5fa31a0",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "3c733e358211cdfab60b58f9e2be2250c5fa31a0"
+  },
+  {
+    "branch": "fix/5239-opencode-fixture-git-boundary",
+    "previous_head": "de2587313740c51e8fdce25762cc4498cc1ec663",
+    "new_head": "447a84762a2ac96f3b0678f6d36440c275619b47",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "447a84762a2ac96f3b0678f6d36440c275619b47"
+  },
+  {
+    "branch": "fix/5240-ignore-browser-skill-runtime-lock",
+    "previous_head": "e209fee25e961ad8781df80a7073c5cef1ae935c",
+    "new_head": "0b3fbf5611d8e417f2bc9b53699067ffd3db56a6",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "0b3fbf5611d8e417f2bc9b53699067ffd3db56a6"
+  },
+  {
+    "branch": "fix/5264-signin-marker-complete",
+    "previous_head": "81385902819d681f897c34366f0b6e056d48d20f",
+    "new_head": "70ec1b4ce4dc8eac55155686f50023d917cacc01",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "70ec1b4ce4dc8eac55155686f50023d917cacc01"
+  },
+  {
+    "branch": "fix/5290-library-fixture-gotmpdir",
+    "previous_head": "0c92a018c174dcc5b9dea8e2c2a6995c6c78b2a2",
+    "new_head": "363fef672a6b08c80750308fd65c0c8894c5a9e4",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "363fef672a6b08c80750308fd65c0c8894c5a9e4"
+  },
+  {
+    "branch": "fix/5334-closed-pipe-ending",
+    "previous_head": "5adf231edc770342f7fcce9f6a6ccdcd2c781ecb",
+    "new_head": "8120dae4a63f013eacf983eebf286f9eded2c844",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "8120dae4a63f013eacf983eebf286f9eded2c844"
+  },
+  {
+    "branch": "fix/5342-real-absolute-image-fixture",
+    "previous_head": "0054c3950b6e4bb827a69f5e3a535b9742472851",
+    "new_head": "cf13e81a26ab5ebe60af3067069500d44f369bb5",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "cf13e81a26ab5ebe60af3067069500d44f369bb5"
+  },
+  {
+    "branch": "fix/5343-mise-script-permissions",
+    "previous_head": "203d7dbeb97a0316615fd93be29b2b72a64260c6",
+    "new_head": "a9c21f91a5f5fecab9ac254ad4110790bf6cf162",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a9c21f91a5f5fecab9ac254ad4110790bf6cf162"
+  },
+  {
+    "branch": "fix/5344-windows-claude-script-expectation",
+    "previous_head": "d767301105757dea3a0c9209b7732f221cd27764",
+    "new_head": "4b277194de60498689551b64d5e2580fd6380e98",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "4b277194de60498689551b64d5e2580fd6380e98"
+  },
+  {
+    "branch": "fix/5348-json-runtime-parity",
+    "previous_head": "c359013d2788f2f4fef70849dfc538ca340b21b1",
+    "new_head": "918ddb9ed20e55b8edebc77aef86af3202bf9a27",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "918ddb9ed20e55b8edebc77aef86af3202bf9a27"
+  },
+  {
+    "branch": "fix/5376-translated-phantom-tool-finish",
+    "previous_head": "eb0eb5beb25dfb79a2e96d0ada4b7ffba3ce1fcf",
+    "new_head": "9b264c3d63fc235ecf340049463a330b747e0362",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "9b264c3d63fc235ecf340049463a330b747e0362"
+  },
+  {
+    "branch": "fix/5435-subagent-kept-fewest",
+    "previous_head": "8dc58cdec80ba713b7c585f28f63d2d96ce46344",
+    "new_head": "e507775df74381a99f424d462cef50750469b41e",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "e507775df74381a99f424d462cef50750469b41e"
+  },
+  {
+    "branch": "fix/5541-overlapping-held-catalog-refresh",
+    "previous_head": "a59a8e4ffa5da9924f013be4340b95519e7b7b7d",
+    "new_head": "70b8954241649453e05df6766dbd85c8de6a6d37",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "70b8954241649453e05df6766dbd85c8de6a6d37"
+  },
+  {
+    "branch": "fix/5628-reset-history-preservation",
+    "previous_head": "a42aa43c588d88ceeda83c60ce1722ba6389af71",
+    "new_head": "23e2ccebb73b1c3a85a5b139d79da62d70c7f411",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "23e2ccebb73b1c3a85a5b139d79da62d70c7f411"
+  },
+  {
+    "branch": "fix/5681-session-tests-timezones",
+    "previous_head": "b000b7f3dbcefec218b00523795f71edc9542bba",
+    "new_head": "d389d720a9c2c9bbfe6bc2ec0b7500ce60b356db",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "d389d720a9c2c9bbfe6bc2ec0b7500ce60b356db"
+  },
+  {
+    "branch": "fix/5684-dsh-trailing-sentinels",
+    "previous_head": "b4107944f9878d332124b15943b10f8fb665048a",
+    "new_head": "cd75a66f59e414da199c95569f49df79c25a383e",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "cd75a66f59e414da199c95569f49df79c25a383e"
+  },
+  {
+    "branch": "fix/5696-image-count-fallback",
+    "previous_head": "cab7aac4a11c3e4ab7b1d7bd12875597195572a7",
+    "new_head": "6cdced891e8351f451e28557a5e64c51dc530206",
+    "status": "rebased",
+    "detail": "2 unmatched commits",
+    "published_head": "6cdced891e8351f451e28557a5e64c51dc530206"
+  },
+  {
+    "branch": "fix/5708-tray-motion-reduced-inflight",
+    "previous_head": "0311e5a8e3a8715ce9d73f0230ee8aeaea38e421",
+    "new_head": "32e9b087f7adcdad748153e2dbb4194ce3d77a03",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "32e9b087f7adcdad748153e2dbb4194ce3d77a03"
+  },
+  {
+    "branch": "fix/5713-search-history-chat",
+    "previous_head": "64bae177d7d3bf5322e2bb9aafd72beae25b990e",
+    "new_head": "89ac5c77e44c3f323c7785ee15087bd385846333",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "89ac5c77e44c3f323c7785ee15087bd385846333"
+  },
+  {
+    "branch": "fix/dsh-comment-between-entries",
+    "previous_head": "37a3fad613b98de149ee3ad457b7170b72b67c4b",
+    "new_head": "12035d50196a5887a77adfb96164cf0a25d43b31",
+    "status": "rebased",
+    "detail": "2 unmatched commits",
+    "published_head": "12035d50196a5887a77adfb96164cf0a25d43b31"
+  },
+  {
+    "branch": "fix/dsh-npx-config-writes",
+    "previous_head": "46b87dec61e67ada145814f143213932eeba7970",
+    "new_head": "296170663af0f707e7cc5b9eae8bda085945f53a",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "296170663af0f707e7cc5b9eae8bda085945f53a"
+  },
+  {
+    "branch": "fix/import-source-row",
+    "previous_head": "395e108b6c991ab0478b134c39901e3c858b6bce",
+    "new_head": "80e044f707600d9e1c63ff15a57c4f466e74da87",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "80e044f707600d9e1c63ff15a57c4f466e74da87"
+  },
+  {
+    "branch": "fix/library-instructions-no-agent",
+    "previous_head": "79de65c6c0fe7d469f3768553abf351063d7bb94",
+    "new_head": "7b9cc1da3a72a659ae9bcc387af23548c52720e3",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "7b9cc1da3a72a659ae9bcc387af23548c52720e3"
+  },
+  {
+    "branch": "fix/opencode-session-test",
+    "previous_head": "a66e7e640381db1f52e2e933cd76cfe65ea8f3f7",
+    "new_head": "a1026ec61ba7929616de42dab796db6a4b687b6b",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a1026ec61ba7929616de42dab796db6a4b687b6b"
+  },
+  {
+    "branch": "fix/quota-picker-save-test",
+    "previous_head": "27a84fc07e87e71721424e74cb4e5e25c29ce5be",
+    "new_head": "8e1de909f0fb3ba170a5375f5dcbae10560eeb7d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "8e1de909f0fb3ba170a5375f5dcbae10560eeb7d"
+  },
+  {
+    "branch": "fix/r25-routing-log-icons-wait",
+    "previous_head": "ea9ee5f8464847b10b1f42f3ee3a2d0d42c2cec1",
+    "new_head": "a9b92d490e2f8213d21c7e8dc0da5af652b8608e",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "a9b92d490e2f8213d21c7e8dc0da5af652b8608e"
+  },
+  {
+    "branch": "fix/r25-usage-view-routing-scroll",
+    "previous_head": "ebe8713f16371d132efc24fa32f16ff58b08627a",
+    "new_head": "f7a5dd85230d038ce9094c4576b298649aaba75d",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "f7a5dd85230d038ce9094c4576b298649aaba75d"
+  },
+  {
+    "branch": "fix/redact-hex-count",
+    "previous_head": "be98ad3e5be1f32fd9fff63a839d532dbde1d86b",
+    "new_head": "070d190f5346b1d8019d1e1f73ae50742e680fb6",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "070d190f5346b1d8019d1e1f73ae50742e680fb6"
+  },
+  {
+    "branch": "fix/redact-local-host",
+    "previous_head": "b3a7d944028bb201c873ea50cf51e82cc4d3cc8c",
+    "new_head": "46dc14e988d8be9128c8c95e67d603946ae212d8",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "46dc14e988d8be9128c8c95e67d603946ae212d8"
+  },
+  {
+    "branch": "fix/routing-group-members-live",
+    "previous_head": "7cca54bf7b8ff195e879baa85711b54df5374176",
+    "new_head": "458915ff4b380b4336b095e0e52796867085dadd",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "458915ff4b380b4336b095e0e52796867085dadd"
+  },
+  {
+    "branch": "fix/socks-proxy-test",
+    "previous_head": "e0aef267ab1f8ad73b9777b66b922110ee9913c2",
+    "new_head": "3ff64628d9046b19aea328ff6ec18cd118395f27",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "3ff64628d9046b19aea328ff6ec18cd118395f27"
+  },
+  {
+    "branch": "fix/trae-checkin-credits",
+    "previous_head": "4732e92f9ce6e6d607312472f30672fa61f5473f",
+    "new_head": "35ed499a5d80b86bf33529db40d8b134ffafbcbc",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "35ed499a5d80b86bf33529db40d8b134ffafbcbc"
+  },
+  {
+    "branch": "fix/zcode-reconnect-after-rewrite",
+    "previous_head": "332399ff9004eb5eaec0005413547d6fc77d46a4",
+    "new_head": "f9a257279b13cbfe2f9afdaed6fb4dee2cc9f50b",
+    "status": "rebased",
+    "detail": "1 unmatched commits",
+    "published_head": "f9a257279b13cbfe2f9afdaed6fb4dee2cc9f50b"
+  },
+  {
+    "branch": "fix/r25-dev-backend-handover",
+    "previous_head": "cc0ec5670335bab35f7927c1ea38a3b4f58208d7",
+    "new_head": "c34143a95401993d7d25578e16a8a6fd4a371b14",
+    "status": "rebased",
+    "detail": "4 unmatched commits",
+    "published_head": "c34143a95401993d7d25578e16a8a6fd4a371b14"
+  }
+]

@@ -1,0 +1,3 @@
+3132c09673863d601fb47ff52bbcbad3ff55e85c
+go test ./internal/gateway -run ^TestDeepSeekFlash(Get|Search) -count=1 -timeout=2m
+ok  	github.com/yetone/magpie/internal/gateway	0.047s

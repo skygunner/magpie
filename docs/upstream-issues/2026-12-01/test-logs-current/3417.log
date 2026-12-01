@@ -1,0 +1,3 @@
+f9309a73054fb2885815ebcbb0717d090e90fa36
+go test ./internal/provider -run ^TestExpiringResetWaitsForExpiry$ -count=1 -timeout=2m
+ok  	github.com/yetone/magpie/internal/provider	0.088s

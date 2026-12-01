@@ -1,22 +1,24 @@
 {
-  "observedAt": "2026-12-01T17:10:37+08:00",
-  "upstreamMain": "3ff1b38e341a18d1f2cc111aae543afbfc57e721",
+  "observedAt": "2026-12-01T10:41:12Z",
+  "upstreamMain": "d257a524e1f397e0731df4853b3943c869a2c22f",
+  "upstreamMainTag": "v0.1.5290",
   "latestRelease": {
-    "tag": "v0.1.5275",
-    "commit": "61c2da9b371168fcf27607c2489127b485e1c16a"
+    "tag": "v0.1.5278",
+    "commit": "a4e430fdfd5c04ef22b97ed0a1e0c010572cc553",
+    "publishedAt": "2026-12-01T10:41:12Z"
   },
   "issues": {
     "2785": {
       "result": "not integrated",
-      "evidence": "Upstream main and v0.1.5275 internal/gui/lightweight_darwin.go lack the AppKit visibleFrame fallback; internal/gui/lightweight.go lacks the work-area restoration hook. The rebased GTK test TestOpenAtBeforeScreenCache passes on Linux; native macOS build/runtime was not checked."
+      "evidence": "Upstream main and v0.1.5278 internal/gui/lightweight_darwin.go lack the AppKit visibleFrame fallback. The Linux GTK regression passes on the rebased fix; native macOS build/runtime was not checked."
     },
     "3302": {
       "result": "not integrated",
-      "evidence": "Upstream main and v0.1.5275 internal/gateway/embeddings.go lack missing/null data[i].index normalization. TestEmbeddingsSupplyMissingIndices and TestEmbeddingIndicesPreserveOtherAnswers pass on the rebased head."
+      "evidence": "Upstream main and v0.1.5278 internal/gateway/embeddings.go lack missing/null data[i].index normalization. Both targeted embedding-index regressions pass on the rebased fix."
     },
     "4144": {
       "result": "not integrated",
-      "evidence": "Upstream main and v0.1.5275 internal/sessions/sessions.go still declare DSH parse version 3; internal/sessions/frames.go lacks damaged-frame resynchronization. The full internal/sessions suite passes on the rebased head."
+      "evidence": "Upstream main and v0.1.5278 internal/sessions/sessions.go still declare DSH parse version 3; internal/sessions/frames.go lacks damaged-frame resynchronization. The full Sessions package suite passes on the rebased fix."
     }
   }
 }

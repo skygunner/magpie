@@ -1,0 +1,51 @@
+[
+  {
+    "id": 7308717726,
+    "html_url": "https://github.com/yetone/magpie/issues/2729#issuecomment-7308717726",
+    "created_at": "2026-12-01T10:47:16Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/2729",
+    "body": "Correction to my previous update: I had called the fork's `3ff1b38` commit upstream `main`; that was incorrect. I have now rebased the fix onto actual upstream `main` at `d257a524` in [`fix/2729-gateway-deepseek-s-search-api`](https://github.com/skygunner/magpie/commit/3132c09673863d601fb47ff52bbcbad3ff55e85c). Both simulated search-routing regressions pass on this corrected head."
+  },
+  {
+    "id": 7308718315,
+    "html_url": "https://github.com/yetone/magpie/issues/2785#issuecomment-7308718315",
+    "created_at": "2026-12-01T10:47:17Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/2785",
+    "body": "Correction to my previous update: `3ff1b38` is the fork's `main`, not upstream `main`. The fix is now rebased onto actual upstream `main` at `d257a524`: [`fix/2785-window-place-before-screens`](https://github.com/skygunner/magpie/commit/a1ffecf76b8d700f918ce7ca5163685bc99603d4). The Linux GTK regression passes. I have not compiled or run the native macOS path; this is not a release notice."
+  },
+  {
+    "id": 7308718940,
+    "html_url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7308718940",
+    "created_at": "2026-12-01T10:47:18Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/3302",
+    "body": "Correction to my previous update: `3ff1b38` is the fork's `main`, not upstream `main`. I have now rebased the fix onto actual upstream `main` at `d257a524`: [`fix/3302-embedding-indices`](https://github.com/skygunner/magpie/commit/57f9e22ca882648521a3315e772a758023b5f400). Both embedding-index regression tests pass on this corrected head. The latest release I checked is `v0.1.5278`, which still lacks the normalization."
+  },
+  {
+    "id": 7308719549,
+    "html_url": "https://github.com/yetone/magpie/issues/3417#issuecomment-7308719549",
+    "created_at": "2026-12-01T10:47:19Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/3417",
+    "body": "更正上一条更新：`3ff1b38` 是 fork 的 `main`，不是上游 `main`。我已把修复重新 rebase 到真正的上游 `main`（`d257a524`）：[`fix/codex-expiry-window`](https://github.com/skygunner/magpie/commit/f9309a73054fb2885815ebcbb0717d090e90fa36)。在这个修正后的提交上重跑 `TestExpiringResetWaitsForExpiry`，测试通过；没有使用真实重置卡。"
+  },
+  {
+    "id": 7308720189,
+    "html_url": "https://github.com/yetone/magpie/issues/3648#issuecomment-7308720189",
+    "created_at": "2026-12-01T10:47:21Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/3648",
+    "body": "Correction to my previous update: `3ff1b38` was the fork's `main`, not upstream `main`. I have now rebased the handover fix onto actual upstream `main` at `d257a524`: [`fix/r25-dev-backend-handover`](https://github.com/skygunner/magpie/commit/c34143a95401993d7d25578e16a8a6fd4a371b14). `TestDevBackendHandoverAnswersAConnectionItTook` passes on this corrected head."
+  },
+  {
+    "id": 7308721049,
+    "html_url": "https://github.com/yetone/magpie/issues/4144#issuecomment-7308721049",
+    "created_at": "2026-12-01T10:47:22Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/4144",
+    "body": "Correction to my previous update: `3ff1b38` was the fork's `main`, not upstream `main`. I have now rebased [`fix/4144-scanframes-resync`](https://github.com/skygunner/magpie/commit/e737c3be36ac1570c6cfbd39718e4f3e3a7892ca) onto actual upstream `main` at `d257a524`. The full `internal/sessions` package suite passes on this corrected head."
+  },
+  {
+    "id": 7308721859,
+    "html_url": "https://github.com/yetone/magpie/issues/5150#issuecomment-7308721859",
+    "created_at": "2026-12-01T10:47:24Z",
+    "issue_url": "https://api.github.com/repos/yetone/magpie/issues/5150",
+    "body": "Correction to my previous update: `3ff1b38` was the fork's `main`, not upstream `main`. I have now rebased [`fix/5150-lane-test-owner-isolation`](https://github.com/skygunner/magpie/commit/fd520ef7ced603137ae6a7538fa3fd02f7127004) onto actual upstream `main` at `d257a524`. The targeted lane isolation and remote-owner tests pass on this corrected head."
+  }
+]
