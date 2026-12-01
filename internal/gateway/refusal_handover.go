@@ -57,18 +57,9 @@ func thinkingSaid(ev []byte) bool {
 		} `json:"choices"`
 		Delta        json.RawMessage `json:"delta"`
 		Text         *string         `json:"text"`
-		ContentBlock struct {
-			Type     string `json:"type"`
-			Thinking string `json:"thinking"`
-		} `json:"content_block"`
-		Item struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"item"`
-		Part struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"part"`
+		ContentBlock streamPart      `json:"content_block"`
+		Item         streamPart      `json:"item"`
+		Part         streamPart      `json:"part"`
 	}
 	if json.Unmarshal(data, &v) != nil {
 		return false
@@ -91,13 +82,13 @@ func thinkingSaid(ev []byte) bool {
 	// a Responses reasoning_summary_text or reasoning_text delta: its
 	// delta is the text itself, a bare JSON string
 	var s string
-	if json.Unmarshal(v.Delta, &s) == nil {
+	if len(v.Delta) > 0 && v.Delta[0] == '"' && json.Unmarshal(v.Delta, &s) == nil {
 		return s != ""
 	}
 	// an Anthropic thinking block opened with text in it, or a Responses
 	// reasoning item or summary part with text in it
-	return v.ContentBlock.Type == "thinking" && v.ContentBlock.Thinking != "" ||
-		v.Item.Text != "" || v.Part.Text != "" ||
+	return v.ContentBlock.thought() && v.ContentBlock.said() ||
+		v.Item.thought() && v.Item.said() || v.Part.thought() && v.Part.said() ||
 		v.Text != nil && *v.Text != ""
 }
 

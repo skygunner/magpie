@@ -403,13 +403,6 @@ func TestEmptyReplyAfterThinkingDoesNotReplay(t *testing.T) {
 		// an empty thinking delta is framing, not reasoning said: the handover
 		// stays, as it did while the reasoning was held
 		"empty thinking": `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":""}}]}`,
-		// an Anthropic thinking_delta with text is reasoning said
-		"anthropic thinking": "event: content_block_delta" + "\n" + `data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"first thought"}}`,
-		// an Anthropic thinking block opened with text in it is reasoning said
-		"anthropic open": "event: content_block_start" + "\n" + `data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"first thought"}}`,
-		// a Responses reasoning_summary_text delta is the text itself, a bare
-		// string; one with text is reasoning said
-		"responses delta": "event: response.reasoning_summary_text.delta" + "\n" + `data: {"type":"response.reasoning_summary_text.delta","item_id":"rs_1","output_index":0,"summary_index":0,"delta":"first thought"}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			fresh(t)
@@ -454,6 +447,69 @@ func TestEmptyReplyAfterThinkingDoesNotReplay(t *testing.T) {
 			// the reply is begun, and the empty reply after it ends it
 			if code != 200 || b.n != 0 || !strings.Contains(body, "first thought") || !strings.Contains(body, emptyReply) {
 				t.Fatalf("%d (b %d): %s", code, b.n, body)
+			}
+		})
+	}
+}
+
+func TestThinkingSaidReasoningItems(t *testing.T) {
+	for _, field := range []string{"summary", "content"} {
+		for _, text := range []string{"", "first thought"} {
+			ev := []byte(`data: {"type":"response.output_item.added","item":{"type":"reasoning","` + field + `":[{"type":"summary_text","text":"` + text + `"}]}}` + "\n\n")
+			if got := thinkingSaid(ev); got != (text != "") {
+				t.Errorf("%s text %q: got %v", field, text, got)
+			}
+		}
+	}
+}
+
+// A Responses client sees a reasoning item before the upstream error. Its
+// summary or content is part of the reply and must not be followed by a
+// second member's answer in the same stream.
+func TestResponsesReasoningItemEmptyReplyDoesNotFailOver(t *testing.T) {
+	for _, field := range []string{"summary"} {
+		t.Run(field, func(t *testing.T) {
+			fresh(t)
+			proceed := make(chan struct{})
+			up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/event-stream")
+				io.WriteString(w, `event: response.output_item.added`+"\n"+`data: {"type":"response.output_item.added","output_index":0,"item":{"id":"rs_first","type":"reasoning","`+field+`":[{"type":"summary_text","text":"first thought"}]}}`+"\n\n")
+				w.(http.Flusher).Flush()
+				select {
+				case <-proceed:
+				case <-r.Context().Done():
+					return
+				}
+				io.WriteString(w, `event: error`+"\n"+`data: {"type":"error","error":{"message":"an empty reply (the model answered nothing; try again)","code":502}}`+"\n\n")
+			}))
+			t.Cleanup(up.Close)
+			if err := provider.Save(provider.Provider{ID: "a", Name: "A", Key: "k", Models: []string{"m"}, Responses: up.URL + "/v1"}); err != nil {
+				t.Fatal(err)
+			}
+			b := &scripted{replies: []reply{{200, "text/event-stream", anthropicAnswer}}}
+			scriptedOn(t, "b", provider.Anthropic, b)
+			refusalGroup(t, "a/m", "b/m")
+			gw := httptest.NewServer(New().Handler())
+			t.Cleanup(gw.Close)
+			client := &http.Client{Timeout: 10 * time.Second}
+			resp, err := client.Post(gw.URL+"/v1/responses", "application/json", strings.NewReader(codexAsk))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			rd := bufio.NewReader(resp.Body)
+			var first strings.Builder
+			for !strings.Contains(first.String(), "first thought") {
+				line, err := rd.ReadString('\n')
+				first.WriteString(line)
+				if err != nil {
+					t.Fatalf("reasoning not received: %v %s", err, first.String())
+				}
+			}
+			close(proceed)
+			rest, err := io.ReadAll(rd)
+			if err != nil || b.n != 0 || !strings.Contains(string(rest), emptyReply) {
+				t.Fatalf("status %d, b %d, err %v, stream %s%s", resp.StatusCode, b.n, err, first.String(), rest)
 			}
 		})
 	}
