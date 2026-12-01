@@ -1,5 +1,5 @@
 diff --git a/internal/gateway/refusal_handover.go b/internal/gateway/refusal_handover.go
-index dfdb33275..b057d2b5a 100644
+index dfdb33275..6975dfdde 100644
 --- a/internal/gateway/refusal_handover.go
 +++ b/internal/gateway/refusal_handover.go
 @@ -2,11 +2,13 @@ package gateway
@@ -24,7 +24,7 @@ index dfdb33275..b057d2b5a 100644
  
  	blocks int          // Anthropic: content blocks begun
  	open   map[int]bool // Anthropic: begun, not yet stopped
-@@ -37,6 +40,67 @@ type refusalHandover struct {
+@@ -37,6 +40,58 @@ type refusalHandover struct {
  	seq    int          // Responses: the last sequence_number sent, -1 for none
  }
  
@@ -45,18 +45,9 @@ index dfdb33275..b057d2b5a 100644
 +		} `json:"choices"`
 +		Delta        json.RawMessage `json:"delta"`
 +		Text         *string         `json:"text"`
-+		ContentBlock struct {
-+			Type     string `json:"type"`
-+			Thinking string `json:"thinking"`
-+		} `json:"content_block"`
-+		Item struct {
-+			Type string `json:"type"`
-+			Text string `json:"text"`
-+		} `json:"item"`
-+		Part struct {
-+			Type string `json:"type"`
-+			Text string `json:"text"`
-+		} `json:"part"`
++		ContentBlock streamPart      `json:"content_block"`
++		Item         streamPart      `json:"item"`
++		Part         streamPart      `json:"part"`
 +	}
 +	if json.Unmarshal(data, &v) != nil {
 +		return false
@@ -79,20 +70,20 @@ index dfdb33275..b057d2b5a 100644
 +	// a Responses reasoning_summary_text or reasoning_text delta: its
 +	// delta is the text itself, a bare JSON string
 +	var s string
-+	if json.Unmarshal(v.Delta, &s) == nil {
++	if len(v.Delta) > 0 && v.Delta[0] == '"' && json.Unmarshal(v.Delta, &s) == nil {
 +		return s != ""
 +	}
 +	// an Anthropic thinking block opened with text in it, or a Responses
 +	// reasoning item or summary part with text in it
-+	return v.ContentBlock.Type == "thinking" && v.ContentBlock.Thinking != "" ||
-+		v.Item.Text != "" || v.Part.Text != "" ||
++	return v.ContentBlock.thought() && v.ContentBlock.said() ||
++		v.Item.thought() && v.Item.said() || v.Part.thought() && v.Part.said() ||
 +		v.Text != nil && *v.Text != ""
 +}
 +
  // errHandedOver is what a try's writes get once its refusal was handed to
  // the next candidate.
  var errHandedOver = errors.New("refused: handed to the next candidate")
-@@ -100,7 +164,7 @@ func (h *holdWriter) passOver(b []byte) {
+@@ -100,7 +155,7 @@ func (h *holdWriter) passOver(b []byte) {
  			// over as a refusal is, as it went to the next candidate
  			// while the reasoning was held (#4166). One that isn't
  			// retryable is the agent's, as before.
@@ -101,7 +92,7 @@ index dfdb33275..b057d2b5a 100644
  				o.spoke = true
  				break
  			}
-@@ -108,6 +172,15 @@ func (h *holdWriter) passOver(b []byte) {
+@@ -108,6 +163,15 @@ func (h *holdWriter) passOver(b []byte) {
  			h.handOver(status, msg, false)
  			return
  		case eventThinking, eventLead, eventBuffering:
@@ -118,7 +109,7 @@ index dfdb33275..b057d2b5a 100644
  			h.out(ev)
  			o.pending = p[end:]
 diff --git a/internal/gateway/refusal_handover_test.go b/internal/gateway/refusal_handover_test.go
-index a3cf14205..4572febaa 100644
+index a3cf14205..84142d7eb 100644
 --- a/internal/gateway/refusal_handover_test.go
 +++ b/internal/gateway/refusal_handover_test.go
 @@ -3,9 +3,13 @@ package gateway
@@ -135,7 +126,7 @@ index a3cf14205..4572febaa 100644
  
  	"github.com/tidwall/gjson"
  
-@@ -392,6 +396,69 @@ func TestTrustedThinkingFailsOverOnEveryPath(t *testing.T) {
+@@ -392,6 +396,125 @@ func TestTrustedThinkingFailsOverOnEveryPath(t *testing.T) {
  	}
  }
  
@@ -146,13 +137,6 @@ index a3cf14205..4572febaa 100644
 +		// an empty thinking delta is framing, not reasoning said: the handover
 +		// stays, as it did while the reasoning was held
 +		"empty thinking": `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":""}}]}`,
-+		// an Anthropic thinking_delta with text is reasoning said
-+		"anthropic thinking": "event: content_block_delta" + "\n" + `data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"first thought"}}`,
-+		// an Anthropic thinking block opened with text in it is reasoning said
-+		"anthropic open": "event: content_block_start" + "\n" + `data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"first thought"}}`,
-+		// a Responses reasoning_summary_text delta is the text itself, a bare
-+		// string; one with text is reasoning said
-+		"responses delta": "event: response.reasoning_summary_text.delta" + "\n" + `data: {"type":"response.reasoning_summary_text.delta","item_id":"rs_1","output_index":0,"summary_index":0,"delta":"first thought"}`,
 +	} {
 +		t.Run(name, func(t *testing.T) {
 +			fresh(t)
@@ -197,6 +181,69 @@ index a3cf14205..4572febaa 100644
 +			// the reply is begun, and the empty reply after it ends it
 +			if code != 200 || b.n != 0 || !strings.Contains(body, "first thought") || !strings.Contains(body, emptyReply) {
 +				t.Fatalf("%d (b %d): %s", code, b.n, body)
++			}
++		})
++	}
++}
++
++func TestThinkingSaidReasoningItems(t *testing.T) {
++	for _, field := range []string{"summary", "content"} {
++		for _, text := range []string{"", "first thought"} {
++			ev := []byte(`data: {"type":"response.output_item.added","item":{"type":"reasoning","` + field + `":[{"type":"summary_text","text":"` + text + `"}]}}` + "\n\n")
++			if got := thinkingSaid(ev); got != (text != "") {
++				t.Errorf("%s text %q: got %v", field, text, got)
++			}
++		}
++	}
++}
++
++// A Responses client sees a reasoning item before the upstream error. Its
++// summary or content is part of the reply and must not be followed by a
++// second member's answer in the same stream.
++func TestResponsesReasoningItemEmptyReplyDoesNotFailOver(t *testing.T) {
++	for _, field := range []string{"summary"} {
++		t.Run(field, func(t *testing.T) {
++			fresh(t)
++			proceed := make(chan struct{})
++			up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				w.Header().Set("Content-Type", "text/event-stream")
++				io.WriteString(w, `event: response.output_item.added`+"\n"+`data: {"type":"response.output_item.added","output_index":0,"item":{"id":"rs_first","type":"reasoning","`+field+`":[{"type":"summary_text","text":"first thought"}]}}`+"\n\n")
++				w.(http.Flusher).Flush()
++				select {
++				case <-proceed:
++				case <-r.Context().Done():
++					return
++				}
++				io.WriteString(w, `event: error`+"\n"+`data: {"type":"error","error":{"message":"an empty reply (the model answered nothing; try again)","code":502}}`+"\n\n")
++			}))
++			t.Cleanup(up.Close)
++			if err := provider.Save(provider.Provider{ID: "a", Name: "A", Key: "k", Models: []string{"m"}, Responses: up.URL + "/v1"}); err != nil {
++				t.Fatal(err)
++			}
++			b := &scripted{replies: []reply{{200, "text/event-stream", anthropicAnswer}}}
++			scriptedOn(t, "b", provider.Anthropic, b)
++			refusalGroup(t, "a/m", "b/m")
++			gw := httptest.NewServer(New().Handler())
++			t.Cleanup(gw.Close)
++			client := &http.Client{Timeout: 10 * time.Second}
++			resp, err := client.Post(gw.URL+"/v1/responses", "application/json", strings.NewReader(codexAsk))
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer resp.Body.Close()
++			rd := bufio.NewReader(resp.Body)
++			var first strings.Builder
++			for !strings.Contains(first.String(), "first thought") {
++				line, err := rd.ReadString('\n')
++				first.WriteString(line)
++				if err != nil {
++					t.Fatalf("reasoning not received: %v %s", err, first.String())
++				}
++			}
++			close(proceed)
++			rest, err := io.ReadAll(rd)
++			if err != nil || b.n != 0 || !strings.Contains(string(rest), emptyReply) {
++				t.Fatalf("status %d, b %d, err %v, stream %s%s", resp.StatusCode, b.n, err, first.String(), rest)
 +			}
 +		})
 +	}

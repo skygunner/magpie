@@ -2884,5 +2884,5 @@
   ],
   "next_watermark": "2026-11-30T00:01:23Z",
   "fetch_start_candidate_watermark": "2026-12-01T19:11:57Z",
-  "watermark_note": "Retained previous cutoff conservatively while #3792 and historical conflict review remain unfinished; all visible issue endpoints fetched."
+  "watermark_note": "Retained previous cutoff conservatively while visible comment-count discrepancies and historical conflict inventory remain unresolved; all visible issue endpoints fetched."
 }

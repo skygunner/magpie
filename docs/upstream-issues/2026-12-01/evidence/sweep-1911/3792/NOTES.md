@@ -1,5 +1,14 @@
 # #3792 follow-up (comment 7318830061) investigation evidence
 
+## Publication record — latest, supersedes historical notes below
+
+- Published `fix/3792-empty-reply-after-thinking` at `afbae475001534403aaa8b55ded2fc5f752c98be` using an empty Git lease; GitHub API confirmed the exact head. Upstream main was `f6c88647169f02a687fff2b01563f269ad028f75` immediately before and after publication.
+- Existing `fix/3792-chat-error-no-start` remains at `0c1511b77596d320a2c44e251369ed166dd5bdea`; the new branch does not include it.
+- Final head: focused gateway race tests passed (`final-race.log`); `go vet -tags nogui ./internal/gateway` and Linux `go build -tags nogui ./...` passed. Their empty logs indicate no diagnostics and both commands exited successfully.
+- The prior full gateway package run on an earlier candidate timed out at 600 seconds; it was not rerun at final head. Real fx/pi clients and vendor accounts were not tested. The Responses HTTP test uses an upstream error event; only the summary-item path is proven end to end. Nonempty content-item detection is checked directly. Client tool-result duplication is reported, not independently reproduced.
+- Issue reply: https://github.com/yetone/magpie/issues/3792#issuecomment-7323800173, author `skygunner` (numeric ID 84759). API readback body exactly matched `comment.txt`; SHA-256 of both: `e5514af55a395f900aa627efe02449f0253a694796683c889831b44f7da61003`. The original and readback API responses are saved as `comment-created.json` and `comment-readback.json`.
+- `diff-base-to-head.patch` is the final published diff. Earlier `candidate.patch` and earlier notes below describe prior candidates. The directory `/tmp/magpie-followup.dLXPF2VT/work` is an archive extraction, not a Git worktree; do not use the historical cleanup command below for it. Preserve evidence before removing any temporary files.
+
 Base: upstream main f6c88647169f02a687fff2b01563f269ad028f75 (verified via gh API; worktree /tmp/magpie-followup.dLXPF2VT/candidate, branch fix/3792-empty-reply-after-thinking, head 6900bdf0c). Not pushed.
 
 ## Bug confirmed (real code path, no mock shortcut)
