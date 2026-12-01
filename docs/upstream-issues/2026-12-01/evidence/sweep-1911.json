@@ -1,0 +1,2888 @@
+{
+  "cutoff": "2026-11-30T00:01:23Z",
+  "total": 387,
+  "counts": {
+    "issues": 387,
+    "open": 325,
+    "comments": 1110,
+    "timeline": 4162,
+    "closed": 62
+  },
+  "missing": [],
+  "mismatch": [
+    [
+      2744,
+      2,
+      1,
+      1,
+      true
+    ],
+    [
+      3621,
+      0,
+      1,
+      1,
+      true
+    ]
+  ],
+  "active": [
+    {
+      "n": 1139,
+      "title": "[Bug] 更新最新版本后“自动跟随系统代理”失效，导致上游请求 502 超时",
+      "state": "open",
+      "opener": "byhooi",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0ef7b0d2cd9f5734d0c3cebbd7d43ddd5edcdce6",
+          "commit": "0ef7b0d2cd9f5734d0c3cebbd7d43ddd5edcdce6",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:35Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b6a32a1ac26d427bc4b32425284316f9589810d2",
+          "commit": "b6a32a1ac26d427bc4b32425284316f9589810d2",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 1903,
+      "title": "library: a skill set aside across disks or with a stuck file is left half-emptied, and the error doesn't say where the whole copy went",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:52Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/97f7e6b7c281d6b2716eb680d4f7685de65cadf7",
+          "commit": "97f7e6b7c281d6b2716eb680d4f7685de65cadf7",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3275d6036f16f42da66328f5916c29f38735bd63",
+          "commit": "3275d6036f16f42da66328f5916c29f38735bd63",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 1971,
+      "title": "gateway test: TestRateLimitIsWaitedOut \"an hour away\" took 1.9s against its 1s bound under heavy load",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/db288536eccb33e2188eaee8dc813f3dcfe4e9be",
+          "commit": "db288536eccb33e2188eaee8dc813f3dcfe4e9be",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/07612dc3c378c3a0a0814b9de04750ab624c881d",
+          "commit": "07612dc3c378c3a0a0814b9de04750ab624c881d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2099,
+      "title": "gui: a sign-in's risk step squeezes its warning to nothing at narrow widths, and German \"Trotzdem anmelden\" runs past the edge at 420",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/290d178120ff890efca03d5af9585c841132685b",
+          "commit": "290d178120ff890efca03d5af9585c841132685b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:38Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/91575cb429a1e36a5327a6aa39dc9748088389e5",
+          "commit": "91575cb429a1e36a5327a6aa39dc9748088389e5",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2207,
+      "title": "test: TestPluginSOCKSProxy fails on Bun 1.4.3 (proxyconnect error instead of an HTTP 502), passes on the pinned 1.4.2",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T04:41:19Z",
+          "url": "https://github.com/yetone/magpie/issues/8288",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T08:19:35Z",
+          "url": "https://api.github.com/repos/qq01-hub/magpie/commits/b9140acc93ef5a8d276d0f4abdc0a3765fdf4400",
+          "commit": "b9140acc93ef5a8d276d0f4abdc0a3765fdf4400",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/f7b61bac07711b3a0fe10503ef76e4ca592fa844",
+          "commit": "f7b61bac07711b3a0fe10503ef76e4ca592fa844",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e0aef267ab1f8ad73b9777b66b922110ee9913c2",
+          "commit": "e0aef267ab1f8ad73b9777b66b922110ee9913c2",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:34Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/d5b15a6ed6d14da517eb8fa80a9ae1ce6550fdd1",
+          "commit": "d5b15a6ed6d14da517eb8fa80a9ae1ce6550fdd1",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:45Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3ff64628d9046b19aea328ff6ec18cd118395f27",
+          "commit": "3ff64628d9046b19aea328ff6ec18cd118395f27",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2389,
+      "title": "gateway: /v1/systemone sends its body upstream without redaction",
+      "state": "open",
+      "opener": "vianbara",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/c83091a0fa1358527ade0d5792b8d95329113502",
+          "commit": "c83091a0fa1358527ade0d5792b8d95329113502",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:44Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/46b3f1bd96bda63aa67b5edb9b612655534db38a",
+          "commit": "46b3f1bd96bda63aa67b5edb9b612655534db38a",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2541,
+      "title": "gateway: TestQueueRefusalIsInTheUsageLedger counts b's queue timeout as a second 429 under load",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/dfaa9a2299b8e99da91f0228411414e0e83c948b",
+          "commit": "dfaa9a2299b8e99da91f0228411414e0e83c948b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a7375b7d107ed8618d3e97252eb6c9f118205453",
+          "commit": "a7375b7d107ed8618d3e97252eb6c9f118205453",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:35Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/ade9e9b66b3efdb3da482d24e19666fa09ec379f",
+          "commit": "ade9e9b66b3efdb3da482d24e19666fa09ec379f",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:42Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/5f777aff3333c10c9b849499eeb0522b9fa9bcfe",
+          "commit": "5f777aff3333c10c9b849499eeb0522b9fa9bcfe",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2621,
+      "title": "tests: three guarantees lost their tests when Cursor's built-in was retired (#541, #1147, #1789)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8f727990e63e1244bf07c58d1848746fc276b8a4",
+          "commit": "8f727990e63e1244bf07c58d1848746fc276b8a4",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:42Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/5ff8d4755079854561a10f8bdbf4ba27672f4848",
+          "commit": "5ff8d4755079854561a10f8bdbf4ba27672f4848",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2674,
+      "title": "edit.BlockList drops block entries that follow a flow list in a dsh patch list",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:52Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/98d148e9391bc99f75a9e2536351747c75650df4",
+          "commit": "98d148e9391bc99f75a9e2536351747c75650df4",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3847a107322dc15c4db74329661801c2c4392be8",
+          "commit": "3847a107322dc15c4db74329661801c2c4392be8",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2824a7af4c29d04cd687ad289cb4ec4219203bc2",
+          "commit": "2824a7af4c29d04cd687ad289cb4ec4219203bc2",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/586bab5b3515742e02bb87e41f75e57304a3497e",
+          "commit": "586bab5b3515742e02bb87e41f75e57304a3497e",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2728,
+      "title": "middleware: TestDocsExample red under load (strategies.fewest-tokens: took too long)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/6b60ea86265adb49a81326fc7d5ce2f0cdc9b5f0",
+          "commit": "6b60ea86265adb49a81326fc7d5ce2f0cdc9b5f0",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:37Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/9680060597c838b27989b4de3345b0f28503192a",
+          "commit": "9680060597c838b27989b4de3345b0f28503192a",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2729,
+      "title": "gateway: DeepSeek's Search API (POST /v1/tools/search) isn't a search source, and searchHosts makes deepseek-flash look like it searches natively",
+      "state": "open",
+      "opener": "real-jacket",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7265128190,
+          "at": "2026-11-30T00:16:52Z",
+          "url": "https://github.com/yetone/magpie/issues/2729#issuecomment-7265128190",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308505604,
+          "at": "2026-12-01T10:39:05Z",
+          "url": "https://github.com/yetone/magpie/issues/2729#issuecomment-7308505604",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308717726,
+          "at": "2026-12-01T10:47:16Z",
+          "url": "https://github.com/yetone/magpie/issues/2729#issuecomment-7308717726",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T00:16:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/d6c06f1d64dc27bb0f3a9b79b8a220753d62e662",
+          "commit": "d6c06f1d64dc27bb0f3a9b79b8a220753d62e662",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a320b0f388e6acebc3802fc67763350c6e62f2a4",
+          "commit": "a320b0f388e6acebc3802fc67763350c6e62f2a4",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3132c09673863d601fb47ff52bbcbad3ff55e85c",
+          "commit": "3132c09673863d601fb47ff52bbcbad3ff55e85c",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2741,
+      "title": "[Bug] Command Code built-in: stealth/reflection models 400 on replayed turns — reasoning_content is not replayed via the API-key host",
+      "state": "open",
+      "opener": "geeknonerd",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T02:45:05Z",
+          "url": "https://github.com/yetone/magpie/issues/8255",
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2746,
+      "title": "gui: the model picker blames the provider for a group's listed=no, and names every group but the one hiding the model",
+      "state": "open",
+      "opener": "kudi68",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e6f7e6e171d2e8aaeb6449ed2cfb95743e5ae2a0",
+          "commit": "e6f7e6e171d2e8aaeb6449ed2cfb95743e5ae2a0",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/01b952a98cd7d385570e912c57a7df41a41dbb24",
+          "commit": "01b952a98cd7d385570e912c57a7df41a41dbb24",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2759,
+      "title": "[bug] 在导入供应商时，导入来源目前有5个。在最右边的open code显示不全",
+      "state": "open",
+      "opener": "kindmesdilabso",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/395e108b6c991ab0478b134c39901e3c858b6bce",
+          "commit": "395e108b6c991ab0478b134c39901e3c858b6bce",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:39Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/80e044f707600d9e1c63ff15a57c4f466e74da87",
+          "commit": "80e044f707600d9e1c63ff15a57c4f466e74da87",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2761,
+      "title": "usage: TestSummaryInvalidatesSameStampPrice fails under load (filememo trusts the stamp once it is 2s old)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-12-01T12:14:19Z",
+          "url": "https://github.com/yetone/magpie/issues/8485",
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2785,
+      "title": "[UX] Magpie does not memorize its window position after startup",
+      "state": "open",
+      "opener": "pluo",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7265116561,
+          "at": "2026-11-30T00:16:06Z",
+          "url": "https://github.com/yetone/magpie/issues/2785#issuecomment-7265116561",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7268298843,
+          "at": "2026-11-30T03:54:38Z",
+          "url": "https://github.com/yetone/magpie/issues/2785#issuecomment-7268298843",
+          "author": "pluo"
+        },
+        {
+          "kind": "comment",
+          "id": 7308506173,
+          "at": "2026-12-01T10:39:06Z",
+          "url": "https://github.com/yetone/magpie/issues/2785#issuecomment-7308506173",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308718315,
+          "at": "2026-12-01T10:47:17Z",
+          "url": "https://github.com/yetone/magpie/issues/2785#issuecomment-7308718315",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T00:15:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2ba6e8f66357c67d0d8e75a4522909beed27c73b",
+          "commit": "2ba6e8f66357c67d0d8e75a4522909beed27c73b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/17f243f5bff650d2b29404081289f27bfd7a6df8",
+          "commit": "17f243f5bff650d2b29404081289f27bfd7a6df8",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:37Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a1ffecf76b8d700f918ce7ca5163685bc99603d4",
+          "commit": "a1ffecf76b8d700f918ce7ca5163685bc99603d4",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2804,
+      "title": "linux: duplicate tray icon on COSMIC — dropTrayName() re-registers an item the watcher kept",
+      "state": "open",
+      "opener": "mtul0729",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0d4d8ada0b5ce9f4bd999f42aaaae52402816184",
+          "commit": "0d4d8ada0b5ce9f4bd999f42aaaae52402816184",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:38Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8afa162a6f4c5864923263f83a5e3221184ca804",
+          "commit": "8afa162a6f4c5864923263f83a5e3221184ca804",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 2808,
+      "title": "test: eight Codex keychain tests fail on Windows (secret_auth_storage default) on main d783df46",
+      "state": "open",
+      "opener": "Kyou12138",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T08:15:52Z",
+          "url": "https://github.com/yetone/magpie/issues/6068",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T08:53:05Z",
+          "url": "https://api.github.com/repos/yetone/magpie/commits/009fbc2f9ada408b0ade0ca5d8c2f3fc2881a575",
+          "commit": "009fbc2f9ada408b0ade0ca5d8c2f3fc2881a575",
+          "pr": false
+        },
+        {
+          "kind": "cross-referenced",
+          "at": "2026-12-01T09:54:44Z",
+          "url": "https://github.com/yetone/magpie/issues/8466",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/ae42ab3ccdc0ada31c36d090403a6d4cc36e8a11",
+          "commit": "ae42ab3ccdc0ada31c36d090403a6d4cc36e8a11",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/824beb41618a7ccee3c7ed5648938444d0ab6bb6",
+          "commit": "824beb41618a7ccee3c7ed5648938444d0ab6bb6",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:43Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/4e32613a6cc397ee5f370a36892dd56a06f71a6e",
+          "commit": "4e32613a6cc397ee5f370a36892dd56a06f71a6e",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/311129869bbde9bd32e6edc2679fa97fd2040ecc",
+          "commit": "311129869bbde9bd32e6edc2679fa97fd2040ecc",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3005,
+      "title": "【问题】用量页「本地会话」行：请求模型为空、供应商只显示 agent 内部 ID；且失败请求不展示原始错误信息",
+      "state": "open",
+      "opener": "yugaosi140",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:54Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/71192407f345964fd547eee4e19d1ca8aca82b77",
+          "commit": "71192407f345964fd547eee4e19d1ca8aca82b77",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:45Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/379ccd197f401d992031b58b58c047acd927725a",
+          "commit": "379ccd197f401d992031b58b58c047acd927725a",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3074,
+      "title": "plugin: a request's body is base64-encoded again for the host at 4x, and the queue it waits in counts entries rather than bytes",
+      "state": "open",
+      "opener": "zzjcool",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/f0fd48d0a12ad067c2f74474f5de0c43fdecbf4a",
+          "commit": "f0fd48d0a12ad067c2f74474f5de0c43fdecbf4a",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:44Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/44c845eb81dc36232da9d01512ce91c7c1f82b9d",
+          "commit": "44c845eb81dc36232da9d01512ce91c7c1f82b9d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3128,
+      "title": "[Bug] 路由组成员列表：不同 provider 的同名模型显示完全一样，无法分辨顺序（WorkBuddy 国内版 / 国际版）",
+      "state": "open",
+      "opener": "long1973m",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2a4820f696664da79b1ff70fee514212cbb92d32",
+          "commit": "2a4820f696664da79b1ff70fee514212cbb92d32",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/19027b28b668fcdcb3d6217f87a4a4fb9590a64d",
+          "commit": "19027b28b668fcdcb3d6217f87a4a4fb9590a64d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3137,
+      "title": "agent: Windows 上 Codex Desktop 跑在 WSL（NAT）时，\"Codex 经代理连 magpie\"警告的判断和修复建议都对不上实际情况",
+      "state": "open",
+      "opener": "cjyrainbow",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/382f6fb1f4d76589611fd3602fe2a1bf88f8500b",
+          "commit": "382f6fb1f4d76589611fd3602fe2a1bf88f8500b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:43Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/54ea9163c3318475840e6a0d981c24cd19aa161e",
+          "commit": "54ea9163c3318475840e6a0d981c24cd19aa161e",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3143,
+      "title": "redact：Codex 的 function_call.namespace 被脱敏为占位符，导致上游 400、会话持续失败",
+      "state": "closed",
+      "opener": "hibaliqya-yonma",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7268731829,
+          "at": "2026-11-30T04:23:24Z",
+          "url": "https://github.com/yetone/magpie/issues/3143#issuecomment-7268731829",
+          "author": "hibaliqya-yonma"
+        },
+        {
+          "kind": "closed",
+          "at": "2026-11-30T04:23:25Z",
+          "url": null,
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3144,
+      "title": "redact：本地 PII 模型把 reasoning_summary_delivery 的 sequential_cutoff 判成人名，导致 Codex 上游 400",
+      "state": "closed",
+      "opener": "hibaliqya-yonma",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7268732749,
+          "at": "2026-11-30T04:23:28Z",
+          "url": "https://github.com/yetone/magpie/issues/3144#issuecomment-7268732749",
+          "author": "hibaliqya-yonma"
+        },
+        {
+          "kind": "closed",
+          "at": "2026-11-30T04:23:29Z",
+          "url": null,
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3156,
+      "title": "[bug] 修改路由组的模型列表后，实时路由里的组成员仍是旧的，重启 magpie 才更新",
+      "state": "open",
+      "opener": "AvatarGanymede",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:54Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/7cca54bf7b8ff195e879baa85711b54df5374176",
+          "commit": "7cca54bf7b8ff195e879baa85711b54df5374176",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:44Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/458915ff4b380b4336b095e0e52796867085dadd",
+          "commit": "458915ff4b380b4336b095e0e52796867085dadd",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3163,
+      "title": "[Bug] 资源库›技能：取消「查找技能」后输入框被清空，再点按钮静默无反应（无法重新打开选择页）",
+      "state": "open",
+      "opener": "chengbot-ai",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/eb7001c51b7dd6a95971b3fd2434b69911338a19",
+          "commit": "eb7001c51b7dd6a95971b3fd2434b69911338a19",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:33Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e148e20569e01d7420fdec42da411e5dd47e2f7d",
+          "commit": "e148e20569e01d7420fdec42da411e5dd47e2f7d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3165,
+      "title": "Chat passthrough for a \"deepseek\"-named upstream: injected `reasoning_content` collides with the client's echoed `reasoning` — 400 \"duplicate field \\`reasoning\\`",
+      "state": "open",
+      "opener": "wmfan2002-cloud",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:38:00Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0bb726b8a6be29c243053dbc97c2465c2c22e17f",
+          "commit": "0bb726b8a6be29c243053dbc97c2465c2c22e17f",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/107f5cd6be705cfba6a3841edc11cafb1642787c",
+          "commit": "107f5cd6be705cfba6a3841edc11cafb1642787c",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3197,
+      "title": "Mid-stream upstream failure (Z.ai 502 / connection reset) leaves Pi with malformed SSE and hangs, even though failover works before the first byte",
+      "state": "open",
+      "opener": "YonQua",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:38:00Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0637d65c91373e6e64b0f21d9048bb0aeb16bae6",
+          "commit": "0637d65c91373e6e64b0f21d9048bb0aeb16bae6",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/327abeb6868126046765fd46e5f07a73c2a86137",
+          "commit": "327abeb6868126046765fd46e5f07a73c2a86137",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3205,
+      "title": "gateway: kimiToolRefTypes writes a type beside a $ref whose target is {format, description, $ref}",
+      "state": "closed",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e4ce99869dfcfa6149204908fda8c9bdf4471837",
+          "commit": "e4ce99869dfcfa6149204908fda8c9bdf4471837",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:36Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a51377a2b67a6a728ccf5dda022704798579766f",
+          "commit": "a51377a2b67a6a728ccf5dda022704798579766f",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3229,
+      "title": "gui tests: proto-menu-overflow reads the saved tray account before its POST arrives (red under load, passes alone)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/27a84fc07e87e71721424e74cb4e5e25c29ce5be",
+          "commit": "27a84fc07e87e71721424e74cb4e5e25c29ce5be",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:38Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8e1de909f0fb3ba170a5375f5dcbae10560eeb7d",
+          "commit": "8e1de909f0fb3ba170a5375f5dcbae10560eeb7d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3246,
+      "title": "[Bug] ZCode 接入 magpie 后用一段时间会自动退出接入状态，需要手动重新接入",
+      "state": "open",
+      "opener": "qu-mou",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/332399ff9004eb5eaec0005413547d6fc77d46a4",
+          "commit": "332399ff9004eb5eaec0005413547d6fc77d46a4",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:32Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/f9a257279b13cbfe2f9afdaed6fb4dee2cc9f50b",
+          "commit": "f9a257279b13cbfe2f9afdaed6fb4dee2cc9f50b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3266,
+      "title": "ZCode：5 小时额度重置后仍显示限流，旧 rate 状态未随额度恢复解除",
+      "state": "closed",
+      "opener": "hibaliqya-yonma",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7268735179,
+          "at": "2026-11-30T04:23:37Z",
+          "url": "https://github.com/yetone/magpie/issues/3266#issuecomment-7268735179",
+          "author": "hibaliqya-yonma"
+        },
+        {
+          "kind": "closed",
+          "at": "2026-11-30T04:23:38Z",
+          "url": null,
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3278,
+      "title": "routing-day-window: \"the wide model's row was never drawn\" under load (chromium ja 420px)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/5a48672ad76d7e840cbe6f973e83c9db6e6c974c",
+          "commit": "5a48672ad76d7e840cbe6f973e83c9db6e6c974c",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:44Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/47d912f3bcc032638839758ed60a45900d80833e",
+          "commit": "47d912f3bcc032638839758ed60a45900d80833e",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3280,
+      "title": "test: TestClaudeClientCacheAbsentUnchanged is red wherever /bin/sh's echo leaves \\n as written (bash as sh), green on dash",
+      "state": "open",
+      "opener": "skygunner",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cab7aac4a11c3e4ab7b1d7bd12875597195572a7",
+          "commit": "cab7aac4a11c3e4ab7b1d7bd12875597195572a7",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "commit": "b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/6cdced891e8351f451e28557a5e64c51dc530206",
+          "commit": "6cdced891e8351f451e28557a5e64c51dc530206",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:42Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "commit": "64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3284,
+      "title": "provider: TestOpenCodeSessionOnEveryCall red under a full run's load (decisions differ), green alone and in its package",
+      "state": "open",
+      "opener": "skygunner",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a66e7e640381db1f52e2e933cd76cfe65ea8f3f7",
+          "commit": "a66e7e640381db1f52e2e933cd76cfe65ea8f3f7",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:37Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a1026ec61ba7929616de42dab796db6a4b687b6b",
+          "commit": "a1026ec61ba7929616de42dab796db6a4b687b6b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3302,
+      "title": "Normalize missing `index: 0` in `/v1/embeddings` responses from upstream (e.g. Google Gemini)",
+      "state": "open",
+      "opener": "hheei",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7281847982,
+          "at": "2026-11-30T14:44:11Z",
+          "url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7281847982",
+          "author": "chrisjian"
+        },
+        {
+          "kind": "comment",
+          "id": 7308506745,
+          "at": "2026-12-01T10:39:07Z",
+          "url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7308506745",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308718940,
+          "at": "2026-12-01T10:47:18Z",
+          "url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7308718940",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:52Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a28b6a353918df888679b3def180a0ade2cffea8",
+          "commit": "a28b6a353918df888679b3def180a0ade2cffea8",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:43Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/57f9e22ca882648521a3315e772a758023b5f400",
+          "commit": "57f9e22ca882648521a3315e772a758023b5f400",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3303,
+      "title": "dsh 只用 npx 启动（PATH 上没有 dsh）时整行停在 CLI not found：配置目录已找到，模型和接线却给不了",
+      "state": "open",
+      "opener": "Moody-Sin",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:56Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/46b87dec61e67ada145814f143213932eeba7970",
+          "commit": "46b87dec61e67ada145814f143213932eeba7970",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/296170663af0f707e7cc5b9eae8bda085945f53a",
+          "commit": "296170663af0f707e7cc5b9eae8bda085945f53a",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3311,
+      "title": "gui tests: panel-usage window filter assertion shares the live panel request log",
+      "state": "open",
+      "opener": "skygunner",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:56Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/4d51c76c2eb74bd00c7c50f549cdc4e2a298dd98",
+          "commit": "4d51c76c2eb74bd00c7c50f549cdc4e2a298dd98",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:45Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3bc126aeafa1282a7a58578bc85588b2755d8ac0",
+          "commit": "3bc126aeafa1282a7a58578bc85588b2755d8ac0",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3313,
+      "title": "Magpie mcp image 无法调用 Nano Banana 生图 — 问题反馈",
+      "state": "open",
+      "opener": "kinhit",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/244cadc3f445bc34c5b7957695e7182cace5fdbe",
+          "commit": "244cadc3f445bc34c5b7957695e7182cace5fdbe",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/05376d3ed46edb34d1c54455df0bf009c518b039",
+          "commit": "05376d3ed46edb34d1c54455df0bf009c518b039",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3329,
+      "title": "dsh: comment markers between patch-list entries are dropped on rewrite, breaking comment-delimited managed blocks (Vibe Island)",
+      "state": "open",
+      "opener": "gushan1wood",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3847a107322dc15c4db74329661801c2c4392be8",
+          "commit": "3847a107322dc15c4db74329661801c2c4392be8",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/37a3fad613b98de149ee3ad457b7170b72b67c4b",
+          "commit": "37a3fad613b98de149ee3ad457b7170b72b67c4b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/586bab5b3515742e02bb87e41f75e57304a3497e",
+          "commit": "586bab5b3515742e02bb87e41f75e57304a3497e",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/12035d50196a5887a77adfb96164cf0a25d43b31",
+          "commit": "12035d50196a5887a77adfb96164cf0a25d43b31",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3365,
+      "title": "[Bug] redact：普通 key/版本号误判为 SECRET，示例密码导致 paperclip 在后续请求持续被替换",
+      "state": "open",
+      "opener": "Ethereal49",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/601894a6a538f37c8d46b4124d9e45d7098b88a4",
+          "commit": "601894a6a538f37c8d46b4124d9e45d7098b88a4",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:36Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a3bdd708e4a50b98cb629ca5955964dd4267015b",
+          "commit": "a3bdd708e4a50b98cb629ca5955964dd4267015b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3392,
+      "title": "「bug」　调用x.ai的bug，claude调用400错误、codex调用422错误",
+      "state": "open",
+      "opener": "kongkongklng",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7268677178,
+          "at": "2026-11-30T04:20:23Z",
+          "url": "https://github.com/yetone/magpie/issues/3392#issuecomment-7268677178",
+          "author": "guqing"
+        },
+        {
+          "kind": "comment",
+          "id": 7306661597,
+          "at": "2026-12-01T09:24:42Z",
+          "url": "https://github.com/yetone/magpie/issues/3392#issuecomment-7306661597",
+          "author": "skygunner"
+        }
+      ]
+    },
+    {
+      "n": 3397,
+      "title": "TestBunProxyLoginWithReservedCharacters is red with Bun 1.3: the request line names port 80",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/5a0fc11a4fe439c4f665a5673aef8e69c4435a06",
+          "commit": "5a0fc11a4fe439c4f665a5673aef8e69c4435a06",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:38Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/90abcaf8f9373bb87391f51f6d78cfe9df59ce47",
+          "commit": "90abcaf8f9373bb87391f51f6d78cfe9df59ce47",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3417,
+      "title": "[Bug] Codex 仅开启「重置卡到期前使用」仍可能提前数天消耗卡片：隐藏的额度恢复判断违背独立开关语义及 #2078 的承诺",
+      "state": "open",
+      "opener": "skygunner",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7265135931,
+          "at": "2026-11-30T00:17:24Z",
+          "url": "https://github.com/yetone/magpie/issues/3417#issuecomment-7265135931",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308507458,
+          "at": "2026-12-01T10:39:09Z",
+          "url": "https://github.com/yetone/magpie/issues/3417#issuecomment-7308507458",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308719549,
+          "at": "2026-12-01T10:47:19Z",
+          "url": "https://github.com/yetone/magpie/issues/3417#issuecomment-7308719549",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T00:17:07Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8398c429f7910376c05719955e645988a051ecba",
+          "commit": "8398c429f7910376c05719955e645988a051ecba",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/bb983e15c425c4867c563201e8854d3f5e71d4bf",
+          "commit": "bb983e15c425c4867c563201e8854d3f5e71d4bf",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:32Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/485dfc2fedb96244a4950bc7bbb68f97a9e63e98",
+          "commit": "485dfc2fedb96244a4950bc7bbb68f97a9e63e98",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3476,
+      "title": "gui tests: key-replace red at 420px under load, a 5s action limit (locator.press / waitFor)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": null,
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7264991240,
+          "at": "2026-11-30T00:07:42Z",
+          "url": "https://github.com/yetone/magpie/issues/3476#issuecomment-7264991240",
+          "author": "skygunner"
+        }
+      ]
+    },
+    {
+      "n": 3479,
+      "title": "gui test: header-centre webkit \"en at 125%\" red on main: ResizeObserver loop reported as a page error",
+      "state": "open",
+      "opener": "yetone",
+      "lang": null,
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T04:18:31Z",
+          "url": "https://github.com/yetone/magpie/issues/8283",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T07:36:46Z",
+          "url": "https://api.github.com/repos/yetone/magpie/commits/609b066c11a9ec976d53d30c68b063f49723f6dc",
+          "commit": "609b066c11a9ec976d53d30c68b063f49723f6dc",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3501,
+      "title": "gui tests: usage-focus-steady red in Chromium on main d7ad3f2a3 (null firstElementChild at line 133)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": null,
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7264991698,
+          "at": "2026-11-30T00:07:44Z",
+          "url": "https://github.com/yetone/magpie/issues/3501#issuecomment-7264991698",
+          "author": "skygunner"
+        }
+      ]
+    },
+    {
+      "n": 3513,
+      "title": "draw: a ChatGPT account's gpt-image-2.5 ignores size on images/generations and images/edits",
+      "state": "open",
+      "opener": "kilo-s",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-12-01T03:27:29Z",
+          "url": "https://github.com/yetone/magpie/issues/8404",
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3529,
+      "title": "trae_checkin.go: a claim's credits and extra_credits are added, as the trae plugin did before 0.2.21",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:56Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/4732e92f9ce6e6d607312472f30672fa61f5473f",
+          "commit": "4732e92f9ce6e6d607312472f30672fa61f5473f",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/35ed499a5d80b86bf33529db40d8b134ffafbcbc",
+          "commit": "35ed499a5d80b86bf33529db40d8b134ffafbcbc",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3541,
+      "title": "redact: user@host.local is counted as an email",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b3a7d944028bb201c873ea50cf51e82cc4d3cc8c",
+          "commit": "b3a7d944028bb201c873ea50cf51e82cc4d3cc8c",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:44Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/46dc14e988d8be9128c8c95e67d603946ae212d8",
+          "commit": "46dc14e988d8be9128c8c95e67d603946ae212d8",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3547,
+      "title": "TestMarshalRawIsEncodingJSON and FuzzMarshalRaw are red on Go 1.27: encoding/json escapes U+2028/2029 with SetEscapeHTML(false) now",
+      "state": "closed",
+      "opener": "erickguan",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "commit": "b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:42Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "commit": "64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3549,
+      "title": "TestCodexFittedImagesPastTheBudget is red on go1.27.3: turn 3 makes 19 of 30, one image fewer kept than the budget says",
+      "state": "closed",
+      "opener": "erickguan",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "commit": "b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:42Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "commit": "64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3566,
+      "title": "[Bug] gateway/Kimi: typed $ref target containing an untyped object oneOf still causes schema rejection",
+      "state": "open",
+      "opener": "congee949",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e4ce99869dfcfa6149204908fda8c9bdf4471837",
+          "commit": "e4ce99869dfcfa6149204908fda8c9bdf4471837",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:36Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a51377a2b67a6a728ccf5dda022704798579766f",
+          "commit": "a51377a2b67a6a728ccf5dda022704798579766f",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3574,
+      "title": "redact: a short password after an English name in prose (password: abc12) is not masked",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b679829e7945dde078ffe8e673a6175012a890d3",
+          "commit": "b679829e7945dde078ffe8e673a6175012a890d3",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:35Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/acbd884b17e33d3e87256cd997e9a0368c58e57f",
+          "commit": "acbd884b17e33d3e87256cd997e9a0368c58e57f",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3579,
+      "title": "gui: the tray panel's More in Plugins opens the main window on the Plugins tab visited last, not Discover",
+      "state": "open",
+      "opener": "yetone",
+      "lang": null,
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T08:36:56Z",
+          "url": "https://api.github.com/repos/xb0or/magpie/commits/1f8b6b8c105bef060ef9601c71e672ac05b069df",
+          "commit": "1f8b6b8c105bef060ef9601c71e672ac05b069df",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3597,
+      "title": "redact: a hash with a number before it (\"1 <sha1>\") is masked as a secret by the local model",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/be98ad3e5be1f32fd9fff63a839d532dbde1d86b",
+          "commit": "be98ad3e5be1f32fd9fff63a839d532dbde1d86b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/070d190f5346b1d8019d1e1f73ae50742e680fb6",
+          "commit": "070d190f5346b1d8019d1e1f73ae50742e680fb6",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3598,
+      "title": "library: `magpie library instructions set` says \"every agent already has it\" when no agent is given the instructions",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:54Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/79de65c6c0fe7d469f3768553abf351063d7bb94",
+          "commit": "79de65c6c0fe7d469f3768553abf351063d7bb94",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:40Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/7b9cc1da3a72a659ae9bcc387af23548c52720e3",
+          "commit": "7b9cc1da3a72a659ae9bcc387af23548c52720e3",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3624,
+      "title": "Usage → View routing loads a historical trace off-screen instead of bringing the selected request into view",
+      "state": "open",
+      "opener": "skygunner",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/ebe8713f16371d132efc24fa32f16ff58b08627a",
+          "commit": "ebe8713f16371d132efc24fa32f16ff58b08627a",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:32Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/f7a5dd85230d038ce9094c4576b298649aaba75d",
+          "commit": "f7a5dd85230d038ce9094c4576b298649aaba75d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3645,
+      "title": "gui tests: routing-log-icons 'live request's story keeps its logos' times out waiting for .rt-steps li.wait under load (webkit zh)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/ea9ee5f8464847b10b1f42f3ee3a2d0d42c2cec1",
+          "commit": "ea9ee5f8464847b10b1f42f3ee3a2d0d42c2cec1",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:36Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a9b92d490e2f8213d21c7e8dc0da5af652b8608e",
+          "commit": "a9b92d490e2f8213d21c7e8dc0da5af652b8608e",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3648,
+      "title": "make dev: the dev backend's own server still cuts a page request it took when a handover begins (#3568's cause)",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7308533868,
+          "at": "2026-12-01T10:40:15Z",
+          "url": "https://github.com/yetone/magpie/issues/3648#issuecomment-7308533868",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308720189,
+          "at": "2026-12-01T10:47:21Z",
+          "url": "https://github.com/yetone/magpie/issues/3648#issuecomment-7308720189",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/41660acd232eac5b3e741f815986bbac7569a46c",
+          "commit": "41660acd232eac5b3e741f815986bbac7569a46c",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:35Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/71f497e8d84996ad48acab74af7e92e4eec89fcb",
+          "commit": "71f497e8d84996ad48acab74af7e92e4eec89fcb",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3655,
+      "title": "[Bug] write_stdin 等待长任务被 tool-loop guard 误判，提前结束 Codex 当前轮次",
+      "state": "open",
+      "opener": "hibaliqya-yonma",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:38:00Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/06b4ffacd3a42b35f7c2572d7664c9eb316cdfe7",
+          "commit": "06b4ffacd3a42b35f7c2572d7664c9eb316cdfe7",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2d99357eb9551235a264f7f0e7453b75974ca543",
+          "commit": "2d99357eb9551235a264f7f0e7453b75974ca543",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3680,
+      "title": "TestServeWSLListensBesideLoopback is red on Go 1.27: its probe reuses a kept-alive connection after the WSL listener closes",
+      "state": "open",
+      "opener": "0xJchen",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "commit": "b508f6d6b0f8e5bd28b31e55849047f3f251c162",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "commit": "64d62bd68508dd5e9822e08c90b6d2caa174fe72",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3723,
+      "title": "middleware, agent plugins: an edit to a file the module imports isn't loaded until its entry file changes",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cfef9330fb57be43ad6c644d5e3b8a02fe526fb0",
+          "commit": "cfef9330fb57be43ad6c644d5e3b8a02fe526fb0",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:34Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/dd9958c7fc082f320ce24d8281bdcdfd7aff4edc",
+          "commit": "dd9958c7fc082f320ce24d8281bdcdfd7aff4edc",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3742,
+      "title": "middleware: a late timeout interrupt can stop the next call on the runtime",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cf48fc17773d4b4d8268e44b65af2578d1703d71",
+          "commit": "cf48fc17773d4b4d8268e44b65af2578d1703d71",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:33Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/eb48059979651c5b3af85bcb9b5522b71c22afb6",
+          "commit": "eb48059979651c5b3af85bcb9b5522b71c22afb6",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3785,
+      "title": "routing: a provider row's account list tooltip shows over its Routing and Stays buttons",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T09:47:48Z",
+          "url": "https://github.com/yetone/magpie/issues/8336",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T09:52:01Z",
+          "url": "https://api.github.com/repos/wlynxg/magpie/commits/72baefbdb690c30b3dd81ffdbd713d47a00e0b3b",
+          "commit": "72baefbdb690c30b3dd81ffdbd713d47a00e0b3b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3792,
+      "title": "gateway: an error after a Chat reply already sent (loop cut) starts a new message, and fx stops at it",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7318830061,
+          "at": "2026-12-01T17:08:51Z",
+          "url": "https://github.com/yetone/magpie/issues/3792#issuecomment-7318830061",
+          "author": "SeniorHan"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:52Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/9cadbce202b6a612674d87dcf1b1dcc32d5e34bf",
+          "commit": "9cadbce202b6a612674d87dcf1b1dcc32d5e34bf",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0c1511b77596d320a2c44e251369ed166dd5bdea",
+          "commit": "0c1511b77596d320a2c44e251369ed166dd5bdea",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3812,
+      "title": "Claude Code spawn intermittently fails: 'fork/exec …/claude: permission denied' (502), file and permissions look fine",
+      "state": "open",
+      "opener": "zx3332352",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:56Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/474750cf2c6bb6a05f6c4e57790e71c0d15a6e2a",
+          "commit": "474750cf2c6bb6a05f6c4e57790e71c0d15a6e2a",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:37Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/9ba84bbd070f990289cb78c78cbd5554700e2578",
+          "commit": "9ba84bbd070f990289cb78c78cbd5554700e2578",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3814,
+      "title": "edit: disconnecting a plugin agent leaves an inline object it wrote into reformatted (not byte for byte)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/bfe722f7fecba693a5f070f6266bfaf88f67a862",
+          "commit": "bfe722f7fecba693a5f070f6266bfaf88f67a862",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0036f10d56b5f055b0001062ae3e84d19310fc70",
+          "commit": "0036f10d56b5f055b0001062ae3e84d19310fc70",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/82b2389bff26fa7758e74a8a487af5bcc1e32455",
+          "commit": "82b2389bff26fa7758e74a8a487af5bcc1e32455",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:40Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/6f752f9bc72bf95a7e3563e7b391af5c0c6e67ad",
+          "commit": "6f752f9bc72bf95a7e3563e7b391af5c0c6e67ad",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:40Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b36d2ceb376848048d401612ed4bf316bfb73d81",
+          "commit": "b36d2ceb376848048d401612ed4bf316bfb73d81",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:40Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/789c8a0e63d4e800d518336308d0cd968e25f2d7",
+          "commit": "789c8a0e63d4e800d518336308d0cd968e25f2d7",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3846,
+      "title": "gui: mainView passes the view name unchecked, so window/main can put any parameter in the window's address",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b73244511d9a8f964cfe8331c8b5119d218a9eb3",
+          "commit": "b73244511d9a8f964cfe8331c8b5119d218a9eb3",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2874973f5107d96a89d9124dc4eb9269eaf8684b",
+          "commit": "2874973f5107d96a89d9124dc4eb9269eaf8684b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3848,
+      "title": "proc: TestProbeTimeoutEndsWhatItStarted red once in a full run, the probe's child still there after 3s",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:54Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/6e04158d4e22c57d383ec72daed2887c2df3b18d",
+          "commit": "6e04158d4e22c57d383ec72daed2887c2df3b18d",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0e146e4cecd5e64731da0e2ae2aae5e8c747a9f1",
+          "commit": "0e146e4cecd5e64731da0e2ae2aae5e8c747a9f1",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3868,
+      "title": "Codex 重新开启接管后显示“已接入”，但主连接未恢复",
+      "state": "open",
+      "opener": "why8023",
+      "lang": null,
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/62a10c679cb17bd731ab1d245eba2a2f4baed7aa",
+          "commit": "62a10c679cb17bd731ab1d245eba2a2f4baed7aa",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:33Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/f5673fa24c7b647c342e6aea5d5e136ae763c77b",
+          "commit": "f5673fa24c7b647c342e6aea5d5e136ae763c77b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3871,
+      "title": "[Bug] Codex 桌面端 + Grok 4.7（SuperGrok）必现 400：Argument not supported: \"output.encrypted_content\" in \"include\" field",
+      "state": "open",
+      "opener": "gengyubo",
+      "lang": null,
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:54Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/74b8c76ef06b406173dbf658432ebd872e20b1fe",
+          "commit": "74b8c76ef06b406173dbf658432ebd872e20b1fe",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:40Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/7c70f9584e658c3eacba3351a4e7982bc051ee9d",
+          "commit": "7c70f9584e658c3eacba3351a4e7982bc051ee9d",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3903,
+      "title": "[Bug] ChatGPT 客户端关闭输入框预测后仍存在输入框预测的行为",
+      "state": "open",
+      "opener": "jobscn",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/d33024b63b7806c53080a82a0450465aaa9f344f",
+          "commit": "d33024b63b7806c53080a82a0450465aaa9f344f",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/326228f81b5e1a734c323e3a7fe65cd867567704",
+          "commit": "326228f81b5e1a734c323e3a7fe65cd867567704",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 3930,
+      "title": "gui: a repository's card never offers Sign in when it was installed by its URL or a git URL",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/6cf52a288e454ddef2113fe6b5021c992ce5d710",
+          "commit": "6cf52a288e454ddef2113fe6b5021c992ce5d710",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:39Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8ada67995d1c90ece60d9c660df63dc1d52b53bc",
+          "commit": "8ada67995d1c90ece60d9c660df63dc1d52b53bc",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4144,
+      "title": "sessions: 损坏 zstd 帧会静默卡住会话和用量尾部",
+      "state": "open",
+      "opener": "skygunner",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7265113332,
+          "at": "2026-11-30T00:15:54Z",
+          "url": "https://github.com/yetone/magpie/issues/4144#issuecomment-7265113332",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7283667351,
+          "at": "2026-11-30T15:50:00Z",
+          "url": "https://github.com/yetone/magpie/issues/4144#issuecomment-7283667351",
+          "author": "ggbdpq"
+        },
+        {
+          "kind": "comment",
+          "id": 7308508195,
+          "at": "2026-12-01T10:39:11Z",
+          "url": "https://github.com/yetone/magpie/issues/4144#issuecomment-7308508195",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308721049,
+          "at": "2026-12-01T10:47:22Z",
+          "url": "https://github.com/yetone/magpie/issues/4144#issuecomment-7308721049",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T00:15:34Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/86f02fc5ac6b934b2351d711b4fcb0dd11405dad",
+          "commit": "86f02fc5ac6b934b2351d711b4fcb0dd11405dad",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2aa555e2296bd248d28d5f615dd324459d3b8abe",
+          "commit": "2aa555e2296bd248d28d5f615dd324459d3b8abe",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:33Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e737c3be36ac1570c6cfbd39718e4f3e3a7892ca",
+          "commit": "e737c3be36ac1570c6cfbd39718e4f3e3a7892ca",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4234,
+      "title": "provider: TestAccountListFollowsTheVendor red under load (the fake vendor's list asked 0 times)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:57Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3caf8523a672bacfaf65e538607775625acb1b3a",
+          "commit": "3caf8523a672bacfaf65e538607775625acb1b3a",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:35Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cd23a07a380fa008091788a9bff8b95deceda1f0",
+          "commit": "cd23a07a380fa008091788a9bff8b95deceda1f0",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4235,
+      "title": "gateway: TestBusy red under load (after the stream, Last is set but nothing counted)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/128343b3844fa1ef7ee134e529adf7e92a0a4557",
+          "commit": "128343b3844fa1ef7ee134e529adf7e92a0a4557",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:36Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a2caff28a95cd9efe74601c548a8d167d757b687",
+          "commit": "a2caff28a95cd9efe74601c548a8d167d757b687",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4592,
+      "title": "provider: switching to a saved Claude login writes its On marks before the credential, so a failed write leaves them wrong (sibling of #4563)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/ee9f4895ce760a19b5f73d6fd996ea674e06c9b0",
+          "commit": "ee9f4895ce760a19b5f73d6fd996ea674e06c9b0",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:39Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/897849a8b251d6388c40dfade4dffd275e41fe6c",
+          "commit": "897849a8b251d6388c40dfade4dffd275e41fe6c",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4603,
+      "title": "TestPackagedByDpkg red on Windows: fixture name magpie:amd64.list is an NTFS stream",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e166dae01404fe2a09ad8f843e677883e20bbbd9",
+          "commit": "e166dae01404fe2a09ad8f843e677883e20bbbd9",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/015e2c72524e8ab4aec33f92186a1c410e7c29a9",
+          "commit": "015e2c72524e8ab4aec33f92186a1c410e7c29a9",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4715,
+      "title": "gui tests: side-toggle: \"the sidebar's button\" red in the whole GUI suite on Linux (WSL)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": null,
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7264992239,
+          "at": "2026-11-30T00:07:47Z",
+          "url": "https://github.com/yetone/magpie/issues/4715#issuecomment-7264992239",
+          "author": "skygunner"
+        }
+      ]
+    },
+    {
+      "n": 4825,
+      "title": "quota history: a plugin's aside row with no used share draws a flat 100% line",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/14674cb5ffc2001cc09e5fb01975612b86f04908",
+          "commit": "14674cb5ffc2001cc09e5fb01975612b86f04908",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/712624c793bf29a458f0ff7d858e3337634b886b",
+          "commit": "712624c793bf29a458f0ff7d858e3337634b886b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4831,
+      "title": "quota history: a plugin wallet's Balance window draws a flat 100% left line",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/14674cb5ffc2001cc09e5fb01975612b86f04908",
+          "commit": "14674cb5ffc2001cc09e5fb01975612b86f04908",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:40Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/712624c793bf29a458f0ff7d858e3337634b886b",
+          "commit": "712624c793bf29a458f0ff7d858e3337634b886b",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4843,
+      "title": "daemon status lists \"on the network\" addresses that --web isn't bound to",
+      "state": "open",
+      "opener": "z1edge",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:52Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/91f18c2363693f9509256300cbd97f1c2f4fa8f7",
+          "commit": "91f18c2363693f9509256300cbd97f1c2f4fa8f7",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/09fb8383083fa629bd16a4229585079b4475fca3",
+          "commit": "09fb8383083fa629bd16a4229585079b4475fca3",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4878,
+      "title": "gateway: oneOffErr's clip() can cut a rune in two in the card's 300-byte reason",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:56Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/4f647511070a3f303499ed83cb5798ac84910885",
+          "commit": "4f647511070a3f303499ed83cb5798ac84910885",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/29e95bd960aca697924a13387d06c4aee7d4c3be",
+          "commit": "29e95bd960aca697924a13387d06c4aee7d4c3be",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4942,
+      "title": "gateway: a thread_title request loses function_call when Codex offers set_thread_title",
+      "state": "open",
+      "opener": "Ricinix",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:56Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/4ced7f0c17b0e9a9d0aec869697a74048ef2ac34",
+          "commit": "4ced7f0c17b0e9a9d0aec869697a74048ef2ac34",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:43Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/56bd984a879ee9a76bc1e8040f3a7d7c2aa5dd2c",
+          "commit": "56bd984a879ee9a76bc1e8040f3a7d7c2aa5dd2c",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 4953,
+      "title": "新版 Codex 基础提示词经 Magpie 转发后被重复追加",
+      "state": "open",
+      "opener": "FjlI5",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a7f561f6dfa05f750dc26e92922591559d3d882b",
+          "commit": "a7f561f6dfa05f750dc26e92922591559d3d882b",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:42Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/5cfb9165ab627d7c571fb1c33200664bd7a237d0",
+          "commit": "5cfb9165ab627d7c571fb1c33200664bd7a237d0",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5063,
+      "title": "plugin host: a plugin's Bun.spawn given Bun.stdout gets the host's real stdout",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/2847ed159cd206e2898f174228123540fabfbd93",
+          "commit": "2847ed159cd206e2898f174228123540fabfbd93",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:43Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/567b025d8807925242176bea2fcb22759f8fb8f1",
+          "commit": "567b025d8807925242176bea2fcb22759f8fb8f1",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5069,
+      "title": "internal/agent: TestDesktopHandlerNeedsItsEntryAndProgram red on Windows: no exe found for an entry there",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:54Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/79dce1ba225549933f97c773ddebbb7ce183a109",
+          "commit": "79dce1ba225549933f97c773ddebbb7ce183a109",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:45Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/3c733e358211cdfab60b58f9e2be2250c5fa31a0",
+          "commit": "3c733e358211cdfab60b58f9e2be2250c5fa31a0",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5150,
+      "title": "test: TestLaneLimitRoutes reads the running gateway outside its sandbox",
+      "state": "open",
+      "opener": "turingcat",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "comment",
+          "id": 7265084860,
+          "at": "2026-11-30T00:14:02Z",
+          "url": "https://github.com/yetone/magpie/issues/5150#issuecomment-7265084860",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308508724,
+          "at": "2026-12-01T10:39:12Z",
+          "url": "https://github.com/yetone/magpie/issues/5150#issuecomment-7308508724",
+          "author": "skygunner"
+        },
+        {
+          "kind": "comment",
+          "id": 7308721859,
+          "at": "2026-12-01T10:47:24Z",
+          "url": "https://github.com/yetone/magpie/issues/5150#issuecomment-7308721859",
+          "author": "skygunner"
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T00:13:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/31726ec2c67a90608b6272d744d6beafde8a33f1",
+          "commit": "31726ec2c67a90608b6272d744d6beafde8a33f1",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:52Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/9a276eb7f91749aad2f1ded9826f32897c22fd44",
+          "commit": "9a276eb7f91749aad2f1ded9826f32897c22fd44",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:32Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/fd520ef7ced603137ae6a7538fa3fd02f7127004",
+          "commit": "fd520ef7ced603137ae6a7538fa3fd02f7127004",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5239,
+      "title": "provider: TestOpenCodeProjectIs225s and TestOpenCodeEnvironmentIs225s red when a .git sits above the temp folder",
+      "state": "open",
+      "opener": "yinwu01",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T06:29:12Z",
+          "url": "https://github.com/yetone/magpie/issues/8093",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T10:44:49Z",
+          "url": "https://github.com/yetone/magpie/issues/8074",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T11:55:16Z",
+          "url": "https://github.com/yetone/magpie/issues/8091",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T12:42:24Z",
+          "url": "https://github.com/yetone/magpie/issues/8062",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "cross-referenced",
+          "at": "2026-11-30T12:42:59Z",
+          "url": "https://github.com/yetone/magpie/issues/8079",
+          "commit": null,
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T20:54:52Z",
+          "url": "https://api.github.com/repos/yinwu01/magpie/commits/20f98496bff66ef54c1602225f7a3c463226c873",
+          "commit": "20f98496bff66ef54c1602225f7a3c463226c873",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T20:55:06Z",
+          "url": "https://api.github.com/repos/yinwu01/magpie/commits/53f66bc8017007226e36989de3a03af8f12ca6ae",
+          "commit": "53f66bc8017007226e36989de3a03af8f12ca6ae",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T21:06:10Z",
+          "url": "https://api.github.com/repos/yinwu01/magpie/commits/e2fcc7bfc84e4ddf06ad52a7bc6eb42690003be5",
+          "commit": "e2fcc7bfc84e4ddf06ad52a7bc6eb42690003be5",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/de2587313740c51e8fdce25762cc4498cc1ec663",
+          "commit": "de2587313740c51e8fdce25762cc4498cc1ec663",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:45Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/447a84762a2ac96f3b0678f6d36440c275619b47",
+          "commit": "447a84762a2ac96f3b0678f6d36440c275619b47",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5240,
+      "title": "library: a skill's own CLI writing its state file into the folder (browser-skill's .bsk.lock) reads as changed here",
+      "state": "open",
+      "opener": "rongyuio",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e209fee25e961ad8781df80a7073c5cef1ae935c",
+          "commit": "e209fee25e961ad8781df80a7073c5cef1ae935c",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0b3fbf5611d8e417f2bc9b53699067ffd3db56a6",
+          "commit": "0b3fbf5611d8e417f2bc9b53699067ffd3db56a6",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5264,
+      "title": "TestCancelledSignInEndsItsFetch: fetch-aborted read empty (\"\", want AbortError)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/81385902819d681f897c34366f0b6e056d48d20f",
+          "commit": "81385902819d681f897c34366f0b6e056d48d20f",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/70ec1b4ce4dc8eac55155686f50023d917cacc01",
+          "commit": "70ec1b4ce4dc8eac55155686f50023d917cacc01",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5290,
+      "title": "test: Library subprocess fixtures fail the temporary HOME check on Linux",
+      "state": "open",
+      "opener": "AnacondaKC",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:59Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0c92a018c174dcc5b9dea8e2c2a6995c6c78b2a2",
+          "commit": "0c92a018c174dcc5b9dea8e2c2a6995c6c78b2a2",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/363fef672a6b08c80750308fd65c0c8894c5a9e4",
+          "commit": "363fef672a6b08c80750308fd65c0c8894c5a9e4",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5334,
+      "title": "TestDeathSaysExitAndLastWords red under load on Linux: 'read |0: file already closed' wins over the exit status",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/5adf231edc770342f7fcce9f6a6ccdcd2c781ecb",
+          "commit": "5adf231edc770342f7fcce9f6a6ccdcd2c781ecb",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:39Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8120dae4a63f013eacf983eebf286f9eded2c844",
+          "commit": "8120dae4a63f013eacf983eebf286f9eded2c844",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5341,
+      "title": "provider: TestCodexUsageSaysWhy/network red on Windows: connectex wording is not read as unreachable",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T08:53:07Z",
+          "url": "https://api.github.com/repos/yetone/magpie/commits/009fbc2f9ada408b0ade0ca5d8c2f3fc2881a575",
+          "commit": "009fbc2f9ada408b0ade0ca5d8c2f3fc2881a575",
+          "pr": false
+        },
+        {
+          "kind": "cross-referenced",
+          "at": "2026-12-01T09:54:44Z",
+          "url": "https://github.com/yetone/magpie/issues/8466",
+          "commit": null,
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5342,
+      "title": "browsermcp: TestImageFromLeavesTheRest red on Windows: a Unix absolute path becomes \\\\work\\\\proj\\\\abs.png",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:38:00Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0054c3950b6e4bb827a69f5e3a535b9742472851",
+          "commit": "0054c3950b6e4bb827a69f5e3a535b9742472851",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:34Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cf13e81a26ab5ebe60af3067069500d44f369bb5",
+          "commit": "cf13e81a26ab5ebe60af3067069500d44f369bb5",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5343,
+      "title": "agent: TestMiseShimWindowsFiveAgents red on Windows: the npm update command differs from the test's expectation",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:58Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/203d7dbeb97a0316615fd93be29b2b72a64260c6",
+          "commit": "203d7dbeb97a0316615fd93be29b2b72a64260c6",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:36Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a9c21f91a5f5fecab9ac254ad4110790bf6cf162",
+          "commit": "a9c21f91a5f5fecab9ac254ad4110790bf6cf162",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5344,
+      "title": "agent: TestHowInstalledWindowsShim red on Windows: the npm update command differs from the test's expectation",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/d767301105757dea3a0c9209b7732f221cd27764",
+          "commit": "d767301105757dea3a0c9209b7732f221cd27764",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:43Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/4b277194de60498689551b64d5e2580fd6380e98",
+          "commit": "4b277194de60498689551b64d5e2580fd6380e98",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5348,
+      "title": "gateway: fast JSON marshal parity tests fail on Go 1.27.3 (raw separators and invalid UTF-8)",
+      "state": "open",
+      "opener": "hhh2210",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/c359013d2788f2f4fef70849dfc538ca340b21b1",
+          "commit": "c359013d2788f2f4fef70849dfc538ca340b21b1",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:37Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/918ddb9ed20e55b8edebc77aef86af3202bf9a27",
+          "commit": "918ddb9ed20e55b8edebc77aef86af3202bf9a27",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5376,
+      "title": "gateway: a translated Chat reply ending tool_calls with no call reaches Messages/Responses clients as tool_use (sibling of #4944)",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:47Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/eb0eb5beb25dfb79a2e96d0ada4b7ffba3ce1fcf",
+          "commit": "eb0eb5beb25dfb79a2e96d0ada4b7ffba3ce1fcf",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:37Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/9b264c3d63fc235ecf340049463a330b747e0362",
+          "commit": "9b264c3d63fc235ecf340049463a330b747e0362",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5435,
+      "title": "TestCodexSubagentModelsKept: allocation ratio counts other goroutines",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:53Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/8dc58cdec80ba713b7c585f28f63d2d96ce46344",
+          "commit": "8dc58cdec80ba713b7c585f28f63d2d96ce46344",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:33Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/e507775df74381a99f424d462cef50750469b41e",
+          "commit": "e507775df74381a99f424d462cef50750469b41e",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5541,
+      "title": "provider: another process's provider removal is routed past for up to heldFor while requests overlap",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a59a8e4ffa5da9924f013be4340b95519e7b7b7d",
+          "commit": "a59a8e4ffa5da9924f013be4340b95519e7b7b7d",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/70b8954241649453e05df6766dbd85c8de6a6d37",
+          "commit": "70b8954241649453e05df6766dbd85c8de6a6d37",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5628,
+      "title": "provider: a Codex reset use record whose read fails (not bad JSON) is written over, history lost, no copy kept",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:51Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/a42aa43c588d88ceeda83c60ce1722ba6389af71",
+          "commit": "a42aa43c588d88ceeda83c60ce1722ba6389af71",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:48Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/23e2ccebb73b1c3a85a5b139d79da62d70c7f411",
+          "commit": "23e2ccebb73b1c3a85a5b139d79da62d70c7f411",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5681,
+      "title": "sessions: TestAgyGrows and TestCursor red under TZ=Pacific/Kiritimati",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-11-30T03:45:00Z",
+          "url": "https://api.github.com/repos/yetone/magpie/commits/29a2a4f913cf993a42251479da14eeff3ac51f37",
+          "commit": "29a2a4f913cf993a42251479da14eeff3ac51f37",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b000b7f3dbcefec218b00523795f71edc9542bba",
+          "commit": "b000b7f3dbcefec218b00523795f71edc9542bba",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:34Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/d389d720a9c2c9bbfe6bc2ec0b7500ce60b356db",
+          "commit": "d389d720a9c2c9bbfe6bc2ec0b7500ce60b356db",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5684,
+      "title": "兼容冲突问题 dsh route 重写会缩进其他工具的注释哨兵，与 One Memory 形成无限互相覆盖",
+      "state": "open",
+      "opener": "wang1078564969",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:50Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/b4107944f9878d332124b15943b10f8fb665048a",
+          "commit": "b4107944f9878d332124b15943b10f8fb665048a",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:34Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cd75a66f59e414da199c95569f49df79c25a383e",
+          "commit": "cd75a66f59e414da199c95569f49df79c25a383e",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5696,
+      "title": "gateway: a vendor's image-count cap ends a routing group instead of failing over (Cloudflare: \"too many images in request (max 32)\")",
+      "state": "open",
+      "opener": "mikehasa",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/c928c98b25f65c99efd42d555a3382f284b39d36",
+          "commit": "c928c98b25f65c99efd42d555a3382f284b39d36",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:49Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/cab7aac4a11c3e4ab7b1d7bd12875597195572a7",
+          "commit": "cab7aac4a11c3e4ab7b1d7bd12875597195572a7",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/64f91983efe01dd31e27c255a7be3fc9ffc23a23",
+          "commit": "64f91983efe01dd31e27c255a7be3fc9ffc23a23",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:41Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/6cdced891e8351f451e28557a5e64c51dc530206",
+          "commit": "6cdced891e8351f451e28557a5e64c51dc530206",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5708,
+      "title": "routing: the tray panel's stage stands still with motion reduced while a request is in flight",
+      "state": "open",
+      "opener": "yetone",
+      "lang": "en",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:38:00Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/0311e5a8e3a8715ce9d73f0230ee8aeaea38e421",
+          "commit": "0311e5a8e3a8715ce9d73f0230ee8aeaea38e421",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:46Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/32e9b087f7adcdad748153e2dbb4194ce3d77a03",
+          "commit": "32e9b087f7adcdad748153e2dbb4194ce3d77a03",
+          "pr": false
+        }
+      ]
+    },
+    {
+      "n": 5713,
+      "title": "[Bug] Responses→Chat：无 Claude 签名的 web_search_call 历史被静默删除（v0.1.3327）",
+      "state": "open",
+      "opener": "wudilyy999",
+      "lang": "zh",
+      "events": [
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:37:55Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/64bae177d7d3bf5322e2bb9aafd72beae25b990e",
+          "commit": "64bae177d7d3bf5322e2bb9aafd72beae25b990e",
+          "pr": false
+        },
+        {
+          "kind": "referenced",
+          "at": "2026-12-01T10:46:39Z",
+          "url": "https://api.github.com/repos/skygunner/magpie/commits/89ac5c77e44c3f323c7785ee15087bd385846333",
+          "commit": "89ac5c77e44c3f323c7785ee15087bd385846333",
+          "pr": false
+        }
+      ]
+    }
+  ],
+  "next_watermark": "2026-11-30T00:01:23Z",
+  "fetch_start_candidate_watermark": "2026-12-01T19:11:57Z",
+  "watermark_note": "Retained previous cutoff conservatively while #3792 and historical conflict review remain unfinished; all visible issue endpoints fetched."
+}

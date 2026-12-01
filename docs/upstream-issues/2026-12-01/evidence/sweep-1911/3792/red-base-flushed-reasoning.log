@@ -1,0 +1,14 @@
+--- FAIL: TestEmptyReplyAfterThinkingDoesNotReplay (0.01s)
+    refusal_handover_test.go:406: 200 (a 1, b 1): data: {"id":"first","model":"group/g","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"first thought"}}]}
+        
+        data: {"id":"c2","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant"}}]}
+        
+        data: {"id":"c2","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"from b"}}]}
+        
+        data: {"id":"c2","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":5,"completion_tokens":2,"total_tokens":7}}
+        
+        data: [DONE]
+        
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.028s
+FAIL

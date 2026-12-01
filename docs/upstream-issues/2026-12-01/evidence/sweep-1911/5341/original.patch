@@ -1,0 +1,54 @@
+diff --git a/internal/provider/quota_last.go b/internal/provider/quota_last.go
+index 30cb571e13..6e1d7df735 100644
+--- a/internal/provider/quota_last.go
++++ b/internal/provider/quota_last.go
+@@ -45,7 +45,7 @@ func lastQuotasPath() string { return filepath.Join(filepath.Dir(Path()), "quota
+ // read this time (errClaudeNotAsked, errClaudeSaved), or one a setup-token
+ // can't read at all (errClaudeSetupToken). A sign-in gone bad
+ // is not one.
+-var passing = regexp.MustCompile(`(?i)not read yet|a setup-token can't read|doesn't read a saved account|rate.?limit|too many requests|429|internal server error|bad gateway|service unavailable|gateway timeout|deadline exceeded|timeout|timed out|connection (refused|reset)|no such host|network is unreachable|EOF|asks again|fetch failed|unable to connect|ECONN[A-Z]+|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d`)
++var passing = regexp.MustCompile(`(?i)not read yet|a setup-token can't read|doesn't read a saved account|rate.?limit|too many requests|429|internal server error|bad gateway|service unavailable|gateway timeout|deadline exceeded|timeout|timed out|connection (refused|reset)|connectex:.*actively refused it|no such host|network is unreachable|EOF|asks again|fetch failed|unable to connect|ECONN[A-Z]+|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d`)
+ 
+ // keyTag names a key's card among the last readings, by what it is (a
+ // plan's windows, a balance) and a digest of the key, never the key: a
+diff --git a/internal/provider/quota_last_connectex_test.go b/internal/provider/quota_last_connectex_test.go
+new file mode 100644
+index 0000000000..b3135fa3ce
+--- /dev/null
++++ b/internal/provider/quota_last_connectex_test.go
+@@ -0,0 +1,35 @@
++package provider
++
++import (
++	"errors"
++	"net/url"
++	"testing"
++	"time"
++)
++
++// #5341: Windows' refused connection is transient too; a bad sign-in is not.
++func TestKeepLastAfterWindowsConnectionRefused(t *testing.T) {
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	reset := func() {
++		lastQuotas.Lock()
++		lastQuotas.m, lastQuotas.loaded = nil, false
++		lastQuotas.Unlock()
++	}
++	reset()
++	t.Cleanup(reset)
++	later := time.Now().Add(time.Hour)
++	good := SubscriptionQuota{Provider: "codex", User: "windows-test", Windows: []QuotaWindow{
++		{Name: "5 hours", Used: 40, ResetsAt: &later, Span: 5 * time.Hour},
++	}}
++	keepLast(good, "")
++	err := codexUsageWords(&url.Error{Op: "Get", URL: "http://127.0.0.1:1/backend-api/wham/usage",
++		Err: errors.New("dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it.")})
++	q := keepLast(SubscriptionQuota{Provider: good.Provider, User: good.User, Error: err.Error()}, "")
++	if q.Error != "" || q.AsOf == nil || len(q.Windows) != 1 || q.Windows[0].Used != 40 {
++		t.Fatalf("connection failure lost the last reading: %+v", q)
++	}
++	denied := SubscriptionQuota{Provider: good.Provider, User: good.User, Error: "ChatGPT answered the usage read with HTTP 401 Unauthorized"}
++	if q := keepLast(denied, ""); q.Error != denied.Error || q.AsOf != nil {
++		t.Fatalf("bad sign-in hidden by the last reading: %+v", q)
++	}
++}

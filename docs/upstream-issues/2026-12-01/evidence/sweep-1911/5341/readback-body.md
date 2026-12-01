@@ -1,0 +1,6 @@
+The fix is rebased onto the current upstream main and the branch is updated: [fix/5341-connectex-keeps-last-quota](https://github.com/skygunner/magpie/tree/fix/5341-connectex-keeps-last-quota), commit [322292aeb](https://github.com/skygunner/magpie/commit/322292aebd046a7ee1f6b121965f3a55f179968c), now based on f6c886471 (the older f572e15d5 was based on a base that is behind).
+
+The fix itself is unchanged in behavior: the matcher that keeps a quota card's last reading over transient failures now also matches Windows' refusal wording ("connectex: ... actively refused it"), so the card keeps its last reading there as it does for the same refusal on other systems; a 401 or other account error is still said as it is. Upstream had since changed that matcher's construction (regexp.MustCompile to lazyre.New), which is why the branch needed re-adapting.
+
+TestKeepLastAfterWindowsConnectionRefused reproduces the reported dial error verbatim and fails on the new base without the fix; with it, that test plus the related keep-last and usage-wording tests pass under race, along with vet, gofmt and the offline nogui build. Two pre-existing sign-in tests fail identically on the clean base, unrelated to this change. Still not run on a real Windows machine; the exact connectex wording is taken from this report. AI-assisted implementation and review.
+

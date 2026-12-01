@@ -1,0 +1,5 @@
+Base: upstream/main at 009fbc2f9ada408b0ade0ca5d8c2f3fc2881a575 (file hashes recorded in upstream-base.txt).
+Red: original TestRecentFileReadAgainIntoOneBuffer with a temporary real 3-second syscall.Select pause before the final same-size write failed at reread_test.go:90: the bytes kept were written over by the next read. The pause was not retained.
+Green: wrapped the same test in testing/synctest; the identical real pause passed.
+Additional green checks: focused test -count=20, all internal/filememo tests, race-enabled focused test, and git diff --check passed.
+Candidate diff: community-synctest-candidate.patch. This is evidence only; no patch was applied to the delivered branch or posted.

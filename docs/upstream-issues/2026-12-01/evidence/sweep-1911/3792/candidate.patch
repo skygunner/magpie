@@ -1,0 +1,250 @@
+commit 82d3fca33bc8b0debe6dae1da21d888d42e84585
+Author: vincent <vincent@local>
+Date:   Wed Dec 2 05:31:35 2026 +1000
+
+    gateway: an empty reply after reasoning shown ends the reply, not a second stream (#3792, SeniorHan)
+    
+    A group member's reasoning let through as it came (thinkingShown)
+    followed by an empty reply — the whole output spent on reasoning, a
+    finish at its length — handed the try over to the next member
+    (passOver's eventError): the agent had the reasoning's chunks already,
+    and the next member's stream followed in the same response with its own
+    chatcmpl id, which fx reads as ConflictingIdentity and pi as a second
+    answer to the same reply (SeniorHan, the #3792 follow-up).
+    
+    An empty reply is not a failure another member's answer can splice onto
+    reasoning the agent has: once reasoning was sent (shown, set only for a
+    thinking event that says something — thinkingSaid), the empty-reply
+    error is the agent's, as it is once the answer began (spoke). What only
+    frames the reply is not: a lead — a ping, a message_start, an empty
+    role chunk — an empty thinking delta, an Anthropic thinking block
+    opened empty, a Responses reasoning item with no text, leave the
+    handover as it was while the reasoning was held. thinkingSaid reads each
+    protocol's own shape: a Chat chunk's reasoning_content or reasoning, an
+    Anthropic thinking_delta's thinking or a thinking block's, a Responses
+    reasoning text delta (a bare string) or its done's text. Other
+    retryable errors (an overloaded_error after thinking) hand over as
+    before: the next member's answer follows the reasoning, as #4166 kept.
+    
+    Red (old refusal_handover.go): TestEmptyReplyAfterThinkingDoesNotReplay
+    reasoning case — the client got id c2 and from b after id first's
+    reasoning; b was asked once. Green: b is not asked, the client keeps the
+    reasoning and is told the empty-reply error. The ping and empty-thinking
+    cases hold the old behavior (b answers, one reply); the anthropic
+    thinking, anthropic open and responses delta cases follow the reasoning
+    case. Verified: go test -tags nogui ./internal/gateway -run
+    'TestEmptyReplyAfterThinkingDoesNotReplay|
+    TestTrustedThinkingFailsOverOnEveryPath|TestChatPassthroughVoidStreamFailsOver|
+    TestRefusalAfterShownThinkingGoesToTheNext' ok; go vet -tags nogui
+    ./internal/gateway ok; GOOS=linux go build -tags nogui ./... ok; gofmt
+    clean. Full package run: an earlier one at the pre-amend head timed out
+    at 600s (an IO-wait goroutine dump, no FAIL captured); not rerun to
+    avoid a duplicate long run.
+
+diff --git a/internal/gateway/refusal_handover.go b/internal/gateway/refusal_handover.go
+index dfdb33275..b057d2b5a 100644
+--- a/internal/gateway/refusal_handover.go
++++ b/internal/gateway/refusal_handover.go
+@@ -2,11 +2,13 @@ package gateway
+ 
+ import (
+ 	"bytes"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"net/http"
+ 	"slices"
+ 	"strconv"
++	"strings"
+ 
+ 	"github.com/tidwall/gjson"
+ 
+@@ -30,6 +32,7 @@ type refusalHandover struct {
+ 	proto   provider.Protocol
+ 	pending []byte // an event not yet whole
+ 	spoke   bool   // the answer began: nothing is handed over any more
++	shown   bool   // an event, not merely an SSE comment, reached the agent
+ 
+ 	blocks int          // Anthropic: content blocks begun
+ 	open   map[int]bool // Anthropic: begun, not yet stopped
+@@ -37,6 +40,67 @@ type refusalHandover struct {
+ 	seq    int          // Responses: the last sequence_number sent, -1 for none
+ }
+ 
++// thinkingSaid tells whether a thinking event (streamEvent's) says any
++// reasoning: a Chat chunk whose reasoning_content or reasoning has
++// something in it, an Anthropic thinking_delta with text, a Responses
++// reasoning text delta (its delta is a bare string) or done with text.
++// An empty one is framing, as a lead event is: it begins nothing for
++// the client.
++func thinkingSaid(ev []byte) bool {
++	data := eventData(ev)
++	if data == nil {
++		return false
++	}
++	var v struct {
++		Choices []struct {
++			Delta map[string]any `json:"delta"`
++		} `json:"choices"`
++		Delta        json.RawMessage `json:"delta"`
++		Text         *string         `json:"text"`
++		ContentBlock struct {
++			Type     string `json:"type"`
++			Thinking string `json:"thinking"`
++		} `json:"content_block"`
++		Item struct {
++			Type string `json:"type"`
++			Text string `json:"text"`
++		} `json:"item"`
++		Part struct {
++			Type string `json:"type"`
++			Text string `json:"text"`
++		} `json:"part"`
++	}
++	if json.Unmarshal(data, &v) != nil {
++		return false
++	}
++	for _, c := range v.Choices {
++		for k, x := range c.Delta {
++			if (k == "reasoning_content" || k == "reasoning") && x != nil && x != "" {
++				return true
++			}
++		}
++	}
++	// an Anthropic content_block_delta: its delta is an object
++	var d struct {
++		Type     string `json:"type"`
++		Thinking string `json:"thinking"`
++	}
++	if json.Unmarshal(v.Delta, &d) == nil && d.Type == "thinking_delta" {
++		return d.Thinking != ""
++	}
++	// a Responses reasoning_summary_text or reasoning_text delta: its
++	// delta is the text itself, a bare JSON string
++	var s string
++	if json.Unmarshal(v.Delta, &s) == nil {
++		return s != ""
++	}
++	// an Anthropic thinking block opened with text in it, or a Responses
++	// reasoning item or summary part with text in it
++	return v.ContentBlock.Type == "thinking" && v.ContentBlock.Thinking != "" ||
++		v.Item.Text != "" || v.Part.Text != "" ||
++		v.Text != nil && *v.Text != ""
++}
++
+ // errHandedOver is what a try's writes get once its refusal was handed to
+ // the next candidate.
+ var errHandedOver = errors.New("refused: handed to the next candidate")
+@@ -100,7 +164,7 @@ func (h *holdWriter) passOver(b []byte) {
+ 			// over as a refusal is, as it went to the next candidate
+ 			// while the reasoning was held (#4166). One that isn't
+ 			// retryable is the agent's, as before.
+-			if !retryable(status, []byte(msg)) {
++			if !retryable(status, []byte(msg)) || o.shown && strings.Contains(msg, emptyReply) {
+ 				o.spoke = true
+ 				break
+ 			}
+@@ -108,6 +172,15 @@ func (h *holdWriter) passOver(b []byte) {
+ 			h.handOver(status, msg, false)
+ 			return
+ 		case eventThinking, eventLead, eventBuffering:
++			// a thinking delta with something in it counts: a reply that has
++			// said its reasoning is begun for the client, and an empty reply
++			// after it must not replay the stream (fx's accept_identity).
++			// An empty thinking delta or a reasonless item is framing, as a
++			// lead is — a ping, a message_start, an empty role chunk — and
++			// the handover stays, as it did while the reasoning was held.
++			if kind == eventThinking && thinkingSaid(ev) {
++				o.shown = true
++			}
+ 			o.track(ev)
+ 			h.out(ev)
+ 			o.pending = p[end:]
+diff --git a/internal/gateway/refusal_handover_test.go b/internal/gateway/refusal_handover_test.go
+index a3cf14205..4572febaa 100644
+--- a/internal/gateway/refusal_handover_test.go
++++ b/internal/gateway/refusal_handover_test.go
+@@ -3,9 +3,13 @@ package gateway
+ import (
+ 	"bufio"
+ 	"encoding/json"
++	"io"
++	"net/http"
++	"net/http/httptest"
+ 	"regexp"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/tidwall/gjson"
+ 
+@@ -392,6 +396,69 @@ func TestTrustedThinkingFailsOverOnEveryPath(t *testing.T) {
+ 	}
+ }
+ 
++func TestEmptyReplyAfterThinkingDoesNotReplay(t *testing.T) {
++	for name, thought := range map[string]string{
++		"reasoning": `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"first thought"}}]}`,
++		"ping":      `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant"}}]}`,
++		// an empty thinking delta is framing, not reasoning said: the handover
++		// stays, as it did while the reasoning was held
++		"empty thinking": `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":""}}]}`,
++		// an Anthropic thinking_delta with text is reasoning said
++		"anthropic thinking": "event: content_block_delta" + "\n" + `data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"first thought"}}`,
++		// an Anthropic thinking block opened with text in it is reasoning said
++		"anthropic open": "event: content_block_start" + "\n" + `data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"first thought"}}`,
++		// a Responses reasoning_summary_text delta is the text itself, a bare
++		// string; one with text is reasoning said
++		"responses delta": "event: response.reasoning_summary_text.delta" + "\n" + `data: {"type":"response.reasoning_summary_text.delta","item_id":"rs_1","output_index":0,"summary_index":0,"delta":"first thought"}`,
++	} {
++		t.Run(name, func(t *testing.T) {
++			fresh(t)
++			sent := make(chan struct{})
++			clientHasIt := make(chan struct{})
++			up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				io.ReadAll(r.Body)
++				w.Header().Set("Content-Type", "text/event-stream")
++				io.WriteString(w, thought+"\n\n")
++				if f, ok := w.(http.Flusher); ok {
++					f.Flush()
++				}
++				close(clientHasIt)
++				<-sent
++				io.WriteString(w, `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{},"finish_reason":"length"}],"usage":{"prompt_tokens":10,"completion_tokens":8192,"completion_tokens_details":{"reasoning_tokens":8192}}}`+"\n\n")
++				io.WriteString(w, "data: [DONE]\n\n")
++			}))
++			t.Cleanup(up.Close)
++			go func() {
++				<-clientHasIt
++				time.Sleep(200 * time.Millisecond)
++				close(sent)
++			}()
++			if err := provider.Save(provider.Provider{ID: "a", Name: "A", Key: "k", Models: []string{"m"}, Chat: up.URL + "/v1"}); err != nil {
++				t.Fatal(err)
++			}
++			b := &scripted{replies: []reply{{200, "text/event-stream", chatFromB}}}
++			scriptedOn(t, "b", provider.Chat, b)
++			refusalGroup(t, "a/m", "b/m")
++			ask := `{"model":"group/g","stream":true,"max_tokens":8192,"messages":[{"role":"user","content":"hi"}]}`
++			code, body := sendTo(New(), "/v1/chat/completions", ask)
++			if name == "ping" || name == "empty thinking" {
++				// a lead event, or a thinking delta with nothing in it, is no
++				// reply begun: the next member answers, its stream following
++				// in the same response
++				if code != 200 || b.n != 1 || !strings.Contains(body, "from b") {
++					t.Fatalf("%d (b %d): %s", code, b.n, body)
++				}
++				return
++			}
++			// the reasoning reached the client in the protocol's own shape:
++			// the reply is begun, and the empty reply after it ends it
++			if code != 200 || b.n != 0 || !strings.Contains(body, "first thought") || !strings.Contains(body, emptyReply) {
++				t.Fatalf("%d (b %d): %s", code, b.n, body)
++			}
++		})
++	}
++}
++
+ // minted is a value the gateway makes up for a reply: its ids and its
+ // times. A random id or a Unix second can spell a refusal's code
+ // ("created":1795713014 has 1301 in it, #5761).
