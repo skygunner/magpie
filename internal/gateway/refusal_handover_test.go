@@ -3,9 +3,13 @@ package gateway
 import (
 	"bufio"
 	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tidwall/gjson"
 
@@ -389,6 +393,69 @@ func TestTrustedThinkingFailsOverOnEveryPath(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestEmptyReplyAfterThinkingDoesNotReplay(t *testing.T) {
+	for name, thought := range map[string]string{
+		"reasoning": `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"first thought"}}]}`,
+		"ping":      `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant"}}]}`,
+		// an empty thinking delta is framing, not reasoning said: the handover
+		// stays, as it did while the reasoning was held
+		"empty thinking": `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":""}}]}`,
+		// an Anthropic thinking_delta with text is reasoning said
+		"anthropic thinking": "event: content_block_delta" + "\n" + `data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"first thought"}}`,
+		// an Anthropic thinking block opened with text in it is reasoning said
+		"anthropic open": "event: content_block_start" + "\n" + `data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"first thought"}}`,
+		// a Responses reasoning_summary_text delta is the text itself, a bare
+		// string; one with text is reasoning said
+		"responses delta": "event: response.reasoning_summary_text.delta" + "\n" + `data: {"type":"response.reasoning_summary_text.delta","item_id":"rs_1","output_index":0,"summary_index":0,"delta":"first thought"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			fresh(t)
+			sent := make(chan struct{})
+			clientHasIt := make(chan struct{})
+			up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				io.ReadAll(r.Body)
+				w.Header().Set("Content-Type", "text/event-stream")
+				io.WriteString(w, thought+"\n\n")
+				if f, ok := w.(http.Flusher); ok {
+					f.Flush()
+				}
+				close(clientHasIt)
+				<-sent
+				io.WriteString(w, `data: {"id":"first","model":"first-model","choices":[{"index":0,"delta":{},"finish_reason":"length"}],"usage":{"prompt_tokens":10,"completion_tokens":8192,"completion_tokens_details":{"reasoning_tokens":8192}}}`+"\n\n")
+				io.WriteString(w, "data: [DONE]\n\n")
+			}))
+			t.Cleanup(up.Close)
+			go func() {
+				<-clientHasIt
+				time.Sleep(200 * time.Millisecond)
+				close(sent)
+			}()
+			if err := provider.Save(provider.Provider{ID: "a", Name: "A", Key: "k", Models: []string{"m"}, Chat: up.URL + "/v1"}); err != nil {
+				t.Fatal(err)
+			}
+			b := &scripted{replies: []reply{{200, "text/event-stream", chatFromB}}}
+			scriptedOn(t, "b", provider.Chat, b)
+			refusalGroup(t, "a/m", "b/m")
+			ask := `{"model":"group/g","stream":true,"max_tokens":8192,"messages":[{"role":"user","content":"hi"}]}`
+			code, body := sendTo(New(), "/v1/chat/completions", ask)
+			if name == "ping" || name == "empty thinking" {
+				// a lead event, or a thinking delta with nothing in it, is no
+				// reply begun: the next member answers, its stream following
+				// in the same response
+				if code != 200 || b.n != 1 || !strings.Contains(body, "from b") {
+					t.Fatalf("%d (b %d): %s", code, b.n, body)
+				}
+				return
+			}
+			// the reasoning reached the client in the protocol's own shape:
+			// the reply is begun, and the empty reply after it ends it
+			if code != 200 || b.n != 0 || !strings.Contains(body, "first thought") || !strings.Contains(body, emptyReply) {
+				t.Fatalf("%d (b %d): %s", code, b.n, body)
+			}
+		})
 	}
 }
 

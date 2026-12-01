@@ -2,11 +2,13 @@ package gateway
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/tidwall/gjson"
 
@@ -30,11 +32,73 @@ type refusalHandover struct {
 	proto   provider.Protocol
 	pending []byte // an event not yet whole
 	spoke   bool   // the answer began: nothing is handed over any more
+	shown   bool   // an event, not merely an SSE comment, reached the agent
 
 	blocks int          // Anthropic: content blocks begun
 	open   map[int]bool // Anthropic: begun, not yet stopped
 	items  int          // Responses: output items added
 	seq    int          // Responses: the last sequence_number sent, -1 for none
+}
+
+// thinkingSaid tells whether a thinking event (streamEvent's) says any
+// reasoning: a Chat chunk whose reasoning_content or reasoning has
+// something in it, an Anthropic thinking_delta with text, a Responses
+// reasoning text delta (its delta is a bare string) or done with text.
+// An empty one is framing, as a lead event is: it begins nothing for
+// the client.
+func thinkingSaid(ev []byte) bool {
+	data := eventData(ev)
+	if data == nil {
+		return false
+	}
+	var v struct {
+		Choices []struct {
+			Delta map[string]any `json:"delta"`
+		} `json:"choices"`
+		Delta        json.RawMessage `json:"delta"`
+		Text         *string         `json:"text"`
+		ContentBlock struct {
+			Type     string `json:"type"`
+			Thinking string `json:"thinking"`
+		} `json:"content_block"`
+		Item struct {
+			Type string `json:"type"`
+			Text string `json:"text"`
+		} `json:"item"`
+		Part struct {
+			Type string `json:"type"`
+			Text string `json:"text"`
+		} `json:"part"`
+	}
+	if json.Unmarshal(data, &v) != nil {
+		return false
+	}
+	for _, c := range v.Choices {
+		for k, x := range c.Delta {
+			if (k == "reasoning_content" || k == "reasoning") && x != nil && x != "" {
+				return true
+			}
+		}
+	}
+	// an Anthropic content_block_delta: its delta is an object
+	var d struct {
+		Type     string `json:"type"`
+		Thinking string `json:"thinking"`
+	}
+	if json.Unmarshal(v.Delta, &d) == nil && d.Type == "thinking_delta" {
+		return d.Thinking != ""
+	}
+	// a Responses reasoning_summary_text or reasoning_text delta: its
+	// delta is the text itself, a bare JSON string
+	var s string
+	if json.Unmarshal(v.Delta, &s) == nil {
+		return s != ""
+	}
+	// an Anthropic thinking block opened with text in it, or a Responses
+	// reasoning item or summary part with text in it
+	return v.ContentBlock.Type == "thinking" && v.ContentBlock.Thinking != "" ||
+		v.Item.Text != "" || v.Part.Text != "" ||
+		v.Text != nil && *v.Text != ""
 }
 
 // errHandedOver is what a try's writes get once its refusal was handed to
@@ -100,7 +164,7 @@ func (h *holdWriter) passOver(b []byte) {
 			// over as a refusal is, as it went to the next candidate
 			// while the reasoning was held (#4166). One that isn't
 			// retryable is the agent's, as before.
-			if !retryable(status, []byte(msg)) {
+			if !retryable(status, []byte(msg)) || o.shown && strings.Contains(msg, emptyReply) {
 				o.spoke = true
 				break
 			}
@@ -108,6 +172,15 @@ func (h *holdWriter) passOver(b []byte) {
 			h.handOver(status, msg, false)
 			return
 		case eventThinking, eventLead, eventBuffering:
+			// a thinking delta with something in it counts: a reply that has
+			// said its reasoning is begun for the client, and an empty reply
+			// after it must not replay the stream (fx's accept_identity).
+			// An empty thinking delta or a reasonless item is framing, as a
+			// lead is — a ping, a message_start, an empty role chunk — and
+			// the handover stays, as it did while the reasoning was held.
+			if kind == eventThinking && thinkingSaid(ev) {
+				o.shown = true
+			}
 			o.track(ev)
 			h.out(ev)
 			o.pending = p[end:]
