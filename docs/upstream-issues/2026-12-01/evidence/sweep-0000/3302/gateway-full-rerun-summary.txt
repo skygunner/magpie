@@ -1,0 +1,13 @@
+Full internal/gateway package run at rebased head b6c05c3a5 (2nd run, 590s, after a first run that hit the 600s timeout):
+
+--- FAIL: TestClaudeClientCacheAbsentUnchanged (0.00s)
+panic: test timed out after 9m50s
+FAIL	github.com/yetone/magpie/internal/gateway	590.033s
+FAIL
+
+Notes:
+- TestClaudeClientCacheAbsentUnchanged is the only --- FAIL; reproduced 2/2 on clean main (no patch), pre-existing.
+- The timeout panic's last-running test was TestRateLimitedKeysHeldUntilTheirReset; passes 2/2 when run alone.
+- The full raw log (1.1MB) was kept during verification and then replaced by this summary; see notes.md for the full attribution analysis.
+
+Attribution: the embeddings fix is covered by the focused tests (9/9 pass); the full-package failure is unrelated and pre-existing.

@@ -1,0 +1,6 @@
+=== GOOS=windows go vet ./internal/agent/ (base 62408e75, no patch) ===
+vet exit 0
+=== GOOS=windows go test -c ./internal/agent/ ===
+windows test binary builds OK
+=== go version ===
+go version go1.26.8 linux/amd64
