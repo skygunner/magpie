@@ -2551,9 +2551,10 @@ function ledDetail(r) {
   // usage.quota.model), which only its route keeps: told when another
   // than the one that answered (suspen on Discord: Flash served, counted
   // as deepseek-v4.1-flash-economy)
-  if (r.route_id && !r.computer && window.routeOf) {
+  const routeDetail = r.route_id && !r.computer ? window.routeOf?.(r.route_id, r.t, true) : null;
+  if (routeDetail) {
     const after = dl.lastElementChild;
-    window.routeOf(r.route_id, r.t).then((route) => {
+    routeDetail.then((route) => {
       const counted = typeof route?.counted === "string" ? route.counted : "";
       if (!counted || counted.toLowerCase() === String(r.served || r.wire || r.model || "").toLowerCase() || after.parentNode !== dl) return;
       after.after(el("dt", "", t("Quota model")), el("dd", "led-counted", counted));
@@ -2587,7 +2588,7 @@ function ledDetail(r) {
     const attempts = el("dd", "led-attempts", t("Loading…"));
     dl.append(el("dt", "", t("Attempt history")), attempts);
     const q = new URLSearchParams({ id: r.route_id, day: r.t.slice(0, 10) });
-    const detail = window.routeOf ? window.routeOf(r.route_id, r.t) : fetch("/api/gateway/route?" + q).then((res) => res.ok ? res.json() : null);
+    const detail = routeDetail ?? fetch("/api/gateway/route?" + q).then((res) => res.ok ? res.json() : null);
     detail.then((route) => {
       if (!route) { attempts.textContent = t("Attempt history unavailable"); return; }
       const tries = route.tries || [];

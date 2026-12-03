@@ -4358,10 +4358,10 @@ function routingPage(part) {
   // has it): what a group's classifiers took, and the model its usage said
   // it was counted against (counted), are kept there and not in the ledger
   const read = new Map();
-  window.routeOf = (id, time) => {
+  window.routeOf = (id, time, refresh = false) => {
     const r = routes.get(id);
     if (r) return Promise.resolve(r);
-    if (!read.has(id)) {
+    if (refresh || !read.has(id)) {
       read.set(id, fetch("/api/gateway/route?id=" + encodeURIComponent(id) + "&day=" + encodeURIComponent(String(time).slice(0, 10)))
         .then((res) => res.ok ? res.json() : null).catch(() => null));
     }
