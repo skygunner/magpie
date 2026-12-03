@@ -97,7 +97,7 @@ func init() {
 	// names, as the built-in does: the homes stay where they are.
 	movers["grok"] = &mover{
 		pkg:    "@magpie-community/opencode-grok-auth",
-		min:    "0.2.12", // 0.2.12: a token Grok turns away hours before its expires_at is renewed, as `grok models` alone renews only one in its last 5 minutes (plugins#1778); the reasons for earlier mins are in this line's git history
+		min:    "0.2.14", // 0.2.14: Grok Build 2's Cursor sign-in (cursor::session) is never sent as the xAI one, and its failure says how to go back (plugins#1910); the reasons for earlier mins are in this line's git history
 		agents: []string{"grok"},
 		out: func() ([]Moving, error) {
 			var out []Moving
@@ -139,7 +139,7 @@ func init() {
 
 	movers[CommandCodePlanID] = &mover{
 		pkg:    "@magpie-community/opencode-commandcode-auth",
-		min:    "0.1.22", // 0.1.22: reflection/beam (and a model the Provider API asks the same of) is sent each earlier assistant message's reasoning back as reasoning_content, "." where there is none, so its second turn isn't turned away with "Missing required parameter: 'messages[N].reasoning_content'" (EDwinpzy on Discord); the reasons for earlier mins are in this line's git history
+		min:    "0.1.27", // 0.1.27: the 12 models Command Code runs the web search tool for (#1590) say searchTool, so a client's web_search reaches them as sent (plugins#1836); the reasons for earlier mins are in this line's git history
 		agents: []string{CommandCodePlanID},
 		out: func() ([]Moving, error) {
 			var out []Moving
@@ -210,7 +210,7 @@ func init() {
 	// the plugin reads cursor-agent's token as the built-in does.
 	movers["cursor"] = &mover{
 		pkg:    "@magpie-community/opencode-cursor-auth",
-		min:    "0.2.62", // 0.2.62: a usage-limit refusal of Auto (Cursor Router's auto-smart) or of a model Other Models counts, while the account's last reading says Other Models is used up and Cursor Models isn't, says so after Cursor's words and names the Cursor Models models that still answer; nothing is asked again in their place (plugins#1785, gtk96); the reasons for earlier mins are in this line's git history
+		min:    "0.2.66", // 0.2.66: a step whose web_search spills its results into a file write, or that lists its MCP tools, no longer ends in a 502 "inconsistent native tool count" (plugins#1936, plugins#1938, plugins#635); the reasons for earlier mins are in this line's git history
 		agents: []string{"cursor"},
 		out: func() ([]Moving, error) {
 			if CursorExecutable() == "" || cursorSignedOut() {

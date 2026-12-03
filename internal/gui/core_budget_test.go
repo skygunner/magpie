@@ -18,8 +18,8 @@ import (
 // history. Comments aren't counted, so they are never what pays for a
 // change (#5918).
 const (
-	appScriptBudget  = 1_086_038 // app.js alone
-	coreScriptBudget = 1_279_823 // every core script, app.js included
+	appScriptBudget  = 1_072_733 // app.js alone
+	coreScriptBudget = 1_267_015 // every core script, app.js included
 )
 
 // The fork's core-script bytes: 164 for the complete interrupted pixel-wheel

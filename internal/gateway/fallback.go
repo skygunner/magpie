@@ -71,6 +71,12 @@ type candidate struct {
 	rank int
 	// capped is set on an account left out as held at its usage cap
 	capped *capHold
+	// letPast is set on an account a reset was just spent for
+	// (autoReset): let in past its usage cap on purpose, so not held
+	// there as it is tried though a reading still says it is at it.
+	// Another account at its cap as its try begins came to it after it
+	// was planned, and is held (#6958)
+	letPast bool
 	// pastCap is set on one at or past the usage cap set on it, which
 	// holds no request that passes the caps (provider.Provider.CapsPassed)
 	pastCap bool
@@ -146,10 +152,15 @@ type capHold struct {
 
 // spendHold is how a key is held at its spend cap: the cap, what magpie
 // counted spent in its period, and the period (its start for one in all).
+// amount and cur are the cap as the user typed it and its currency, so a
+// cap set in yuan is told in yuan; rate is the yuan a dollar counted at.
 type spendHold struct {
 	usd, spent float64
 	period     string
 	since      time.Time
+	amount     float64
+	cur        string
+	rate       float64
 }
 
 // spendHeld is how the key k of p is held at the spend cap set on it at
@@ -164,7 +175,13 @@ func spendHeld(p provider.Provider, k provider.KeyAccount, now time.Time) *capHo
 	if spent < sc.USD {
 		return nil
 	}
-	return &capHold{cap: 100, used: 100 * spent / sc.USD, back: reset, spend: &spendHold{usd: sc.USD, spent: spent, period: sc.Period, since: start}}
+	amount, cur := sc.Amount()
+	sp := &spendHold{usd: sc.USD, spent: spent, period: sc.Period, since: start}
+	if sc.CNY != nil {
+		// a cap typed in yuan is told in yuan, at the rate it was set at
+		sp.amount, sp.cur, sp.rate = amount, cur, sc.Rate
+	}
+	return &capHold{cap: 100, used: 100 * spent / sc.USD, back: reset, spend: sp}
 }
 
 // keyCapHeld is how the key k of p is held at the usage cap set on it (the
@@ -1128,7 +1145,14 @@ func heldReasons(ws []Weighed, now time.Time) ([]string, time.Time) {
 			s = fmt.Sprintf("%s (%s) has used %s %s of a usage window, past its cap of %s", w.Name, w.Who, amountText(w.CapCount), w.CapUnit, amountText(w.CapAmount))
 		}
 		if w.SpendCap > 0 {
-			s = fmt.Sprintf("%s (%s) has spent %s of the %s spend cap set on it %s, as magpie's usage prices its calls", w.Name, w.Who, usd(w.Spent), usd(w.SpendCap), spendPeriod(w.SpendPeriod, w.SpendSince, now))
+			capText, spentText := usd(w.SpendCap), usd(w.Spent)
+			if w.SpendCur == "cny" {
+				capText = moneyIn(w.SpendAmount, "cny")
+				if w.SpendRate > 0 {
+					spentText = moneyIn(w.Spent*w.SpendRate, "cny")
+				}
+			}
+			s = fmt.Sprintf("%s (%s) has spent %s of the %s spend cap set on it %s, as magpie's usage prices its calls", w.Name, w.Who, spentText, capText, spendPeriod(w.SpendPeriod, w.SpendSince, now))
 		}
 		if w.NoCredits {
 			s = fmt.Sprintf("%s (%s) has used up a usage window and is set not to spend its credits", w.Name, w.Who)
@@ -1200,6 +1224,16 @@ func amountText(v float64) string {
 // usd is an amount in dollars as a spend cap is told: cents kept.
 func usd(v float64) string {
 	return "$" + strconv.FormatFloat(math.Floor(v*100+0.5)/100, 'f', 2, 64)
+}
+
+// moneyIn is an amount in cur ("cny" or "usd") as a spend cap is told:
+// cents kept.
+func moneyIn(v float64, cur string) string {
+	sign := "$"
+	if cur == "cny" {
+		sign = "¥"
+	}
+	return sign + strconv.FormatFloat(math.Floor(v*100+0.5)/100, 'f', 2, 64)
 }
 
 // spendPeriod is the period a spend cap counts over, as a reason tells it.
@@ -1351,6 +1385,7 @@ func barredOf(cs []candidate, q provider.Provider, fallback bool, from provider.
 			w.CapAmount, w.CapCount, w.CapUnit = h.amount, h.count, h.unit
 			if sp := h.spend; sp != nil {
 				w.SpendCap, w.Spent, w.SpendPeriod = sp.usd, sp.spent, sp.period
+				w.SpendAmount, w.SpendCur, w.SpendRate = sp.amount, sp.cur, sp.rate
 				if sp.period == provider.SpendTotal {
 					w.SpendSince = &sp.since
 				}
@@ -1375,7 +1410,7 @@ func barredError(model string, ws []Weighed) string {
 			names = append(names, w.Name)
 		}
 	}
-	return fmt.Sprintf("model %q is set not to be served by any account or key of %s: each one's own list of models leaves it out. Add it to an account's models in magpie (Providers → the account's Models), or pick another model", model, strings.Join(names, ", "))
+	return fmt.Sprintf("model %q is set not to be served by any account or key of %s: each one's own list of models leaves it out. To let one serve it, in magpie's Providers click the model count on that account's or key's row (such as “2 models”), tick the model and Save, or choose All models; or pick another model", model, strings.Join(names, ", "))
 }
 
 // asideOf is how the trace tells the keys made for another protocol than
@@ -1737,6 +1772,9 @@ var restingUntil = struct {
 	// request (briefLeftOf). One asked so lately isn't handed another
 	// (handOnEvery)
 	askedResting map[string]time.Time
+	// slowAsks is, by restID, each model resting after slow starts
+	// (failSlow) that a request is asking now (takeSlowAsk)
+	slowAsks map[string]bool
 }{m: map[string]time.Time{}, note: map[string]Rest{}, lifted: map[string]time.Time{}}
 
 // handOnEvery is how often at most a member resting for a while magpie
@@ -1772,6 +1810,46 @@ func askedLately(c candidate) bool {
 	defer restingUntil.Unlock()
 	at, ok := restingUntil.askedResting[c.restKey()]
 	return ok && time.Since(at) < handOnEvery
+}
+
+// takeSlowAsk holds, for the request about to ask c, c's one ask while
+// c's model rested after slow starts (restSlow) and hasn't answered
+// since: during its rest and once that is over, until it answers. Every
+// group the model is in shares its rest, so they share the ask too: while
+// one request finds out whether it is back, another with a candidate left
+// after c goes on to it, rather than wait out its own first-token time on
+// the same model (lumokato on Discord: a model shared by several groups,
+// asked by each group's requests at once as its rest ended, 63 slow starts
+// in an afternoon). ok is false when another request holds it; held is
+// the key to give back (letSlowAsk), "" for nothing held. The last
+// candidate, a lone one too, is asked whether or not it gets the ask: it
+// is waited for, not cut at the first-token time.
+func takeSlowAsk(c candidate) (held string, ok bool) {
+	id := c.restID()
+	restingUntil.Lock()
+	defer restingUntil.Unlock()
+	if restingUntil.note[id].Why != failSlow {
+		return "", true
+	}
+	if restingUntil.slowAsks[id] {
+		return "", false
+	}
+	if restingUntil.slowAsks == nil {
+		restingUntil.slowAsks = map[string]bool{}
+	}
+	restingUntil.slowAsks[id] = true
+	return id, true
+}
+
+// slowAskedSaid is why a request went on past a model takeSlowAsk held
+// for another.
+const slowAskedSaid = "slow to start lately, and another request is asking whether it is back"
+
+// letSlowAsk gives back the ask takeSlowAsk held.
+func letSlowAsk(id string) {
+	restingUntil.Lock()
+	delete(restingUntil.slowAsks, id)
+	restingUntil.Unlock()
 }
 
 // nextBrief takes from left the first not asked lately while it rested,
@@ -1946,7 +2024,13 @@ func modelRetired(status int, body []byte) bool {
 	}
 	// the words are matched decoded, too (#1669)
 	body = wordsOf(body)
-	return retiredWords.Match(body) && !quotaWords.Match(body)
+	if quotaWords.Match(body) {
+		return false
+	}
+	// OpenCode Go's 400 for a model its plan doesn't include ("Model
+	// hy4-flash-free isn't included in OpenCode Go", plugins#1818) is
+	// about the model alone, as its 410 for one deprecated is
+	return retiredWords.Match(body) || provider.OpenCodeNotIncluded(string(body))
 }
 
 // zenModelGone is OpenCode Zen's 401 for a model it no longer serves,
@@ -2118,7 +2202,7 @@ func regionNote(model string, status int, body []byte) string {
 	if googleRegionWords.Match(words) {
 		who = "Google"
 	}
-	return fmt.Sprintf("%s doesn't serve %s to requests from the region this one left from: a regional restriction on the model, not on the account, so no account rests for it and the provider's other models may still answer. Use another provider for %s, or give the provider a proxy in a region %s serves (its Proxy setting)", who, model, model, who)
+	return fmt.Sprintf("%s doesn't serve %s to requests from the region this one left from: a regional restriction on the model, not on the account, so no account rests for it and the provider's other models may still answer. Use another provider for %s, or give it a proxy in a region %s serves: the model alone (right-click it in the provider's editor, Proxy) or the whole provider (its Proxy setting)", who, model, model, who)
 }
 
 // explained is p's words for a failed reply b, as the agent is told them
@@ -2391,6 +2475,33 @@ func saysLength(status int, body []byte) bool {
 	return lengthWords.MatchString(said) && !partWords.MatchString(said) && !paceWords.MatchString(said)
 }
 
+// copilotGeminiMargin is how far into a Gemini model's window a request
+// must be for Copilot's bare 400 "invalid request body" to be taken as too
+// long for it. Copilot answers a Gemini conversation past the model's input
+// limit with that and nothing more: a pi session on gemini-4-neon (983,040
+// tokens) was refused at an estimate of 842,667 and 849,622, every turn,
+// while the same conversation cut to 798,942 was answered; Copilot counts
+// about 1.2 of the estimate. pi, told it as the vendor's error, never
+// compacted. The same words also answer a tool schema Copilot's Gemini
+// can't take (copilotGeminiToolsFit), on a request of any size, so the
+// margin keeps a small request's refusal the vendor's.
+const copilotGeminiMargin = 0.8
+
+// copilotGeminiBare says a failure is Copilot's bare 400 "invalid request
+// body" for one of its Gemini models (copilotGeminiMargin), as Copilot
+// wrote it or with the provider's name before it, as the gateway hands it
+// on ("Copilot: invalid request body").
+func copilotGeminiBare(p provider.Provider, model string, status int, body []byte) bool {
+	if status != 400 || p.Account == nil || p.Account.Agent != "copilot" || !geminiNamed(model) {
+		return false
+	}
+	said := strings.ToLower(strings.TrimSpace(vendorMessage(body)))
+	if head, ok := strings.CutSuffix(said, ": invalid request body"); ok {
+		return !strings.Contains(head, ":")
+	}
+	return said == "invalid request body"
+}
+
 // tooLongUnsaid says a failure that doesn't say why was the request being too
 // long for the model, as a few vendors put it (unsaidOverflows): Devin's
 // 502 "capacity issues", WorkBuddy's 400 "Invalid request parameters",
@@ -2409,10 +2520,12 @@ func saysLength(status int, body []byte) bool {
 // Anthropic may give for something else entirely, aren't magpie's to
 // read as an overflow (#5486, NEKO-CwC: ne9ko9's relay had a 502 at 385K
 // told to Codex as more than gpt-6-astra's 272K, and Codex ended the
-// turn). The one exception is a request error whose own words say the
+// turn). One exception is a request error whose own words say the
 // request is too long (saysLength), from any vendor: the vendor named
 // the cause, and lengthMargin of the window rules out the other things
-// such words are said of. Nor is a failure that is no answer at all
+// such words are said of. The other is Copilot's bare 400 "invalid
+// request body" for a Gemini model, past copilotGeminiMargin of its
+// window (copilotGeminiBare). Nor is a failure that is no answer at all
 // (transportFailed): a dial or read that timed out, a connection reset, a
 // stream cut short, each in magpie's own words. held is the most the
 // model was seen to answer for this provider (Server.heldOf), and the
@@ -2430,7 +2543,8 @@ func tooLongUnsaid(p provider.Provider, model string, tokens, held, status int, 
 		return "", false
 	}
 	length := saysLength(status, raw)
-	if !unsaid && !length {
+	bare := copilotGeminiBare(p, model, status, raw)
+	if !unsaid && !length && !bare {
 		return "", false
 	}
 	if overflowed(status, body) || failure(status, body) != failOther || quotaWords.Match(body) ||
@@ -2443,8 +2557,11 @@ func tooLongUnsaid(p provider.Provider, model string, tokens, held, status int, 
 	}
 	window = max(window, windowMost(p, model), held)
 	margin := unsaidMargin
-	if length {
+	switch {
+	case length:
 		margin = lengthMargin
+	case bare && !unsaid:
+		margin = copilotGeminiMargin
 	}
 	if float64(tokens) < float64(window)*margin {
 		return "", false
@@ -2492,8 +2609,10 @@ func unsaidOverflows(p provider.Provider, status int) bool {
 
 // transportWords are a failure that never reached a vendor's answer, as Go,
 // Bun or Windows say it, or magpie's own words for a reply that broke off:
-// a request that met one may well fit, and is asked again.
-var transportWords = lazyre.New(`(?i)dial (tcp|udp)|connectex|wsarecv|wsasend|i/o timeout|TLS handshake timeout|context deadline exceeded|Client\.Timeout|timeout awaiting response headers|connection (was )?(reset|refused|aborted|closed)|forcibly closed|broken pipe|unexpected EOF|no such host|network is unreachable|no route to host|server closed idle connection|Unable to connect|ConnectionRefused|ConnectionClosed|FailedToOpenSocket|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ECONNABORTED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|EPIPE`)
+// a request that met one may well fit, and is asked again. Bun 1.4.4 says
+// EPROTO for a TLS stream mangled under it, which 1.4.3 said as ECONNRESET
+// (recordWords).
+var transportWords = lazyre.New(`(?i)dial (tcp|udp)|connectex|wsarecv|wsasend|i/o timeout|TLS handshake timeout|context deadline exceeded|Client\.Timeout|timeout awaiting response headers|connection (was )?(reset|refused|aborted|closed)|forcibly closed|broken pipe|unexpected EOF|no such host|network is unreachable|no route to host|server closed idle connection|Unable to connect|ConnectionRefused|ConnectionClosed|FailedToOpenSocket|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ECONNABORTED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|EPIPE|EPROTO`)
 
 // transportFailed says an error body is a transport failure rather than a
 // vendor's answer (transportWords), or one magpie made of a reply that
@@ -3064,6 +3183,14 @@ type holdWriter struct {
 	// before it was complete" and its 429 halfway went to the summary
 	// as the only answer, the next account never asked
 	wantWhole bool
+	// review: held whole for the group's reviewer (review.go) only while
+	// it is an answer: the first tool call lets it go as it comes, as a
+	// reply not held whole would, and a Responses reply cut short goes
+	// to the agent as it would have
+	review bool
+	// reviewCalls: held whole for the reviewer's stall check (review.go,
+	// reviewStall) tool calls and all, the step read before it goes
+	reviewCalls bool
 
 	// upstreamKeys are the headers of the vendor's reply heardUpstream put
 	// in header (#4145)
@@ -3531,6 +3658,14 @@ func (h *holdWriter) scan() {
 			break
 		}
 		h.scanned += end
+		if h.review && !h.reviewCalls && callBegins(rest[:end]) {
+			// a tool call, which streamEvent can take for the reply's
+			// lead: no answer to review, and the rest goes as it comes
+			h.review, h.wantWhole = false, false
+			h.spoke = true
+			h.flow()
+			return
+		}
 		switch kind, status, msg := streamEvent(rest[:end]); kind {
 		case eventLead:
 			continue
@@ -3570,7 +3705,7 @@ func (h *holdWriter) scan() {
 		}
 		h.spoke = true
 		if h.wantWhole {
-			if why, ok := endedIncomplete(rest[:end]); ok {
+			if why, ok := endedIncomplete(rest[:end]); ok && !h.review {
 				h.failure, h.failMsg = http.StatusBadGateway, why
 				return
 			}
@@ -5397,15 +5532,26 @@ func pinTo(raw string, cands []candidate, pl planned, from provider.Protocol, of
 	if len(rests) > 0 {
 		return nil, pl, http.StatusTooManyRequests, AccountHeader + ": " + strings.Join(rests, "; ") + "; no other account is tried in its place"
 	}
+	// an account or key the user's own list in magpie leaves the model
+	// out of (provider.AccountServes) is told so, and where to change it:
+	// the plan's wording sent a user to the vendor's plan for a list
+	// magpie kept (#8603)
+	localList := func(w Weighed) string {
+		return fmt.Sprintf("%s: %s's own list of models in magpie leaves out %s. Add it in Providers → the account's Models, or with magpie provider account-models %s", AccountHeader, w.Who, w.Model, w.Provider)
+	}
 	for _, w := range pl.left {
-		if match(w, nil) && w.Held {
-			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: the gateway key may not use %s's account", AccountHeader, w.Who)
+		if !match(w, nil) {
+			continue
 		}
-		if match(w, nil) && w.Capped > 0 {
+		switch {
+		case w.Held:
+			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: the gateway key may not use %s's account", AccountHeader, w.Who)
+		case w.Capped > 0:
 			msg, _ := cappedError(w.Model, []Weighed{w}, time.Now())
 			return nil, pl, http.StatusTooManyRequests, AccountHeader + ": " + msg + "; no other account is tried in its place"
-		}
-		if match(w, nil) {
+		case w.Barred:
+			return nil, pl, http.StatusBadRequest, localList(w)
+		default:
 			return nil, pl, http.StatusBadRequest, fmt.Sprintf("%s: %s's plan doesn't list %s", AccountHeader, w.Who, w.Model)
 		}
 	}
@@ -5414,7 +5560,7 @@ func pinTo(raw string, cands []candidate, pl planned, from provider.Protocol, of
 		case !offOK:
 			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: %s is turned off in magpie, and a gateway key held to limits doesn't send to an account that is off", AccountHeader, w.Who)
 		case w.Unlisted:
-			return nil, pl, http.StatusBadRequest, fmt.Sprintf("%s: %s's plan doesn't list %s", AccountHeader, w.Who, w.Model)
+			return nil, pl, http.StatusBadRequest, localList(w)
 		}
 		w.Unlisted = false
 		return []candidate{c}, planned{order: []Weighed{w}}, 0, ""

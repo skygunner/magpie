@@ -303,6 +303,12 @@ type Request struct {
 	// (zenFreeTools).
 	strictSaid bool
 
+	// openCodeOut, when not 0, has a Chat request's body go as OpenCode
+	// 2.4.4 sends it (openCodeChatBody), with this max_completion_tokens
+	// when the client named none: Zen's free tier and Go's free models
+	// (zenPrompt).
+	openCodeOut int
+
 	// subagent: the request is from a subagent the agent started, as
 	// Claude Code (x-claude-code-agent-id) and Codex (collab_spawn) tell
 	// it, for a rule's subagent condition. Other agents don't say.
@@ -600,6 +606,11 @@ type Usage struct {
 	// Upstream: the provider an aggregator says answered behind it
 	// (OpenRouter's "provider": DeepInfra, Novita …), when it says one
 	Upstream string `json:"upstream,omitempty"`
+	// Counted: the model the reply's usage says the request was counted
+	// against (a usage.quota.model, as WorkBuddy's), which may name
+	// another than Served: deepseek-v4.1-flash-economy for a reply whose
+	// chunks say deepseek-v4.1-flash. Told in the request's details only
+	Counted string `json:"counted,omitempty"`
 	// RequestID: the id the vendor gave the request, from its reply's
 	// headers (Claude Code's own for a subscription); ErrType: what a
 	// failed request's error body called the error
@@ -618,9 +629,10 @@ type Usage struct {
 	// conversation, which their own replies couldn't (cUsage's
 	// MagpieDeferred): billed with this one, never told as its prompt
 	Deferred *Usage `json:"deferred,omitempty"`
-	// Estimated is how much of Input and Output above is a plugin's
-	// estimate rather than its vendor's count (cUsage's MagpieEstimated,
-	// plugins#1615): told to the client, never booked (real, billed)
+	// Estimated is how much of the counts above is a plugin's estimate
+	// rather than its vendor's count (cUsage's MagpieEstimated,
+	// plugins#1615; aUsage's Estimated, its cache too, plugins#1917):
+	// told to the client, never booked (real, billed)
 	Estimated *Usage `json:"estimated,omitempty"`
 	// Credits is what the reply said the request cost in its plan's own
 	// credits, nil when it said none: WorkBuddy's usage.credit, the
@@ -691,6 +703,10 @@ func (u Usage) real() Usage {
 	if e := u.Estimated; e != nil {
 		u.Input = max(u.Input-e.Input, 0)
 		u.Output = max(u.Output-e.Output, 0)
+		// a window told as read or written (aUsage's Estimated)
+		u.CacheRead = max(u.CacheRead-e.CacheRead, 0)
+		u.CacheWrite = max(u.CacheWrite-e.CacheWrite, 0)
+		u.CacheWrite1h = min(u.CacheWrite1h, u.CacheWrite)
 		u.Estimated = nil
 	}
 	return u
@@ -762,6 +778,9 @@ func (u *Usage) add(v Usage) {
 	}
 	if v.Upstream != "" {
 		u.Upstream = v.Upstream
+	}
+	if v.Counted != "" {
+		u.Counted = v.Counted
 	}
 	if v.Tier != "" {
 		u.Tier = v.Tier

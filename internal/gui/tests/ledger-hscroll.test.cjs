@@ -103,17 +103,18 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await reader.click(p, p.locator(".led tbody tr.led-row").nth(2).locator("td").nth(2));
         const d = p.locator("#ledReqPane .led-detail");
         await d.waitFor();
-        // the row's click opens the request page, not Routing; the page's own
-        // attempt history reads that row's route once (#3623)
+        // the details read the row's route once, for its quota model and attempt history
+        // (usage-quota-model, #3623), and stay on the request: not Routing's click
         for (let i = 0; i < 40 && !asked.length; i++) await p.waitForTimeout(25);
-        assert.deepEqual(asked, ["502"], "the page loads its attempt history once");
-        const beforeRouteClick = asked.length;
+        await p.waitForTimeout(100);
+        assert.deepEqual(asked, ["502"], "the details' one read of the row's route");
+        assert(await d.isVisible(), "the row's click is not Routing's");
         const pairs = await d.evaluate((b) => [...b.querySelectorAll("dt")].map((dt) => [dt.textContent, dt.nextElementSibling.textContent]));
         assert.deepEqual(pairs.filter(([k]) => w.labels.includes(k)), w.labels.map((k, i) => [k, w.values[i]]));
         await reader.inView(p, d.locator(".led-route-link"));
         await d.locator(".led-route-link").click();
-        for (let i = 0; i < 40 && asked.length === beforeRouteClick; i++) await p.waitForTimeout(25);
-        assert.deepEqual(asked.slice(beforeRouteClick), ["502"], "the link asks for the row's route");
+        for (let i = 0; i < 40 && asked.length < 2; i++) await p.waitForTimeout(25);
+        assert.deepEqual(asked, ["502", "502"], "the link asks for the row's route");
         await p.locator('[data-view="usage"]').first().click();
         await reader.closeRequest(p).catch(() => {});
         await wrap.waitFor();
