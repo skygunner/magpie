@@ -1,0 +1,4 @@
+{"ref":"yetone/magpie:main","sha":"d13028ad28a94b05ea8d00e08701fa38a3ee9af6"}
+{"object":{"sha":"9d20391eeca55b78fc31bcb5c3002738457c1c4d","type":"tag","url":"https://api.github.com/repos/yetone/magpie/git/tags/9d20391eeca55b78fc31bcb5c3002738457c1c4d"},"ref":"refs/tags/v0.1.5544"}
+{"object":{"sha":"a5a0423df2b51d7283560ae13171dce4bcbc0fda","type":"commit","url":"https://api.github.com/repos/yetone/magpie/git/commits/a5a0423df2b51d7283560ae13171dce4bcbc0fda"},"ref":"refs/tags/v0.1.5318"}
+{"ref":"skygunner/magpie:fix/3302-embedding-indices","sha":"b6c05c3a58031cf9bd47d153a6eb64b7389e5216"}

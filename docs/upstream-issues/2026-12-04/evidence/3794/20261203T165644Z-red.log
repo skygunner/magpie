@@ -1,0 +1,16 @@
+=== RUN   TestGroupFailsOverAToolCountLimit
+=== RUN   TestGroupFailsOverAToolCountLimit/false
+2026/12/04 03:02:36 gateway: other's call to group/g on plan failed: 400 after 4ms: Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128.
+    tool_count_fallback_test.go:52: request 1: 400 {"error":{"message":"Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128. (HTTP 400, invalid_request_error)","type":"invalid_request_error"}} (calls 1/0)
+=== RUN   TestGroupFailsOverAToolCountLimit/true
+    tool_count_fallback_test.go:52: request 1: 400 {"error":{"message":"Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128. (HTTP 400, invalid_request_error)","type":"invalid_request_error"}} (calls 1/0)
+--- FAIL: TestGroupFailsOverAToolCountLimit (0.04s)
+    --- FAIL: TestGroupFailsOverAToolCountLimit/false (0.03s)
+    --- FAIL: TestGroupFailsOverAToolCountLimit/true (0.02s)
+=== RUN   TestToolCountRefusalIsNarrow
+    tool_count_fallback_test.go:79: tool count refusal at 400 was terminal
+    tool_count_fallback_test.go:79: tool count refusal at 422 was terminal
+--- FAIL: TestToolCountRefusalIsNarrow (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.063s
+FAIL

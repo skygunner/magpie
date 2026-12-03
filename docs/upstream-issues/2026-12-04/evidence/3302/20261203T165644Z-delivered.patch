@@ -1,0 +1,173 @@
+diff --git a/internal/gateway/embedding_indices_test.go b/internal/gateway/embedding_indices_test.go
+new file mode 100644
+index 000000000..afea5c9f7
+--- /dev/null
++++ b/internal/gateway/embedding_indices_test.go
+@@ -0,0 +1,66 @@
++package gateway
++
++import (
++	"strings"
++	"testing"
++)
++
++// An embeddings vendor that serializes index omitempty (Google's
++// OpenAI-compat shape) drops index 0, and clients that sort data by index
++// crash on the absent field. magpie fills only absent and null indices
++// with the item's position, on both URL aliases; an index that is there
++// and every other field are kept as the vendor said them (#3302).
++func TestEmbeddingsSupplyMissingIndices(t *testing.T) {
++	s, l := shelved(t)
++	l.onEmbeddings = `{"object":"list","data":[{"object":"embedding","embedding":[1.5,-2.5]},{"object":"embedding","index":1,"embedding":[0.3,0.4]}],"model":"embed-1","usage":{"prompt_tokens":5,"total_tokens":5}}`
++	code, raw := postRetrieval(t, s, "/v1/embeddings", `{"model":"embed-1","input":"hi"}`)
++	if code != 200 {
++		t.Fatalf("%d %s", code, raw)
++	}
++	if !strings.Contains(raw, `"index":0`) || !strings.Contains(raw, `"index":1`) {
++		t.Fatalf("indices were not filled: %s", raw)
++	}
++	if strings.Contains(raw, "1.5") == false || !strings.Contains(raw, `"embedding":[1.5,-2.5]`) {
++		t.Fatalf("the first vector was not kept: %s", raw)
++	}
++	if !strings.Contains(raw, `"prompt_tokens":5`) {
++		t.Fatalf("usage was not kept: %s", raw)
++	}
++	if strings.Contains(raw, "  ") || strings.Contains(raw, "\n") {
++		t.Fatalf("the answer was re-indented: %s", raw)
++	}
++	l.onEmbeddings = `{"object":"list","data":[{"object":"embedding","index":null,"embedding":[9.9]}]}`
++	code, raw = postRetrieval(t, s, "/embeddings", `{"model":"embed-1","input":"hi"}`)
++	if code != 200 || !strings.Contains(raw, `"index":0`) || strings.Contains(raw, "null") {
++		t.Fatalf("bare alias, null index: %d %s", code, raw)
++	}
++	l.onEmbeddings = `{"object":"list","data":[{"object":"embedding","index":7,"embedding":[0.1]},{"object":"embedding","index":0,"embedding":[0.2]}]}`
++	_, raw = postRetrieval(t, s, "/v1/embeddings", `{"model":"embed-1","input":"hi"}`)
++	if !strings.Contains(raw, `"index":7`) || !strings.Contains(raw, `"index":0`) {
++		t.Fatalf("explicit indices were touched: %s", raw)
++	}
++}
++
++// A rerank reply, a complete embeddings answer and anything that isn't an
++// embeddings list go to the client as the vendor said them.
++func TestEmbeddingIndicesPreserveOtherAnswers(t *testing.T) {
++	s, l := shelved(t)
++	_, raw := postRetrieval(t, s, "/v1/rerank", `{"model":"rerank-1","query":"q","documents":["a","b"]}`)
++	if !strings.Contains(raw, `"relevance_score":0.9`) {
++		t.Fatalf("rerank reply changed: %s", raw)
++	}
++	l.onEmbeddings = `{"object":"list","data":[{"object":"embedding","index":0,"embedding":[1.1]},{"object":"embedding","index":1,"embedding":[2.2]}]}`
++	_, raw = postRetrieval(t, s, "/v1/embeddings", `{"model":"embed-1","input":"hi"}`)
++	if !strings.Contains(raw, `"index":0`) || !strings.Contains(raw, `"index":1`) {
++		t.Fatalf("a complete answer changed: %s", raw)
++	}
++	l.onEmbeddings = `not json at all`
++	_, raw = postRetrieval(t, s, "/v1/embeddings", `{"model":"embed-1","input":"hi"}`)
++	if !strings.Contains(raw, "not json at all") {
++		t.Fatalf("a malformed answer changed: %s", raw)
++	}
++	l.onEmbeddings = ""
++	if code, raw := postRetrieval(t, s, "/v1/embeddings", `{"model":"lib/chat-model","input":"hi"}`); code != 400 || !strings.Contains(raw, "not an embedding model") {
++		t.Fatalf("error pass-through changed: %d %s", code, raw)
++	}
++}
+diff --git a/internal/gateway/embeddings.go b/internal/gateway/embeddings.go
+index 20ee515f1..3a95e8c87 100644
+--- a/internal/gateway/embeddings.go
++++ b/internal/gateway/embeddings.go
+@@ -9,6 +9,7 @@ import (
+ 	"io"
+ 	"net/http"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -381,6 +382,9 @@ func (s *Server) serveRetrieval(w http.ResponseWriter, r *http.Request, path, op
+ 		if res != nil {
+ 			return
+ 		}
++		if path == "/embeddings" && code == http.StatusOK {
++			b = embeddingIndices(b)
++		}
+ 		heard.into(w.Header())
+ 		w.Header().Set("Content-Type", req.answerType(got))
+ 		w.WriteHeader(code)
+@@ -389,6 +393,51 @@ func (s *Server) serveRetrieval(w http.ResponseWriter, r *http.Request, path, op
+ 	}
+ }
+ 
++// embeddingIndices fills a missing or null data[i].index with the item's
++// position (#3302): providers that serialize index omitempty (Google's
++// OpenAI-compat embeddings) drop the 0, and clients that sort by index
++// crash on the absent field. An index that is there - explicit 0, another
++// order - is kept, and anything that isn't an embeddings answer is
++// returned as it came.
++func embeddingIndices(body []byte) []byte {
++	var top map[string]json.RawMessage
++	if json.Unmarshal(body, &top) != nil || top["object"] == nil ||
++		string(top["object"]) != `"list"` || top["data"] == nil {
++		return body
++	}
++	var items []map[string]json.RawMessage
++	if json.Unmarshal(top["data"], &items) != nil {
++		return body
++	}
++	changed := false
++	for i, item := range items {
++		if item == nil {
++			continue
++		}
++		if ix, said := item["index"]; said && string(ix) != "null" {
++			continue
++		}
++		if items[i] == nil {
++			items[i] = map[string]json.RawMessage{}
++		}
++		items[i]["index"] = json.RawMessage(strconv.Itoa(i))
++		changed = true
++	}
++	if !changed {
++		return body
++	}
++	data, err := json.Marshal(items)
++	if err != nil {
++		return body
++	}
++	top["data"] = data
++	out, err := json.Marshal(top)
++	if err != nil {
++		return body
++	}
++	return out
++}
++
+ // resolveRetrievalModel also finds a preset plan's embedding or rerank
+ // model, of kind's, by its bare id. Such models stay out of agents'
+ // chat-model lists, so the general resolver does not otherwise see them
+diff --git a/internal/gateway/embeddings_test.go b/internal/gateway/embeddings_test.go
+index d36b7a57e..a446d97c8 100644
+--- a/internal/gateway/embeddings_test.go
++++ b/internal/gateway/embeddings_test.go
+@@ -20,8 +20,9 @@ import (
+ // library is a vendor with an embeddings model and a reranker; what each
+ // path was sent is kept.
+ type library struct {
+-	mu   sync.Mutex
+-	sent map[string][]string
++	mu           sync.Mutex
++	sent         map[string][]string
++	onEmbeddings string
+ }
+ 
+ func (l *library) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+@@ -37,6 +38,10 @@ func (l *library) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 		return
+ 	}
+ 	w.Header().Set("Content-Type", "application/json")
++	if r.URL.Path == "/v1/embeddings" && l.onEmbeddings != "" {
++		io.WriteString(w, l.onEmbeddings)
++		return
++	}
+ 	switch r.URL.Path {
+ 	case "/v1/embeddings":
+ 		if strings.Contains(string(body), "chat-model") {

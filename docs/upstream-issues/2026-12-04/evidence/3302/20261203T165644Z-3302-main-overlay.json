@@ -1,0 +1,6 @@
+{
+  "Replace": {
+    "/tmp/magpie-sweep-current.p8YDzgAc/3302-main/internal/gateway/issue3302_batch_test.go": "/tmp/magpie-sweep-current.p8YDzgAc/evidence/3302/batch_overlay_test.go",
+    "/tmp/magpie-sweep-current.p8YDzgAc/3302-main/internal/gateway/embeddings_test.go": "/tmp/magpie-sweep-current.p8YDzgAc/clone-3302/internal/gateway/embeddings_test.go"
+  }
+}

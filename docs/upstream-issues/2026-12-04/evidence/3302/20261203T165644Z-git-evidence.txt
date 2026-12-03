@@ -1,0 +1,61 @@
+2026-12-03T17:01:52Z
+origin	https://github.com/skygunner/magpie.git (fetch) [blob:none]
+origin	https://github.com/skygunner/magpie.git (push)
+upstream	https://github.com/yetone/magpie.git (fetch) [blob:none]
+upstream	https://github.com/yetone/magpie.git (push)
+b6c05c3a58031cf9bd47d153a6eb64b7389e5216	refs/heads/fix/3302-embedding-indices
+0fb773a176ee72af8d4dfe981ef1f8289c8fe429	refs/heads/main
+a5a0423df2b51d7283560ae13171dce4bcbc0fda	refs/tags/v0.1.5318
+9d20391eeca55b78fc31bcb5c3002738457c1c4d	refs/tags/v0.1.5544
+f03533942afc7ce74b5d9bcf1ff3478f93301ac4	refs/tags/v0.1.5544^{}
+b6c05c3a58031cf9bd47d153a6eb64b7389e5216 refs/heads/fix/3302-embedding-indices
+b6c05c3a58031cf9bd47d153a6eb64b7389e5216 refs/remotes/origin/fix/3302-embedding-indices
+0fb773a176ee72af8d4dfe981ef1f8289c8fe429 refs/remotes/upstream/main
+a5a0423df2b51d7283560ae13171dce4bcbc0fda refs/tags/v0.1.5318
+9d20391eeca55b78fc31bcb5c3002738457c1c4d refs/tags/v0.1.5544
+
+upstream/main
+0fb773a176ee72af8d4dfe981ef1f8289c8fe429
+6b6292a0bcbe5b011ed2cac9d3a2bfb1f60b0e40
+532	1
++ b6c05c3a58031cf9bd47d153a6eb64b7389e5216
+diff --git a/internal/gateway/embeddings.go b/internal/gateway/embeddings.go
+index 20ee515f1..3c2fd67d9 100644
+--- a/internal/gateway/embeddings.go
++++ b/internal/gateway/embeddings.go
+@@ -462,6 +462,9 @@ func (s *Server) retrieveOpen(ctx context.Context, p provider.Provider, proto pr
+ 		req.Header.Set("User-Agent", "magpie/"+Version)
+ 		passOnCaller(ctx, req)
+ 		passOnUA(req, callerUA(ctx))
++		if err := passOnHold(ctx, req, p); err != nil {
++			return nil, nil, "", http.StatusForbidden, err
++		}
+ 	}
+ 	if err := p.Sign(ctx, req, proto, body); err != nil {
+ 		return nil, nil, "", 502, err
+
+v0.1.5544
+f03533942afc7ce74b5d9bcf1ff3478f93301ac4
+6b6292a0bcbe5b011ed2cac9d3a2bfb1f60b0e40
+528	1
++ b6c05c3a58031cf9bd47d153a6eb64b7389e5216
+diff --git a/internal/gateway/embeddings.go b/internal/gateway/embeddings.go
+index 20ee515f1..3c2fd67d9 100644
+--- a/internal/gateway/embeddings.go
++++ b/internal/gateway/embeddings.go
+@@ -462,6 +462,9 @@ func (s *Server) retrieveOpen(ctx context.Context, p provider.Provider, proto pr
+ 		req.Header.Set("User-Agent", "magpie/"+Version)
+ 		passOnCaller(ctx, req)
+ 		passOnUA(req, callerUA(ctx))
++		if err := passOnHold(ctx, req, p); err != nil {
++			return nil, nil, "", http.StatusForbidden, err
++		}
+ 	}
+ 	if err := p.Sign(ctx, req, proto, body); err != nil {
+ 		return nil, nil, "", 502, err
+
+v0.1.5318
+a5a0423df2b51d7283560ae13171dce4bcbc0fda
+a5a0423df2b51d7283560ae13171dce4bcbc0fda
+0	39
++ b6c05c3a58031cf9bd47d153a6eb64b7389e5216

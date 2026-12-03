@@ -1,0 +1,4 @@
+ internal/gateway/embedding_indices_test.go | 66 ++++++++++++++++++++++++++++++
+ internal/gateway/embeddings.go             | 49 ++++++++++++++++++++++
+ internal/gateway/embeddings_test.go        |  9 +++-
+ 3 files changed, 122 insertions(+), 2 deletions(-)

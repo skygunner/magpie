@@ -1,0 +1,322 @@
+{
+  "checked_at_utc": "2026-12-03T17:00:29Z",
+  "fork": {
+    "name": "skygunner/magpie",
+    "id": 1429640947,
+    "owner_id": 84759,
+    "upstream": "yetone/magpie"
+  },
+  "baseline": {
+    "inventory": "/tmp/magpie-followup.17838/inventory.json",
+    "issue_count": 387,
+    "ref_snapshot": "/tmp/magpie-followup.17838/audit-remote-branches.json"
+  },
+  "ref_comparison": {
+    "previous_count": 446,
+    "current_count": 446,
+    "current_fix_count": 425,
+    "added": [],
+    "removed": [],
+    "changed_fix_refs": [
+      {
+        "branch": "fix/3302-embedding-indices",
+        "previous_sha": "57f9e22ca882648521a3315e772a758023b5f400",
+        "sha": "b6c05c3a58031cf9bd47d153a6eb64b7389e5216"
+      }
+    ],
+    "changed_unnumbered_refs": [
+      {
+        "branch": "docs/upstream-issue-followup-20261119",
+        "previous_sha": "3dad1a77640e32bb1d8c94f627f35f8d0cff2020",
+        "sha": "c9d1641f76ab904f590f5fde87ecb3d3e41c8c53",
+        "unique_commits": [
+          "c9d1641f76ab904f590f5fde87ecb3d3e41c8c53"
+        ],
+        "scope": "Delivery documentation for already tracked issues."
+      }
+    ],
+    "newly_published_this_round": [
+      {
+        "branch": "fix/3794-kilo-tools-count-fallback",
+        "head": "9033b1adf917da9cb79dec533f81879f8c1f4ead",
+        "upstream": "0fb773a176ee72af8d4dfe981ef1f8289c8fe429",
+        "historical_head": "82d916e34c4d01658b1fd1d51a0be1a61b4053e1"
+      }
+    ],
+    "current_fix_count_after_delivery": 426
+  },
+  "historical_records": [
+    {
+      "path": "docs/upstream-issues/2026-11-17/branch-map.json",
+      "blob_sha": "ecf714988b8a27d5960878593f34fcd7fb1f04e9"
+    },
+    {
+      "path": "docs/upstream-issues/2026-11-17/posted-replies.json",
+      "blob_sha": "bb7166df2efc75e35cd69809083cc678665e6a8e"
+    },
+    {
+      "path": "docs/upstream-issues/2026-11-19/posted-replies.json",
+      "blob_sha": "0a5737706dd7ed12a608986f4b48a9f36d323c6e"
+    },
+    {
+      "path": "docs/upstream-issues/2026-11-30/inventory-additions.json",
+      "blob_sha": "a0a46ed194b3038d58449e8782bd110519acf92c"
+    },
+    {
+      "path": "docs/upstream-issues/2026-11-30/reconciled-additions.json",
+      "blob_sha": "18819b23a4c4036ca9a2f483942d58a95d388870"
+    },
+    {
+      "path": "docs/upstream-issues/2026-11-30/unprefixed-additions.json",
+      "blob_sha": "c5cbcf7ad976d53155e1826ccc4d62268911ed5b"
+    }
+  ],
+  "public_comment_window": {
+    "since_utc": "2026-12-02T00:00:55Z",
+    "author_id": 84759,
+    "matched_comment_count": 1
+  },
+  "new_confirmed_count": 0,
+  "new_confirmed": [],
+  "existing_mapping_evidence_updates": [
+    {
+      "n": 3302,
+      "type": "issue",
+      "state": "open",
+      "issue_url": "https://github.com/yetone/magpie/issues/3302",
+      "branch": "fix/3302-embedding-indices",
+      "previous_sha": "57f9e22ca882648521a3315e772a758023b5f400",
+      "sha": "b6c05c3a58031cf9bd47d153a6eb64b7389e5216",
+      "base_sha": "6b6292a0bcbe5b011ed2cac9d3a2bfb1f60b0e40",
+      "unique_commits": [
+        "b6c05c3a58031cf9bd47d153a6eb64b7389e5216"
+      ],
+      "public_comment": {
+        "id": 7331145497,
+        "url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7331145497",
+        "author_id": 84759,
+        "body_sha256": "cae1234e827a7b53b14f5b3bebaae6ddab00d2036ae57efc7bff06e41e4400ca"
+      },
+      "followup_comment": {
+        "id": 7385937430,
+        "url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7385937430",
+        "author": "skygunner",
+        "author_id": 84759,
+        "bytes": 998,
+        "exact_body_match": true,
+        "sha256": "d0fe63c63e90d279e93a3586d4e9715477c782d7a5dcf4b3c50c9e9350fa19bf"
+      }
+    },
+    {
+      "n": 3794,
+      "type": "issue",
+      "issue_url": "https://github.com/yetone/magpie/issues/3794",
+      "branch": "fix/3794-kilo-tools-count-fallback",
+      "head": "9033b1adf917da9cb79dec533f81879f8c1f4ead",
+      "upstream": "0fb773a176ee72af8d4dfe981ef1f8289c8fe429",
+      "historical_head": "82d916e34c4d01658b1fd1d51a0be1a61b4053e1",
+      "followup_comment": {
+        "id": 7386279167,
+        "url": "https://github.com/yetone/magpie/issues/3794#issuecomment-7386279167",
+        "author": "skygunner",
+        "author_id": 84759,
+        "bytes": 863,
+        "exact_body_match": true,
+        "sha256": "47c8dddb6832d14b48239d3fd1962a0192a0ca9307f59cf9f613bb8873043ca4"
+      }
+    }
+  ],
+  "unconfirmed_count": 14,
+  "unconfirmed": [
+    {
+      "n": 3512,
+      "issue_url": "https://github.com/yetone/magpie/issues/3512",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3512-first-write-waits",
+          "sha": "1b6961621c954bb4f14d4c13f9c48bac751b9a4c"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3847,
+      "issue_url": "https://github.com/yetone/magpie/issues/3847",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3847-nested-free-seat",
+          "sha": "198934f5e67e6ffdb0862618f737103389126bfa"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3852,
+      "issue_url": "https://github.com/yetone/magpie/issues/3852",
+      "issue_state": "open",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3852-zcode-reasoning-config",
+          "sha": "8dd2bbaeacc4a0c5cbe5be844b134da67c6f482c"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3858,
+      "issue_url": "https://github.com/yetone/magpie/issues/3858",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3858-icon-tile-rule",
+          "sha": "8644ddcb2a0bd4c6d689ee5601273ae8a349bc82"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3860,
+      "issue_url": "https://github.com/yetone/magpie/issues/3860",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3860-pii-flaky-test",
+          "sha": "50be2d633d9347abe8a21f4ab56ac0d6464a5de4"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3867,
+      "issue_url": "https://github.com/yetone/magpie/issues/3867",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3867-kimi-untyped-enum",
+          "sha": "ef025ea6c8f7db8e37f042387648327ab6d49bcf"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3868,
+      "issue_url": "https://github.com/yetone/magpie/issues/3868",
+      "issue_state": "open",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3868-reenable-openai-base-url",
+          "sha": "f5673fa24c7b647c342e6aea5d5e136ae763c77b"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3871,
+      "issue_url": "https://github.com/yetone/magpie/issues/3871",
+      "issue_state": "open",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3871-grok-encrypted-content",
+          "sha": "7c70f9584e658c3eacba3351a4e7982bc051ee9d"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3883,
+      "issue_url": "https://github.com/yetone/magpie/issues/3883",
+      "issue_state": "open",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3883-opencode2-stale-models",
+          "sha": "356c3f3278b0b71dac8ec9cee4b0e1bdc65b1dd5"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3884,
+      "issue_url": "https://github.com/yetone/magpie/issues/3884",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3884-folder-vars-listed",
+          "sha": "2638e5cf4b97528372b6c3c31eaf41d1adb4211d"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3887,
+      "issue_url": "https://github.com/yetone/magpie/issues/3887",
+      "issue_state": "open",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3887-web-search-call-encrypted",
+          "sha": "f4f122766ddbabe00d956cf752b5fdbc0227de1f"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3894,
+      "issue_url": "https://github.com/yetone/magpie/issues/3894",
+      "issue_state": "open",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3894-chinese-ui-lost",
+          "sha": "3861da37204378bae74444da990c9aa4ce0380a9"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3897,
+      "issue_url": "https://github.com/yetone/magpie/issues/3897",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3897-runs-as-i18n",
+          "sha": "161b13a1e8ea37f964479eba35baf75c99183710"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    },
+    {
+      "n": 3902,
+      "issue_url": "https://github.com/yetone/magpie/issues/3902",
+      "issue_state": "closed",
+      "already_in_inventory": true,
+      "branches": [
+        {
+          "branch": "fix/3902-plugin-serves-chip",
+          "sha": "377acedb4f8ec4bafb4e40e4d921e9f459f7c9b5"
+        }
+      ],
+      "missing_evidence": "No public issue comment by fork owner account 84759 in paginated issue comments."
+    }
+  ],
+  "excluded": [
+    {
+      "n": 1258,
+      "type": "pull_request",
+      "url": "https://github.com/yetone/magpie/pull/1258",
+      "branch": "fix/1258-web-shutdown-current"
+    }
+  ]
+}

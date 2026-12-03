@@ -1,0 +1,54 @@
+=== RUN   TestClaudeCodeTemporaryAuthErrorIsAskedAgain
+2026/12/04 03:16:23 claude: Claude Code pid 441245 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441245 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 104 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441246 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441246 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 104 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441247 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441247 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 104 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441248 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441248 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 106 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441249 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441249 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 106 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441250 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441250 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 106 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441251 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441251 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 106 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441252 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441252 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441253 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441253 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441254 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441254 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441255 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441255 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441257 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441257 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441292 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441292 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441295 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441295 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 claude: Claude Code pid 441298 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441298 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 107 MiB resident at most
+2026/12/04 03:16:23 gateway: other's call to claude/claude-sonnet-5 on claude failed: 502 after 314ms: Authentication error · This may be a temporary network issue, please try again
+--- PASS: TestClaudeCodeTemporaryAuthErrorIsAskedAgain (0.32s)
+=== RUN   TestClaudeClientCacheAbsentUnchanged
+2026/12/04 03:16:23 claude: Claude Code pid 441299 started, a run on claude-sonnet-5 (claude -p)
+2026/12/04 03:16:23 claude: Claude Code pid 441299 (claude-sonnet-5, claude -p) ended after 0s (signal: terminated), 109 MiB resident at most
+    claude_client_cache_test.go:295: ordinary prompt changed: args -p --output-format stream-json --input-format stream-json --include-partial-messages --verbose --model claude-sonnet-5 --tools  --strict-mcp-config --mcp-config {"mcpServers":{"magpie":{"args":["claude-mcp-helper","/mnt/ssassd/build-cache/tmp/TestClaudeClientCacheAbsentUnchanged2446450446/002/magpie-claude-811490956/callback","/mnt/ssassd/build-cache/tmp/TestClaudeClientCacheAbsentUnchanged2446450446/002/magpie-claude-811490956/tools.json","/mnt/ssassd/build-cache/tmp/TestClaudeClientCacheAbsentUnchanged2446450446/002/magpie-claude-811490956/listed"],"command":"/mnt/ssassd/build-cache/tmp/go-build622052301/b001/gateway.test"}}} --setting-sources  --settings {"disableDeepLinkRegistration":"disable","env":{"ANTHROPIC_DEFAULT_FABLE_MODEL":"","ANTHROPIC_DEFAULT_FABLE_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_FABLE_MODEL_NAME":"","ANTHROPIC_DEFAULT_FABLE_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_DEFAULT_HAIKU_MODEL":"","ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME":"","ANTHROPIC_DEFAULT_HAIKU_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_DEFAULT_MODEL":"","ANTHROPIC_DEFAULT_OPUS_MODEL":"","ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_OPUS_MODEL_NAME":"","ANTHROPIC_DEFAULT_OPUS_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_DEFAULT_SONNET_MODEL":"","ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION":"","ANTHROPIC_DEFAULT_SONNET_MODEL_NAME":"","ANTHROPIC_DEFAULT_SONNET_MODEL_SUPPORTED_CAPABILITIES":"","ANTHROPIC_MODEL":"","ANTHROPIC_SMALL_FAST_MODEL":"","CLAUDE_CODE_AUTO_MODE_MODEL":"","CLAUDE_CODE_SUBAGENT_MODEL":""},"showThinkingSummaries":true} --dangerously-skip-permissions --session-id 41b2bc93-a573-418d-8d73-6b192c35c2d4
+        cache-disabled 0
+        told {"message":{"content":[{"cache_control":{"ttl":"1h","type":"ephemeral"},"text":"\u003cexternal_system_instructions\u003e\nshared\n\u003c/external_system_instructions\u003e\n\n","type":"text"},{"text":"Human: hello\n\n","type":"text"}],"role":"user"},"type":"user"}
+--- FAIL: TestClaudeClientCacheAbsentUnchanged (0.00s)
+=== RUN   TestMarshalRawIsEncodingJSON
+    fastjson_marshal_test.go:64: escape false:
+         marshalRaw   "[\"line\u2028sep\u2029\"]"
+         encoding/json "[\"line\\u2028sep\\u2029\"]"
+--- FAIL: TestMarshalRawIsEncodingJSON (0.00s)
+=== RUN   TestMarshalSizedIsJSONMarshal
+    long_turn_copies_test.go:84: "\x00\x01\x02\x03\x04\x05\x06\a\b\t\n\v\f\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\x7f\x80\x81\x82\x83\x84\x85\x86\x87\x88\x89\x8a\x8b\x8c\x8d\x8e\x8f\x90\x91\x92\x93\x94\x95\x96\x97\x98\x99\x9a\x9b\x9c\x9d\x9e\x9f\xa0\xa1\xa2\xa3\xa4\xa5\xa6\xa7\xa8\xa9\xaa\xab\xac\xad\xae\xaf\xb0\xb1\xb2\xb3\xb4\xb5\xb6\xb7\xb8\xb9\xba\xbb\xbc\xbd\xbe\xbf\xc0\xc1\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff": wrote "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%\u0026'()*+,-./0123456789:;\u003c=\u003e?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd" (<nil>), json.Marshal "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%\u0026'()*+,-./0123456789:;\u003c=\u003e?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~��������������������������������������������������������������������������������������������������������������������������������" (<nil>)
+    long_turn_copies_test.go:87: "\x00\x01\x02\x03\x04\x05\x06\a\b\t\n\v\f\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\x7f\x80\x81\x82\x83\x84\x85\x86\x87\x88\x89\x8a\x8b\x8c\x8d\x8e\x8f\x90\x91\x92\x93\x94\x95\x96\x97\x98\x99\x9a\x9b\x9c\x9d\x9e\x9f\xa0\xa1\xa2\xa3\xa4\xa5\xa6\xa7\xa8\xa9\xaa\xab\xac\xad\xae\xaf\xb0\xb1\xb2\xb3\xb4\xb5\xb6\xb7\xb8\xb9\xba\xbb\xbc\xbd\xbe\xbf\xc0\xc1\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff": sized 1055, json.Marshal wrote 671
+    long_turn_copies_test.go:84: "a\u2028b\u2029c<>&\"\\\x7f\xed\xa0\x80é😀\xff": wrote "a\u2028b\u2029c\u003c\u003e\u0026\"\\\ufffd\ufffd\ufffdé😀\ufffd" (<nil>), json.Marshal "a\u2028b\u2029c\u003c\u003e\u0026\"\\���é😀�" (<nil>)
+    long_turn_copies_test.go:87: "a\u2028b\u2029c<>&\"\\\x7f\xed\xa0\x80é😀\xff": sized 70, json.Marshal wrote 58
+--- FAIL: TestMarshalSizedIsJSONMarshal (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.338s
+FAIL

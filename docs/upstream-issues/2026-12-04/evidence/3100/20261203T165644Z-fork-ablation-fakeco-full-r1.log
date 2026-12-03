@@ -1,0 +1,96 @@
+2026/12/04 03:17:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+==================
+WARNING: DATA RACE
+Write at 0x000005564768 by goroutine 87:
+  github.com/yetone/magpie/internal/provider.TestSignInDoneOnceTheAccountIsBack.func9()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/provider/signin_removed_test.go:114 +0x4f0
+  testing.tRunner()
+      /usr/lib/go/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /usr/lib/go/src/testing/testing.go:2260 +0x38
+
+Previous read at 0x000005564768 by goroutine 124:
+  github.com/yetone/magpie/internal/catalog.Touched()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/catalog/live.go:557 +0x52
+  github.com/yetone/magpie/internal/plugin.tell.func1()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/host.go:921 +0x44
+
+Goroutine 87 (running) created at:
+  testing.(*T).Run()
+      /usr/lib/go/src/testing/testing.go:2260 +0xb12
+  github.com/yetone/magpie/internal/provider.TestSignInDoneOnceTheAccountIsBack()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/provider/signin_removed_test.go:100 +0x204
+  testing.tRunner()
+      /usr/lib/go/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /usr/lib/go/src/testing/testing.go:2260 +0x38
+
+Goroutine 124 (finished) created at:
+  github.com/yetone/magpie/internal/plugin.tell()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/host.go:913 +0xd9
+  github.com/yetone/magpie/internal/plugin.listed()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/host.go:841 +0x17a
+  github.com/yetone/magpie/internal/plugin.keepProviders()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/providers.go:698 +0x6ec
+  github.com/yetone/magpie/internal/plugin.init.func11()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/providers.go:743 +0x1be
+  github.com/yetone/magpie/internal/plugin.refreshProvidersWithRetry()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/providers.go:764 +0x191
+  github.com/yetone/magpie/internal/plugin.refreshProvidersInBackground()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/providers.go:801 +0x294
+  github.com/yetone/magpie/internal/plugin.Cached.gowrap1()
+      /tmp/magpie-3100-verify.pJ4hJD1o/fork/internal/plugin/providers.go:1276 +0x46
+==================
+--- FAIL: TestSignInDoneOnceTheAccountIsBack (0.16s)
+    --- FAIL: TestSignInDoneOnceTheAccountIsBack/fakeco (0.06s)
+        testing.go:1867: race detected during execution of test
+2026/12/04 03:17:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:57 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:58 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:59 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:59 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:59 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:59 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:59 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:17:59 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+2026/12/04 03:18:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+FAIL

@@ -1,0 +1,17 @@
+d13028ad28a94b05ea8d00e08701fa38a3ee9af6
+531	1
++ b6c05c3a58031cf9bd47d153a6eb64b7389e5216
+diff --git a/internal/gateway/embeddings.go b/internal/gateway/embeddings.go
+index 20ee515f1..3c2fd67d9 100644
+--- a/internal/gateway/embeddings.go
++++ b/internal/gateway/embeddings.go
+@@ -462,6 +462,9 @@ func (s *Server) retrieveOpen(ctx context.Context, p provider.Provider, proto pr
+ 		req.Header.Set("User-Agent", "magpie/"+Version)
+ 		passOnCaller(ctx, req)
+ 		passOnUA(req, callerUA(ctx))
++		if err := passOnHold(ctx, req, p); err != nil {
++			return nil, nil, "", http.StatusForbidden, err
++		}
+ 	}
+ 	if err := p.Sign(ctx, req, proto, body); err != nil {
+ 		return nil, nil, "", 502, err

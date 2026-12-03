@@ -1,0 +1,7 @@
+=== RUN   TestSignInDoneOnceTheAccountIsBack
+=== RUN   TestSignInDoneOnceTheAccountIsBack/fakeco
+testenv: a test asked models.dev:443, refused: tests stay off the network
+2026/12/04 03:08:06 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1
+--- PASS: TestSignInDoneOnceTheAccountIsBack (0.07s)
+    --- PASS: TestSignInDoneOnceTheAccountIsBack/fakeco (0.07s)
+PASS

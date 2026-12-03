@@ -1,0 +1,11 @@
+Full log SHA-256: 8cd34b185c3923ee039cdcf67384a92c6aac726561301a157fb786a71c141f2c
+
+--- FAIL: TestClaudeCodeTemporaryAuthErrorIsAskedAgain (0.01s)
+--- FAIL: TestClaudeClientCacheAbsentUnchanged (0.00s)
+--- FAIL: TestMarshalRawIsEncodingJSON (0.00s)
+--- FAIL: TestMarshalSizedIsJSONMarshal (0.00s)
+panic: test timed out after 12m0s
+	running tests:
+		TestThinkingStreamsThroughGroup (2s)
+		TestThinkingStreamsThroughGroup/anthropic (2s)
+FAIL	github.com/yetone/magpie/internal/gateway	720.058s

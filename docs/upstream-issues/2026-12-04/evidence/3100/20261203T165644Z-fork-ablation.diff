@@ -1,0 +1,20 @@
+diff --git a/internal/provider/signin_removed_test.go b/internal/provider/signin_removed_test.go
+index 4673d7b..e054ebd 100644
+--- a/internal/provider/signin_removed_test.go
++++ b/internal/provider/signin_removed_test.go
+@@ -64,6 +64,7 @@ func TestSignInDoneOnceTheAccountIsBack(t *testing.T) {
+ 		setUp: func(t *testing.T) {
+ 			bun := testenv.Bun(t)
+ 			claudeHome(t)
++			writeFile(t, catalog.CachePath(), json.RawMessage(`{"fakeco":{"id":"fakeco","models":{}}}`))
+ 			t.Setenv("MAGPIE_BUN", bun)
+ 			t.Cleanup(plugin.Settle)
+ 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+@@ -105,6 +106,7 @@ func TestSignInDoneOnceTheAccountIsBack(t *testing.T) {
+ 				t.Fatal("removed account still listed")
+ 			}
+ 
++			// ABLATION: waits removed.
+ 			// what the sign-in reads as the moment its account is shown again
+ 			var mu sync.Mutex
+ 			id, back := "", ""

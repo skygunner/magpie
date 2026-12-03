@@ -1,0 +1,9 @@
+2026-12-03T17:03:39Z
+0fb773a176ee72af8d4dfe981ef1f8289c8fe429	refs/heads/main
+c97d06405c9bb7e6e1284337a988ccd1141e9ae6	refs/tags/v0.1.5545
+d13028ad28a94b05ea8d00e08701fa38a3ee9af6	refs/tags/v0.1.5545^{}
+b6c05c3a58031cf9bd47d153a6eb64b7389e5216	refs/heads/fix/3302-embedding-indices
+{"html_url":"https://github.com/yetone/magpie/releases/tag/v0.1.5545","published_at":"2026-12-03T17:02:14Z","tag_name":"v0.1.5545"}
+Confirmed fixture preimage unchanged and main/release gateway trees identical.
+6e2a84fe57a9298d7e3862924bd5c177c3a1481739b8d43b083ae97d5efd1d0a  /tmp/magpie-sweep-current.p8YDzgAc/evidence/3302/openclaw-embedding-vectors.ts
+541c179840c2cad4edc5c8103f77cc7f8c6b1ee5ec3e52c7c9fe097b18917f1c  /tmp/magpie-sweep-current.p8YDzgAc/evidence/3302/openclaw-record-coerce.ts

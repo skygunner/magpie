@@ -1,0 +1,4 @@
+1 input(s) ["<missing>"]: OpenClaw accepted
+2 input(s) ["<missing>",1]: OpenClaw rejected (missing index at position 0 (mixed indexed and positional entries))
+3 input(s) ["<missing>",1,2]: OpenClaw rejected (missing index at position 0 (mixed indexed and positional entries))
+5 input(s) ["<missing>",1,2,3,4]: OpenClaw rejected (missing index at position 0 (mixed indexed and positional entries))

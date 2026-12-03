@@ -1,0 +1,23 @@
+go version go1.26.8 linux/amd64
+0fb773a176ee72af8d4dfe981ef1f8289c8fe429
+=== RUN   TestEmbeddingsGoToTheModelsProvider
+--- PASS: TestEmbeddingsGoToTheModelsProvider (0.01s)
+=== RUN   TestRerankGoesToTheModelsProvider
+--- PASS: TestRerankGoesToTheModelsProvider (0.00s)
+=== RUN   TestIssue3302BatchSizes
+=== RUN   TestIssue3302BatchSizes/1
+    issue3302_batch_test.go:62: data[0].index missing
+=== RUN   TestIssue3302BatchSizes/2
+    issue3302_batch_test.go:62: data[0].index missing
+=== RUN   TestIssue3302BatchSizes/3
+    issue3302_batch_test.go:62: data[0].index missing
+=== RUN   TestIssue3302BatchSizes/5
+    issue3302_batch_test.go:62: data[0].index missing
+--- FAIL: TestIssue3302BatchSizes (0.01s)
+    --- FAIL: TestIssue3302BatchSizes/1 (0.00s)
+    --- FAIL: TestIssue3302BatchSizes/2 (0.00s)
+    --- FAIL: TestIssue3302BatchSizes/3 (0.00s)
+    --- FAIL: TestIssue3302BatchSizes/5 (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.035s
+FAIL

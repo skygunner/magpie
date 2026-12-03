@@ -1,0 +1,23 @@
+go version go1.26.8 linux/amd64
+0fb773a176ee72af8d4dfe981ef1f8289c8fe429
+=== RUN   TestEmbeddingsSupplyMissingIndices
+--- PASS: TestEmbeddingsSupplyMissingIndices (0.01s)
+=== RUN   TestEmbeddingIndicesPreserveOtherAnswers
+2026/12/04 03:03:12 gateway: other's call to lib/chat-model on lib failed: 400 after 0s: 127.0.0.1:45629: 400 Bad Request: chat-model is not an embedding model
+--- PASS: TestEmbeddingIndicesPreserveOtherAnswers (0.01s)
+=== RUN   TestEmbeddingsGoToTheModelsProvider
+--- PASS: TestEmbeddingsGoToTheModelsProvider (0.00s)
+=== RUN   TestRerankGoesToTheModelsProvider
+--- PASS: TestRerankGoesToTheModelsProvider (0.00s)
+=== RUN   TestIssue3302BatchSizes
+=== RUN   TestIssue3302BatchSizes/1
+=== RUN   TestIssue3302BatchSizes/2
+=== RUN   TestIssue3302BatchSizes/3
+=== RUN   TestIssue3302BatchSizes/5
+--- PASS: TestIssue3302BatchSizes (0.01s)
+    --- PASS: TestIssue3302BatchSizes/1 (0.00s)
+    --- PASS: TestIssue3302BatchSizes/2 (0.00s)
+    --- PASS: TestIssue3302BatchSizes/3 (0.00s)
+    --- PASS: TestIssue3302BatchSizes/5 (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/gateway	0.054s
