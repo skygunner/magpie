@@ -1,0 +1,117 @@
+commit 107d2dd3b3888f1d2e71255064a295152b77e1df
+Author:     yetone <yetoneful@gmail.com>
+AuthorDate: Fri Dec 4 03:26:05 2026 +0800
+Commit:     yetone <yetoneful@gmail.com>
+CommitDate: Fri Dec 4 07:59:16 2026 +0800
+
+    library: billion-context for agents in WSL
+    
+    Oxidane1 on X asked for the Library on Windows to install, switch on
+    and off, and list billion-context (bili) for agents that run inside WSL,
+    the way RTK in WSL already works.
+    
+    An agent in a distro (claude@wsl:Ubuntu, Pi, omp, OpenCode) is listed
+    on the billion-context card by its kind and gets the distro's own bili:
+    its plugin loads bili in the distro, so Windows' bili.cmd is no use to
+    it. Each distro gets a card (biliDistroCard) that says its bili version,
+    or what blocks the install, with no Install button while it is blocked:
+    no Node.js, a Node.js older than 20 (billion-context's engines), no npm,
+    or a distro that isn't running (never started, #3896). Install runs
+    billion-context's documented `npm install -g billion-context
+    --prefix="$HOME/.local"` in the distro (POST /api/library/bili/install
+    with {distro}). Switching an agent on runs the distro's `bili plugin
+    install <agent>` with the agent's own bin folder (agent.WSLBin, an nvm
+    node's) and ~/.local/bin first on PATH, and snapshots and restores its
+    files through the same biliSwitch as this computer's agents. The URL
+    lanes (Hermes, dsh, Grok, Qoder, Zed, PI-Desktop) go through the bili
+    start on Windows, which an agent in WSL doesn't reach, so they say Not
+    in WSL and keep the switch off.
+    
+    chainsToGateway (agent wiring) now takes a loopback bili lane whose
+    upstream is the gateway's own host when the gateway is on another
+    address: a NAT distro's Claude Code reaches Windows at 172.x, not
+    loopback, and its bili lane was read as not chained.
+    
+    What the live run found, and fixed here:
+    - On a busy Windows (xiaomi-gpu at 100% CPU) wsl -l --running took
+      longer than the 2s a read gives it. One read asked twice and showed
+      the agent awake beside its distro's card asleep; it now asks once a
+      read (TestBiliWSLOneAskARead).
+    - The same timeout made Install say a running distro wasn't running,
+      and after npm's 40-55s install say "bili still isn't found" with bili
+      installed. What the user clicks (install, switch, the look after them
+      and the view they answer with) now asks agent.WSLRunsAsked, which
+      waits for wsl.exe's answer and starts no distro
+      (TestWSLRunsAskedWaitsForWSL, TestBiliWSLClickWaitsForWSL). A page
+      read alone still gives wsl.exe 2s (#6167).
+    
+    Docs: library.md (billion-context row, a new billion-context in WSL
+    row, its tests), agent-wiring.md (NAT lane, WSLRunsAsked).
+    
+    Run:
+    - mote (macOS): go test -tags nogui ./internal/library ./internal/agent
+      ./internal/gui at this tree: ok. gofmt clean; go vet with -tags nogui
+      for GOOS=linux, windows and darwin, and with cgo: ok.
+    - GUI (Playwright 1.62.0, chromium and webkit, every language, 980 and
+      380px): library-bili-wsl plus the i18n and library-bili files, 358/358;
+      library-rtk-*, loading, sections, mcp-health-wsl, desktop-twin,
+      toggle-status, agent-bulk-visibility, inner-scroll-contain,
+      status-dot-shape, thin-bar-device-rows, skill-off-here-fits,
+      skill-name-many-agents, panel-artifacts: 447/447.
+    - Live, Windows to WSL (win-run on xiaomi-gpu, Windows 11, distro
+      magpie-desktop, Ubuntu 24.04; an uncommitted test, sandbox HOME
+      ~/magpie-bili-sb in the distro, removed after; a manual
+      claude@wsl:magpie-desktop agent; no account): with no node on the
+      sandbox's PATH the card said Need node and Install said "has no
+      Node.js"; with node 22.23.4 on .bashrc's PATH (as nvm leaves it) the
+      card offered the install; the real npm install took 41s and the card
+      then read bili 0.1.218; switching on wrote bili's managed block
+      (ANTHROPIC_BASE_URL http://127.0.0.1:18787/bili/http://127.0.0.1:3999)
+      and called `claude mcp add bili --scope user …` (a stand-in claude
+      that logs its arguments); switching off left settings.json byte for
+      byte as before. PASS, after the three fixes above.
+    - Again after rebasing onto be013497d3 (main had changed library's
+      client.js, i18n.js and library.go), on mote at this tree: gofmt, vet
+      (linux, windows, darwin, cgo) and go test ./internal/library
+      ./internal/agent ./internal/gui ok; GUI library-bili*, wsl-asleep,
+      rtk-wsl, i18n-keys, i18n-en-no-cjk, mcp-check, skill-path-windows,
+      skill-rows-align, library-sections and library-loading, both engines:
+      382/382.
+    - Windows (xiaomi-gpu): go vet -tags nogui ./internal/library
+      ./internal/agent ./internal/gui, and go test ./internal/library with
+      the live test (the tree before the rebase, which changed no
+      Windows library code of this commit): vet ok; TestBiliWSLLive PASS
+      (221s). The package itself is red on Windows, as on origin/main
+      be013497d3 run the same way: TestCollectAgentFilesLeavesSecretsAndMagpie,
+      TestPutAgentFilesMerges, TestBiliCollisionWindowsRetriesFailedVersion
+      (#6068), TestCindyInstructions (#7900), TestDsbotLibraryTarget,
+      TestDshNotOnDsbotHome, TestEveryAgentInLibrary (#6995),
+      TestJunctionBlindAgentsGetCopies (#8892), TestEnvRefsLibrary (#8893);
+      the whole package ran past its 40m timeout on a box held at 100% CPU
+      by another session's run.
+    - Rebased once more onto f515e78efb before the push: it adds
+      LESSONS.md, code-standards.md and agy-cli's mover min only, so the runs
+      above were not repeated.
+    
+    Broken by hand, each red, then put back:
+    - bili run without the agent's bin folder on PATH: TestBiliWSL.
+    - no biliDistroForget after a switch: TestBiliWSL ("switched off,
+      still on").
+    - no Need check before the install: TestBiliWSLNeedsNode.
+    - the old chainsToGateway: TestChainsToGateway (172.20.0.1 lanes false).
+    - a read asking twice: TestBiliWSLOneAskARead.
+    - WSLRunsAsked giving up at wslRunningWait: TestWSLRunsAskedWaitsForWSL.
+    - an install's look again with the 2s read: TestBiliWSLClickWaitsForWSL
+      ("bili still isn't found", as on xiaomi-gpu).
+    - the view after a click read with the 2s: TestBiliWSLClickWaitsForWSL.
+    
+    Not tried:
+    - A real Claude Code session in WSL folding through bili, and Pi, omp
+      or OpenCode in WSL (no accounts in the sandbox).
+    - A gateway reached from a real NAT-mode distro through a bili lane:
+      TestChainsToGateway covers the check only.
+    - The whole Go suite: mote's suite lock had ~13 suites queued; CI runs
+      it on this push.
+    - Not changed: RTK's install and switch in WSL still give wsl.exe 2s
+      and can say a running distro is stopped on a busy Windows; a page
+      read can show a running distro asleep there too (#8890).

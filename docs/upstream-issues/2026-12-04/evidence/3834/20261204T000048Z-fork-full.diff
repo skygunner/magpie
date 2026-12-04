@@ -1,0 +1,467 @@
+diff --git a/docs/subsystems/gateway-routing.md b/docs/subsystems/gateway-routing.md
+index 093a5b4ed..48f43bb83 100644
+--- a/docs/subsystems/gateway-routing.md
++++ b/docs/subsystems/gateway-routing.md
+@@ -509,7 +509,14 @@ from the network.
+ 
+ A remote provider serves the conversation, token-counting, System One,
+ embeddings, rerank, speech-to-text, image generation/edit and video
+-creation/status/content APIs. Gemini clients enter through the local Gemini adapter and follow the
++creation/status/content APIs. Each request passed on to one carries
++`X-Magpie-Hop`, one more than the hop it came with, and a request that has
++already been through four magpies is refused 508 saying a Remote magpie
++provider points into its own chain: a provider that comes back to a magpie
++it already passed through ends in that answer instead of nesting until the
++computer runs out of memory (#3834, `TestRemoteMagpieLoopIsRefused` in
++[`remote_magpie_loop_test.go`](../../internal/gateway/remote_magpie_loop_test.go)).
++Gemini clients enter through the local Gemini adapter and follow the
+ same model routing as other conversation clients. Responses is served
+ over HTTP/SSE and over a WebSocket ([A Responses
+ WebSocket](#a-responses-websocket)); magpie's own leg to the ChatGPT
+diff --git a/docs/subsystems/providers-accounts.md b/docs/subsystems/providers-accounts.md
+index a01c80520..746f56cd1 100644
+--- a/docs/subsystems/providers-accounts.md
++++ b/docs/subsystems/providers-accounts.md
+@@ -95,6 +95,19 @@ list has no separate retrieval kind: these entries remain in `Catalog` and
+ agent model lists, just as on the remote. Keeping them makes retrieval
+ routing possible; their presence does not mean they support conversations.
+ 
++A model id that already carries a `remote-magpie/` qualification
++(`provider.RemoteNested`) is dropped from a remote magpie's fetched list
++(`fetchOne` in [`models.go`](../../internal/provider/models.go)) and left
++out of the chat, image and video rows the gateway serves to another magpie
++(`models`, `drawerObjects`, `videomakerObjects` in
++[`gateway.go`](../../internal/gateway/gateway.go)): kept and served on
++around a provider that points back into its own chain — one configuration
++sync can leave (#3834) — the id gained one more prefix on every round of
++model discovery, until ids hundreds of prefixes deep filled the model
++cache. This magpie's own agents are still shown such a model; a looped
++request is ended by the hop guard in
++[gateway routing](gateway-routing.md#model-routing).
++
+ `DecidesModel` uses the remote's explicit decision marker, so Clef and custom
+ names work and a chat model named Jev Router stays a chat model. `Deciders`
+ lists, and the gateway answers, these decisions even when the user's local
+diff --git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
+index 5feb16bbe..b6a8ac26e 100644
+--- a/internal/gateway/gateway.go
++++ b/internal/gateway/gateway.go
+@@ -1312,6 +1312,13 @@ func drawerObjects(r *http.Request) []map[string]any {
+ 		}
+ 		// less those unticked in its editor, as Settings › Images lists them
+ 		for _, m := range OfferedDrawers(p) {
++			// and less one whose id already carries a remote-magpie
++			// qualification of this magpie's own (RemoteNested): served on to
++			// another magpie it would come back one prefix deeper every round
++			// of discovery (#3834)
++			if provider.RemoteNested(m.ID) {
++				continue
++			}
+ 			if held && (!modelAllowed(who, p, m.ID) || !accountServes(who, p, m.ID)) {
+ 				continue
+ 			}
+@@ -1340,6 +1347,11 @@ func videomakerObjects(r *http.Request) []map[string]any {
+ 			continue
+ 		}
+ 		for _, m := range Videomakers(p) {
++			// as the image models above: an id already remote-nested is
++			// not served to another magpie (#3834)
++			if provider.RemoteNested(m.ID) {
++				continue
++			}
+ 			if held && (!modelAllowed(who, p, m.ID) || !accountServes(who, p, m.ID)) {
+ 				continue
+ 			}
+@@ -1366,9 +1378,17 @@ func (s *Server) models(w http.ResponseWriter, r *http.Request) {
+ 	} else if agent == ScienceID {
+ 		data = scienceModels(shown)
+ 	} else {
+-		labels := provider.Labels(shown)
+ 		// for another magpie: how it searches the web for each model
+ 		magpie := r.Header.Get(provider.DrawersHeader) != ""
++		// and not a model whose id already carries a remote-magpie
++		// qualification of this one's own (RemoteNested): served to a
++		// magpie whose provider points back into this chain, the id would
++		// gain one more prefix every round of discovery (#3834). This
++		// magpie's own agents are shown it still.
++		if magpie {
++			shown = slices.DeleteFunc(shown, func(e provider.Entry) bool { return provider.RemoteNested(e.Model) })
++		}
++		labels := provider.Labels(shown)
+ 		searches := magpie && canSearch()
+ 		// for another magpie, what each model costs here, so its usage
+ 		// there is counted at the same price: told only to this computer
+diff --git a/internal/gateway/remote_magpie.go b/internal/gateway/remote_magpie.go
+index 6252745eb..5803a0c9c 100644
+--- a/internal/gateway/remote_magpie.go
++++ b/internal/gateway/remote_magpie.go
+@@ -5,6 +5,7 @@ import (
+ 	"net"
+ 	"net/http"
+ 	"os"
++	"strconv"
+ 	"strings"
+ 	"sync"
+ 	"unicode"
+@@ -27,8 +28,20 @@ import (
+ const (
+ 	AgentHeader = "X-Magpie-Agent"
+ 	ViaHeader   = "X-Magpie-Via"
++	// HopHeader counts the magpies a request has been through: each one adds
++	// a hop as it passes the request on. A magpie handed a request with
++	// hopMost of them refuses it instead of passing it on again (#3834: a
++	// Remote magpie provider synced onto the computer it pointed at sent
++	// every request back to itself until the computer ran out of memory).
++	HopHeader = "X-Magpie-Hop"
+ )
+ 
++// hopMost is how many magpies a request may pass through: another
++// computer's providers are one hop, and three is already nobody's setup. A
++// request through four that arrives at a fifth has a provider in its chain
++// pointing back at a magpie it came from.
++const hopMost = 4
++
+ // caller is who a request is recorded as: its agent, and the computer it
+ // was passed on from, "" for this one. session and native are the session
+ // the caller named (sessionOf's X-Magpie-Session, and the agent's own
+@@ -41,6 +54,9 @@ type caller struct {
+ 	// compact is DSH's compaction mark as it came, passed on with the
+ 	// session so the other magpie records the call as one (#2505)
+ 	compact string
++	// hop is how many magpies the request has been through (HopHeader),
++	// passed on as one more where it is passed on again
++	hop int
+ 	// ua is the User-Agent the request came with, as it came: the one a
+ 	// provider that passes the agent's on is sent (userAgentFor)
+ 	ua string
+@@ -49,16 +65,25 @@ type caller struct {
+ type callerCtx struct{}
+ 
+ // withCaller notes on each request who it is recorded as, and takes the
+-// headers that said so off it.
++// headers that said so off it. A request that has been through more
++// magpies than a chain ever is (#3834) is refused here with a 508, before
++// a provider is asked to pass it on again.
+ func withCaller(next http.Handler) http.Handler {
+ 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+-		ctx := context.WithValue(r.Context(), callerCtx{}, callerFrom(r))
++		c := callerFrom(r)
++		if c.hop >= hopMost {
++			writeError(w, protoOfPath(r.URL.Path), http.StatusLoopDetected,
++				"magpie refused this request: it has been through "+strconv.Itoa(c.hop)+" magpies and came back around, so passing it on again would loop. A Remote magpie provider points at a magpie in that chain: turn it off, or point it at the computer it means")
++			return
++		}
++		ctx := context.WithValue(r.Context(), callerCtx{}, c)
+ 		if searchingFrom(r) {
+ 			// another magpie's search: only the model itself searches
+ 			ctx = context.WithValue(ctx, searchingKey{}, true)
+ 		}
+ 		r.Header.Del(AgentHeader)
+ 		r.Header.Del(ViaHeader)
++		r.Header.Del(HopHeader)
+ 		r.Header.Del(SearchingHeader)
+ 		next.ServeHTTP(w, r.WithContext(ctx))
+ 	})
+@@ -72,6 +97,9 @@ func withCaller(next http.Handler) http.Handler {
+ // masking log named magpie where usage named Pi).
+ func callerFrom(r *http.Request) caller {
+ 	c := caller{agent: agentOf(r), session: boundedSession(r.Header.Get(SessionHeader)), ua: r.Header.Get("User-Agent")}
++	// a hop that doesn't parse is none: the request goes on as one hop,
++	// which the magpie it reaches then counts
++	c.hop, _ = strconv.Atoi(strings.TrimSpace(r.Header.Get(HopHeader)))
+ 	if dshCompacts(r.Header) {
+ 		c.compact = boundedSession(r.Header.Get(dshCompactHeader))
+ 	}
+@@ -135,6 +163,7 @@ func passOnCaller(ctx context.Context, req *http.Request) {
+ 	if !ok {
+ 		return
+ 	}
++	req.Header.Set(HopHeader, strconv.Itoa(c.hop+1))
+ 	if c.session != "" {
+ 		req.Header.Set(SessionHeader, c.session)
+ 	}
+diff --git a/internal/gateway/remote_magpie_loop_test.go b/internal/gateway/remote_magpie_loop_test.go
+new file mode 100644
+index 000000000..9fd05dbdd
+--- /dev/null
++++ b/internal/gateway/remote_magpie_loop_test.go
+@@ -0,0 +1,83 @@
++package gateway
++
++import (
++	"io"
++	"net/http"
++	"net/http/httptest"
++	"strconv"
++	"strings"
++	"sync"
++	"testing"
++
++	"github.com/yetone/magpie/internal/provider"
++)
++
++// hopCountHeader is the header a magpie counts a request's hops in. It is
++// written out here, not taken from the package: it is what another magpie
++// sends, and a test that followed the constant could not tell it changed.
++const hopCountHeader = "X-Magpie-Hop"
++
++// nickfan's incident (#3834): configuration sync put a Remote magpie
++// provider on the computer it pointed at, so every request went back to
++// the same gateway, which picked the provider again, until the computer
++// ran out of memory and its web page timed out. A request names the
++// magpies it has passed through, each adding one, and a magpie that is
++// handed a request already through far too many refuses it with a 508: a
++// loop ends in an answer, not in requests nesting without end.
++func TestRemoteMagpieLoopIsRefused(t *testing.T) {
++	fresh(t)
++	var mu sync.Mutex
++	var asked []http.Header
++	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		io.ReadAll(r.Body)
++		mu.Lock()
++		asked = append(asked, r.Header.Clone())
++		mu.Unlock()
++		w.Header().Set("Content-Type", "application/json")
++		io.WriteString(w, `{"id":"c1","choices":[{"index":0,"message":{"role":"assistant","content":"from the remote"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":2}}`)
++	}))
++	t.Cleanup(remote.Close)
++	if err := provider.Save(provider.Provider{ID: "office", Name: "Office", Preset: provider.RemoteMagpiePreset, Key: "remote-key",
++		Models: []string{"m1"}, Chat: remote.URL + "/v1"}); err != nil {
++		t.Fatal(err)
++	}
++	h := New().Handler()
++	const ask = `{"model":"office/m1","messages":[{"role":"user","content":"hi"}]}`
++
++	// a request passed on to a remote magpie names the hop it is on, so
++	// the magpie it reaches can tell a chain from a loop
++	rec := httptest.NewRecorder()
++	h.ServeHTTP(rec, httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(ask)))
++	if rec.Code != 200 {
++		t.Fatalf("a request to a remote magpie: %d %s", rec.Code, rec.Body.String())
++	}
++	mu.Lock()
++	if len(asked) == 0 {
++		mu.Unlock()
++		t.Fatal("the remote magpie was not asked")
++	}
++	hop := asked[len(asked)-1].Get(hopCountHeader)
++	mu.Unlock()
++	if hop != "1" {
++		t.Errorf("the request went on with %s %q, want %q", hopCountHeader, hop, "1")
++	}
++
++	// the same request, back at a magpie with the chain already at its
++	// bound: refused, and no provider asked with it
++	mu.Lock()
++	sent := len(asked)
++	mu.Unlock()
++	req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(ask))
++	req.Header.Set("User-Agent", magpieUA())
++	req.Header.Set(hopCountHeader, strconv.Itoa(8))
++	rec = httptest.NewRecorder()
++	h.ServeHTTP(rec, req)
++	if rec.Code != http.StatusLoopDetected {
++		t.Fatalf("a request through 8 magpies: %d %s, want 508", rec.Code, rec.Body.String())
++	}
++	mu.Lock()
++	defer mu.Unlock()
++	if len(asked) != sent {
++		t.Fatal("the provider was asked with a request through 8 magpies")
++	}
++}
+diff --git a/internal/gateway/remote_magpie_nested_test.go b/internal/gateway/remote_magpie_nested_test.go
+new file mode 100644
+index 000000000..0597a0a68
+--- /dev/null
++++ b/internal/gateway/remote_magpie_nested_test.go
+@@ -0,0 +1,134 @@
++package gateway
++
++import (
++	"context"
++	"encoding/json"
++	"net/http"
++	"net/http/httptest"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/yetone/magpie/internal/catalog"
++	"github.com/yetone/magpie/internal/provider"
++)
++
++// nestedRemote is whether the id already carries a remote-magpie
++// qualification, written out here as the prefix itself, not taken from
++// the package: the list over the wire carries it, and a test that
++// followed a constant could not tell it changed.
++func nestedRemote(id string) bool { return strings.HasPrefix(id, "remote-magpie/") }
++
++// lostornot's field report (#3834): a Remote magpie provider that
++// configuration sync had left pointing into its own chain grew the remote
++// model cache by one remote-magpie/ prefix on every model each round of
++// model discovery, ids 478 prefixes deep in eleven minutes, until the
++// cache was megabytes and the provider's editor unusable. A model whose
++// id already carries a remote-magpie qualification is neither kept from
++// another magpie's list nor served to one, so a catalog cannot compound:
++// this magpie serving itself keeps the list it had.
++func TestRemoteMagpieNestingDoesNotCompound(t *testing.T) {
++	fresh(t)
++	// a relay this magpie serves its own agents from: a chat model and an
++	// image one, which the loop below would feed on
++	if err := provider.Save(provider.Provider{ID: "relay-a", Name: "Relay A", Key: "k", Models: []string{"claude-sonnet-5"}, Chat: "http://127.0.0.1:1/v1"}); err != nil {
++		t.Fatal(err)
++	}
++	if err := catalog.SaveLive("relay-a", "http://127.0.0.1:1/v1", []catalog.Model{
++		{ID: "claude-sonnet-5", Name: "Claude Sonnet 5"}, {ID: "seedream-4", Name: "Seedream 4", Draws: true},
++	}); err != nil {
++		t.Fatal(err)
++	}
++	h := New().Handler()
++	self := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		h.ServeHTTP(w, r)
++	}))
++	t.Cleanup(self.Close)
++	// the provider as sync left it: its endpoint is this same magpie
++	id, err := provider.Add(provider.Provider{ID: "remote-magpie", Name: "Remote magpie", Key: "k", Preset: provider.RemoteMagpiePreset, Chat: strings.TrimPrefix(self.URL, "http://")})
++	if err != nil {
++		t.Fatal(err)
++	}
++	p, _ := provider.Find(id)
++
++	// rounds of model discovery: each fetch is this magpie's own list
++	// asked by itself, which is what compounded before
++	var had []string
++	for round := 1; round <= 3; round++ {
++		if _, err := p.Fetch(context.Background()); err != nil {
++			t.Fatalf("round %d: %v", round, err)
++		}
++		live, _, _ := catalog.Live("remote-magpie")
++		var ids []string
++		for _, m := range append(slices.Clone(live), catalog.LiveDrawers("remote-magpie")...) {
++			ids = append(ids, m.ID)
++		}
++		slices.Sort(ids)
++		if !slices.Contains(ids, "relay-a/claude-sonnet-5") || !slices.Contains(ids, "relay-a/seedream-4") {
++			t.Errorf("round %d: the relay's models aren't both in the list: %v", round, ids)
++		}
++		for _, got := range ids {
++			if nestedRemote(got) {
++				t.Errorf("round %d: %s kept, which already carries a remote-magpie qualification", round, got)
++			}
++		}
++		if round >= 3 && !slices.Equal(ids, had) {
++			t.Errorf("round %d: the list grew to %v, from %v", round, ids, had)
++		}
++		had = ids
++	}
++}
++
++// A model whose id already carries a remote-magpie qualification — one
++// kept by a magpie from before the guard, or held from one that still
++// serves it — is not served to another magpie, which would list it as its
++// own remote's and grow the prefix each round. This magpie's own agents
++// are shown it still.
++func TestRemoteMagpieNestedNotServed(t *testing.T) {
++	fresh(t)
++	if err := provider.Save(provider.Provider{ID: "office", Name: "Office", Key: "k", Preset: provider.RemoteMagpiePreset, Chat: "http://127.0.0.1:1/v1"}); err != nil {
++		t.Fatal(err)
++	}
++	if err := catalog.SaveLive("office", "http://127.0.0.1:1/v1", []catalog.Model{
++		{ID: "relay-a/claude-sonnet-5", Name: "Claude Sonnet 5"}, {ID: "relay-a/seedream-4", Name: "Seedream 4", Draws: true},
++		{ID: "remote-magpie/relay-a/claude-sonnet-5", Name: "Once nested"}, {ID: "remote-magpie/relay-a/seedream-4", Name: "Once nested", Draws: true},
++	}); err != nil {
++		t.Fatal(err)
++	}
++	h := New().Handler()
++	ids := func(magpie bool) map[string]bool {
++		req := httptest.NewRequest("GET", "/v1/models", nil)
++		if magpie {
++			req.Header.Set(provider.DrawersHeader, "1")
++		}
++		rec := httptest.NewRecorder()
++		h.ServeHTTP(rec, req)
++		var out struct {
++			Data []struct {
++				ID string `json:"id"`
++			} `json:"data"`
++		}
++		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
++			t.Fatal(err)
++		}
++		got := map[string]bool{}
++		for _, m := range out.Data {
++			got[m.ID] = true
++		}
++		return got
++	}
++	another := ids(true)
++	for _, id := range []string{"office/relay-a/claude-sonnet-5", "office/relay-a/seedream-4"} {
++		if !another[id] {
++			t.Errorf("%s isn't served to another magpie: %v", id, another)
++		}
++	}
++	for _, id := range []string{"office/remote-magpie/relay-a/claude-sonnet-5", "office/remote-magpie/relay-a/seedream-4"} {
++		if another[id] {
++			t.Errorf("%s is served to another magpie, its id already carrying a remote-magpie qualification", id)
++		}
++	}
++	if local := ids(false); !local["office/remote-magpie/relay-a/claude-sonnet-5"] {
++		t.Errorf("this magpie's own agents aren't shown the nested model: %v", local)
++	}
++}
+diff --git a/internal/provider/models.go b/internal/provider/models.go
+index e29d7b382..ef9ca5ef1 100644
+--- a/internal/provider/models.go
++++ b/internal/provider/models.go
+@@ -716,7 +716,27 @@ type fetched struct {
+ // base, its GPT models at its Chat base). Keeping only the first list that
+ // answered left every other endpoint's models out of the catalog, and so out
+ // of the agents' model lists and of a model's own protocol setting.
++//
++// Another magpie's list is that magpie's own, its ids qualified with its
++// providers, and a model of its whose id already carries a remote-magpie
++// qualification (RemoteNested) is dropped here: kept, a provider pointing
++// back into the same chain — one a sync can leave behind (#3834) — would
++// list the id again as its remote's own and be served it back with one
++// more of the prefix each round, without end.
+ func (p Provider) fetchOne(ctx context.Context) (fetched, error) {
++	l, err := p.fetchMerged(ctx)
++	if err == nil && p.IsRemoteMagpie() {
++		l.models = slices.DeleteFunc(l.models, func(m catalog.Model) bool { return RemoteNested(m.ID) })
++		for b, ms := range l.sides {
++			l.sides[b] = slices.DeleteFunc(ms, func(m catalog.Model) bool { return RemoteNested(m.ID) })
++		}
++	}
++	return l, err
++}
++
++// fetchMerged is fetchOne's asking and merging, before a remote magpie's
++// list is kept.
++func (p Provider) fetchMerged(ctx context.Context) (fetched, error) {
+ 	ctx = p.ownRequests(ctx, probelog.KindList) // a detection's list too
+ 	if u := strings.TrimSpace(p.ModelsURL); u != "" {
+ 		// asked where the user said, and nowhere else: the base URLs
+diff --git a/internal/provider/remote_magpie.go b/internal/provider/remote_magpie.go
+index 255d4255e..3bd8c7115 100644
+--- a/internal/provider/remote_magpie.go
++++ b/internal/provider/remote_magpie.go
+@@ -71,6 +71,19 @@ const RemoteMagpiePreset = "remote-magpie"
+ // IsRemoteMagpie reports whether the provider is another magpie.
+ func (p Provider) IsRemoteMagpie() bool { return p.Preset == RemoteMagpiePreset }
+ 
++// RemoteNested says the model id already carries a remote-magpie
++// qualification: it begins "remote-magpie/", the prefix a magpie puts
++// before a model it listed from another magpie under a provider of this
++// preset's own id. Taken from a list and served on to yet another one, the
++// id would come back with one more of the same prefix each round of model
++// discovery — a sync can leave a Remote magpie provider pointing into its
++// own chain (#3834), where ids hundreds of prefixes deep filled the model
++// cache in minutes. Such an id is neither kept from a remote magpie's
++// list nor served to one: one remote-magpie qualification in an id is all
++// a chained model ever needs, and a request looped around the chain is
++// ended by the hop guard on the gateway.
++func RemoteNested(id string) bool { return strings.HasPrefix(id, RemoteMagpiePreset+"/") }
++
+ // remoteMagpieEndpoints puts every API on the address given, however it
+ // was typed: the bare host and port (plain http, which magpie serves),
+ // …/v1, or the Anthropic root.

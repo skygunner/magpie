@@ -1,0 +1,38 @@
+c2c991a5b remote magpie: two magpies each the other's remote no longer list each other's models back without end
+ docs/subsystems/providers-accounts.md      |   1 +
+ internal/catalog/catalog.go                |   3 +
+ internal/catalog/live.go                   |   8 +++
+ internal/catalog/magpie_via.go             |  56 ++++++++++++++++
+ internal/catalog/magpie_via_test.go        |  64 ++++++++++++++++++
+ internal/gateway/gateway.go                |  33 +++++++++-
+ internal/gateway/remote_magpie_via_test.go | 101 +++++++++++++++++++++++++++++
+ internal/provider/remote_magpie.go         |  15 +++++
+ 8 files changed, 279 insertions(+), 2 deletions(-)
+0e55a7593 remote magpie: a request that goes round magpies pointing at each other stops after 8, and a remote that is this magpie lists its models once
+ docs/subsystems/providers-accounts.md      |  2 +-
+ internal/catalog/magpie_via.go             | 14 ++---
+ internal/catalog/magpie_via_test.go        | 11 ++--
+ internal/gateway/remote_magpie.go          | 24 ++++++++-
+ internal/gateway/remote_magpie_via_test.go | 83 ++++++++++++++++++++++++++++++
+ 5 files changed, 123 insertions(+), 11 deletions(-)
+1826c4bd9 providers: a Remote magpie that is this magpie says so and is left out, unless kept (hanslin1666)
+ docs/subsystems/providers-accounts.md   |   2 +-
+ docs/subsystems/sync-backup.md          |  10 ++
+ internal/davsync/davsync.go             |   1 +
+ internal/davsync/keep_self_test.go      |  25 ++++
+ internal/gateway/gateway.go             |   6 +-
+ internal/gateway/main_test.go           |   3 +
+ internal/gateway/remote_self_test.go    | 133 ++++++++++++++++++++
+ internal/gui/assets/app.css             |   1 +
+ internal/gui/assets/app.js              |  14 +++
+ internal/gui/assets/i18n.js             |  24 ++++
+ internal/gui/providers.go               |  15 ++-
+ internal/gui/tests/remote-self.test.cjs | 123 ++++++++++++++++++
+ internal/provider/backup.go             |  10 +-
+ internal/provider/group.go              |   2 +-
+ internal/provider/models.go             |  13 +-
+ internal/provider/provider.go           |  17 ++-
+ internal/provider/remote_quotas.go      |   2 +-
+ internal/provider/remote_self.go        | 214 ++++++++++++++++++++++++++++++++
+ internal/provider/remote_self_test.go   | 154 +++++++++++++++++++++++
+ 19 files changed, 755 insertions(+), 14 deletions(-)
