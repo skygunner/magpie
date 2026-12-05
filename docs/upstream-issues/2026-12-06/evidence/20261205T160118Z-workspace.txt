@@ -1,0 +1,4 @@
+status: matches
+worktrees: matches
+diff: matches
+staged: matches
