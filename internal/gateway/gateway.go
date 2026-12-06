@@ -8549,6 +8549,17 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 		// Kimi and OpenAI turn the whole request away for: what a fork
 		// at an earlier turn or a stopped reply leaves (Paidaixinbao on X)
 		body = toolPairsOut(body)
+		// These SenseNova models accept equal reasoning aliases once (#7668).
+		switch p.PluginProvider() {
+		case "raccoon":
+			if p.OwnModelID(upstream) == "sn-sensenova-6-8-flash-p" {
+				body = withoutDuplicateReasoning(body)
+			}
+		case "sensenova":
+			if p.OwnModelID(upstream) == "sensenova-6.8-flash-lite" {
+				body = withoutDuplicateReasoning(body)
+			}
+		}
 		if mistral := p.VendorPreset() == "mistral" || p.VendorHost() == "api.mistral.ai"; !mistral && (chatWantsReasoning(buildHost(p), model) || chatWantsReasoning(buildHost(p), upstream)) {
 			// a tool call the client kept no thinking for, which DeepSeek
 			// turns the whole request away for (#1462), and which an
