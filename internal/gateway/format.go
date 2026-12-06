@@ -145,9 +145,9 @@ func (r *Request) inSystem() *Request {
 // format in the system prompt from then on.
 func formatRefused(model string) string { return "response_format:" + model }
 
-// formatRefusal is an upstream's 400 naming the field structured output is
-// asked for in, in any API's words.
-var formatRefusal = lazyre.New(`(?i)response_format|json_schema|json_object|output_config\.format|text\.format|structured.output|response_?mime_?type|response_?json_?schema|response_?schema`)
+// formatRefusal names a structured-output field or a guided-decoding
+// compiler refusal from an upstream (#3035).
+var formatRefusal = lazyre.New(`(?i)response_format|json_schema|json_object|output_config\.format|text\.format|structured.output|response_?mime_?type|response_?json_?schema|response_?schema|guided_grammar|compile_grammar`)
 
 // refusesFormat is whether an upstream's answer turned the request away
 // over its format.
