@@ -226,7 +226,7 @@ func ClaudeUsingOverage(user string) bool {
 	if ok {
 		ws = e.windows(now)
 	} else {
-		ws = elapsed(keptClaudeWindows(key), now)
+		ws = elapsed(keptClaudeWindows(key), time.Time{}, now)
 	}
 	for _, w := range ws {
 		if w.Name == "Extra usage" && w.Used >= 100 {
@@ -283,6 +283,15 @@ func keptClaudeWindows(key string) []QuotaWindow {
 		}
 	}
 	return out
+}
+
+// ForgetClaudeLimitsForTest drops what Claude Code told of user's
+// allowance, for the gateway's tests: it is kept for the process, so one
+// test's answer on an account is still said on the next test's replies.
+func ForgetClaudeLimitsForTest(user string) {
+	claudeUsage.Lock()
+	delete(claudeUsage.m, strings.ToLower(user))
+	claudeUsage.Unlock()
 }
 
 // ClaudeAllowanceForTest is the allowance routing weighs for limits as
