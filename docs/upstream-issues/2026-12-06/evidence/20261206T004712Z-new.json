@@ -1,0 +1,41 @@
+[
+  {
+    "n": 2824,
+    "kind": "issue",
+    "title": "gui: a risk warning's text is squeezed into a narrow column beside its buttons",
+    "state": "open",
+    "url": "https://github.com/yetone/magpie/issues/2824",
+    "branches": [
+      {
+        "branch": "fix/2099-risk-wrap",
+        "sha": "91575cb429a1e36a5327a6aa39dc9748088389e5",
+        "commit_url": "https://github.com/skygunner/magpie/commit/91575cb429a1e36a5327a6aa39dc9748088389e5"
+      }
+    ],
+    "shared_with_inventory_issue": 2099,
+    "head_present_in_round_b": true,
+    "first_checked_this_round": true,
+    "evidence": {
+      "same_defect_public_reply": "https://github.com/yetone/magpie/issues/2099#issuecomment-6438166156",
+      "issue_timeline_commit_reference_id": 37815692906,
+      "issue_timeline_cross_reference": "https://github.com/yetone/magpie/issues/2099",
+      "direct_issue_comments": 0
+    },
+    "upstream_assessment": {
+      "status": "independent_layout_change_on_main",
+      "upstream_main_sha": "97d8570f9ca40ba5198be210ccdee4adba19c305",
+      "change_url": "https://github.com/yetone/magpie/commit/e73d7dacb6cb1d2126fef4bfe0e7d168e364f5e0",
+      "source_urls": [
+        "https://github.com/yetone/magpie/blob/97d8570f9ca40ba5198be210ccdee4adba19c305/internal/gui/assets/app.js#L13298-L13302",
+        "https://github.com/yetone/magpie/blob/97d8570f9ca40ba5198be210ccdee4adba19c305/internal/gui/assets/signsheets.js#L103-L133",
+        "https://github.com/yetone/magpie/blob/97d8570f9ca40ba5198be210ccdee4adba19c305/internal/gui/assets/app.css#L3983-L3985",
+        "https://github.com/yetone/magpie/blob/97d8570f9ca40ba5198be210ccdee4adba19c305/internal/gui/assets/app.js#L12765"
+      ],
+      "scope": "The original Claude risk flow is importable and uses .signing.choose, which gives the warning its own row and lets the buttons wrap. The class is applied when an away or import action is present.",
+      "verification": "Static source inspection and Git ancestry. Browser rendering was not run.",
+      "fork_commit_on_upstream_main": false
+    },
+    "needsReply": false,
+    "replyReason": "No direct comment or new request. The original Claude layout is independently handled on upstream main."
+  }
+]
