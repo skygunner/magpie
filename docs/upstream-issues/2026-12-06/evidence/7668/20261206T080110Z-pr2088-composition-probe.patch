@@ -1,0 +1,43 @@
+diff --git a/packages/sensenova/index.mjs b/packages/sensenova/index.mjs
+index f716564..d22a13a 100644
+--- a/packages/sensenova/index.mjs
++++ b/packages/sensenova/index.mjs
+@@ -653,11 +653,36 @@ export async function SenseNovaAuthPlugin({ client, magpie } = {}, options = {})
+         // reaches SenseNova's ambiguous generic 400. Opt out via the host
+         // option `contextGuard: false`. Upstream errors are never rewritten.
+         const guardOn = optionEnabled(magpie, options, "contextGuard", true);
+-        const upstreamFetch = globalThis.fetch;
++        const guardedFetch = guardFetch(globalThis.fetch, () => chatModels(FALLBACK_MODELS), guardOn);
+         return {
+           baseURL,
+           apiKey,
+-          fetch: guardFetch(upstreamFetch, () => chatModels(FALLBACK_MODELS), guardOn),
++          async fetch(input, init = {}) {
++            const req = input instanceof Request ? input : null;
++            if (!new URL(req?.url ?? input).pathname.endsWith("/chat/completions")) {
++              return guardedFetch(input, init);
++            }
++            const bodyText = init.body === undefined && req ? await req.clone().text() : init.body;
++            let body;
++            try {
++              body = typeof bodyText === "string" ? JSON.parse(bodyText) : null;
++            } catch {}
++            if (body?.model !== "sensenova-6.8-flash-lite" || body.stream !== true || !Array.isArray(body.messages)) {
++              return guardedFetch(input, init);
++            }
++            // Flash Lite rejects duplicate assistant reasoning on streamed chat (magpie#7668).
++            let changed = false;
++            for (const message of body.messages) {
++              if (message?.role === "assistant" && typeof message.reasoning === "string" && message.reasoning === message.reasoning_content) {
++                delete message.reasoning;
++                changed = true;
++              }
++            }
++            if (!changed) return guardedFetch(input, init);
++            const headers = new Headers(init.headers ?? req?.headers);
++            headers.delete("content-length");
++            return guardedFetch(input, { ...init, headers, body: JSON.stringify(body) });
++          },
+         };
+       },
+ 

@@ -1,0 +1,19 @@
+#7668, 2026-12-06
+
+joei4cm withdrew the recommendation to use 77d17b562. That fork version gates by two provider/model pairs but applies to both streaming and non-streaming. Its TestRaccoonReasoningRelay request omits stream and its fake answers application/json. takomitkm and joei4cm asked for model compatibility in the plugins. Their comments are community decisions; no maintainer decision on #7668 was visible. The issue remains open.
+
+The standalone plugin-candidate.patch targets magpie-community/plugins main c8a8a8ef65ed98d18572606b8cdeca1a33d0c128. The SenseNova Token Plan and Raccoon fetch hooks change only streaming /chat/completions requests to sensenova-6.8-flash-lite and sn-sensenova-6-8-flash-p respectively. An assistant message with equal strings in both aliases keeps reasoning_content and drops reasoning. Tool history, reasoning_details, lone aliases, distinct or non-string values, other models and stream:false are preserved by the fake HTTP assertions. The provider-local hooks give other providers no path through the rewrite.
+
+Bun 1.4.5 on the exact plugins base with just the tests gave two behavioral failures (HTTP 400), after the control cases ran. The candidate passed both tests (79 assertions) and both full package suites (181 pass, 0 fail). Positive fixtures send explicit stream:true, read the response body, assert SSE content and [DONE], and check the request received by the local fake. The same SenseNova replay probe still gives 400 with unmodified #2088 at d987184b. No full Magpie gateway end-to-end run or real vendor calls were made.
+
+Source-level host check at Magpie main 68f7e213b78ceaf26c1b71c596267d84300ae25f. internal/plugin/host.js:3972–3989 builds Bearer auth for the compatible SDK and converts UTF-8 body bytes to a string. fetchAs at lines 4046–4105 builds and forwards auth headers, URL, method, body and abort signal to loader.fetch. SenseNova passes these through to the host-wrapped fetch, clearing stale Content-Length only when rewriting. Raccoon already deletes content-length and x-api-key before sending, sets the OAuth Bearer token and keeps its existing SSE adaptation. The fakes assert the auth header and the plugin-specific URL.
+
+The independent patch overlaps #2088 in the SenseNova loader; git apply --check reports that overlap. A transient comparison composed both operations in a single fetch hook, normalizing the outgoing body then calling the draft's guard with the host-wrapped fetch. The complete SenseNova suite plus both comparison probes passed (94 pass, 0 fail). The composition probe records this wiring separately from the standalone candidate. The grammar refusal still passed through unchanged in the composed version.
+
+Sources
+https://github.com/yetone/magpie/issues/7668#issuecomment-7453544911
+https://github.com/yetone/magpie/issues/7668#issuecomment-7453583062
+https://github.com/yetone/magpie/issues/7668#issuecomment-7453590508
+https://github.com/skygunner/magpie/commit/77d17b562e9b25e5bc6c2625149a459ab87d626d
+https://github.com/yetone/magpie/blob/68f7e213b78ceaf26c1b71c596267d84300ae25f/internal/plugin/host.js#L4046-L4105
+https://github.com/magpie-community/plugins/pull/2088

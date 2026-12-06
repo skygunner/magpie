@@ -1,0 +1,16 @@
+#3035 and plugins PR #2088, 2026-12-06
+
+PR #2088 was open, draft, and unmerged at d987184bc03b64dbbfbf6df454ea1b63c444c79f. It adds a pre-send prompt-window guard to SenseNova Token Plan only. yetone approved the fetch-hook wiring in principle, declined to merge the initial estimator, and last reviewed 7f15f5e5 requesting fixture, CJK, toggle and README corrections. The PR author subsequently made those revisions. No maintainer approval for d987184b was visible. The latest PR head ran 92 package tests successfully under Bun 1.4.5. The remote PR test check was in progress at capture time. takomitkm closed #9170 as not_planned and proposed leaving provider compatibility in plugins. #3035 remains open.
+
+No grammar matcher or schema downgrade is in the PR diff. The local HTTP probe sent response_format=json_schema to its real loader and received the exact fake compiler 400 (compile_grammar_error / guided_grammar), with one observed upstream request and no retry. The passing probe asserts this gap. See pr2088-probes.patch, pr2088-grammar-probe.log, and pr2088-latest-suite.log.
+
+Magpie core main observed at 68f7e213b78ceaf26c1b71c596267d84300ae25f. internal/gateway/format.go:150–155 recognizes 400/422 responses containing known structured-output field names. Its pattern lacks guided_grammar and compile_grammar, and its existing asObject fallback preserves the schema as an instruction. The checked plugin loader contract exposes fetch plus transport settings and no vendor-specific format-refusal declaration. A fetch hook can inspect responses, but the latest PR delegates the upstream result unchanged. No new declaration or matcher was added in this round. The previous fork matcher b43b5fb9a and prior regression evidence remain reference material; this round did not rerun the Go gateway regression.
+
+Sources
+https://github.com/magpie-community/plugins/pull/2088
+https://github.com/magpie-community/plugins/pull/2088#pullrequestreview-6206739902
+https://github.com/magpie-community/plugins/pull/2088#issuecomment-7451858020
+https://github.com/magpie-community/plugins/pull/2088#issuecomment-7454125998
+https://github.com/yetone/magpie/issues/9170
+https://github.com/yetone/magpie/issues/3035#issuecomment-7453525391
+https://github.com/yetone/magpie/blob/68f7e213b78ceaf26c1b71c596267d84300ae25f/internal/gateway/format.go#L148-L174

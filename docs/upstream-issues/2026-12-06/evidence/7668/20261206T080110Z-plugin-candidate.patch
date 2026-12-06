@@ -1,0 +1,186 @@
+diff --git a/packages/raccoon/index.mjs b/packages/raccoon/index.mjs
+index 24046b2..e61a9bb 100644
+--- a/packages/raccoon/index.mjs
++++ b/packages/raccoon/index.mjs
+@@ -1825,6 +1825,18 @@ export const RaccoonAuthPlugin = async ({ client }) => {
+               parsedBody = typeof bodyText === "string" ? JSON.parse(bodyText) : null
+             } catch {}
+             const requestedModel = typeof parsedBody?.model === "string" ? parsedBody.model : ""
++            if (requestedModel === "sn-sensenova-6-8-flash-p" && parsedBody.stream === true && Array.isArray(parsedBody.messages)
++              && new URL(req?.url ?? input).pathname.endsWith("/chat/completions")) {
++              // Flash rejects duplicate assistant reasoning on streamed chat (magpie#7668).
++              let changed = false
++              for (const message of parsedBody.messages) {
++                if (message?.role === "assistant" && typeof message.reasoning === "string" && message.reasoning === message.reasoning_content) {
++                  delete message.reasoning
++                  changed = true
++                }
++              }
++              if (changed) bodyText = JSON.stringify(parsedBody)
++            }
+ 
+             let a
+             let didRenew = false
+diff --git a/packages/raccoon/raccoon.test.mjs b/packages/raccoon/raccoon.test.mjs
+index 5934c71..67b7a07 100644
+--- a/packages/raccoon/raccoon.test.mjs
++++ b/packages/raccoon/raccoon.test.mjs
+@@ -976,6 +976,52 @@ test("loader refreshes on 401, strips x-api-key, rewrites split SSE stream, and
+   expect(res402.headers.get("x-magpie-sign-in")).toBe("kept")
+ })
+ 
++test("only streaming Flash chat drops equal assistant reasoning aliases (magpie#7668)", async () => {
++  const token = fakeJwt({ iss: "74350b", name: "Mason", exp: Math.floor(Date.now() / 1000) + 3600 })
++  const model = "sn-sensenova-6-8-flash-p"
++  const assistant = { role: "assistant", content: "", reasoning: "look up", reasoning_content: "look up", reasoning_details: [{ text: "look up" }], tool_calls: [{ id: "call_1", type: "function", function: { name: "lookup", arguments: "{}" } }] }
++  const tool = { role: "tool", tool_call_id: "call_1", content: "2" }
++  let seen
++  startServer({
++    "POST /api/web/llm/v2/chat/completions": async (req) => {
++      expect(req.headers.get("authorization")).toBe(`Bearer ${token}`)
++      seen = await req.json()
++      if (seen.stream && seen.model === model && seen.messages[0].role === "assistant" && seen.messages[0].reasoning === "look up" && seen.messages[0].reasoning_content === "look up") {
++        return Response.json({ error: { message: "inference request is invalid" } }, { status: 400 })
++      }
++      if (!seen.stream) return Response.json({ choices: [{ message: { content: "2" } }] })
++      return new Response('data: {"model":"upstream","choices":[{"delta":{"content":"2"}}]}\n\ndata: [DONE]\n\n', { headers: { "content-type": "text/event-stream" } })
++    },
++  })
++  const hooks = await RaccoonAuthPlugin({ client: {} })
++  const loader = await hooks.auth.loader(async () => ({ type: "oauth", access: token, expires: Date.now() + 3600_000 }))
++  const { reasoning, ...single } = assistant
++  for (const [chosen, stream, message, expected] of [
++    [model, false, assistant, assistant],
++    ["sn-kimi-k3", true, assistant, assistant],
++    [model, true, { ...assistant, reasoning: "different" }],
++    [model, true, { ...assistant, reasoning: null, reasoning_content: null }],
++    [model, true, { ...assistant, role: "tool" }],
++    [model, true, single, single],
++    [model, true, assistant, single],
++  ]) {
++    const result = await loader.fetch(`${loader.baseURL}/chat/completions`, {
++      method: "POST",
++      body: JSON.stringify({ model: chosen, stream, messages: [message, tool] }),
++    })
++    expect(result.status).toBe(200)
++    expect(seen).toEqual({ model: chosen, stream, messages: [expected ?? message, tool] })
++    if (stream) {
++      expect(result.headers.get("content-type")).toContain("text/event-stream")
++      const events = (await result.text()).split(/\r?\n/).filter((line) => line.startsWith("data: "))
++      expect(JSON.parse(events[0].slice(6))).toEqual({ model: chosen, choices: [{ delta: { content: "2" } }] })
++      expect(events.slice(1)).toEqual(["data: [DONE]"])
++    } else {
++      expect(await result.json()).toEqual({ choices: [{ message: { content: "2" } }] })
++    }
++  }
++})
++
+ // plugins#1839: the reporter's words, as Raccoon answers a chat on an
+ // account its risk control restricted.
+ const RESTRICTED_SAID = "检测到异常调用或非官方客户端访问，账号已临时限制使用，限制将在几小时后自动解除，期间不支持提前恢复"
+diff --git a/packages/sensenova/api.test.mjs b/packages/sensenova/api.test.mjs
+index 8a2dd79..7d45fb3 100644
+--- a/packages/sensenova/api.test.mjs
++++ b/packages/sensenova/api.test.mjs
+@@ -171,11 +171,56 @@ test("the loader serves the models with the key, at the platform's base URL", as
+   f = fakeSenseNova()
+   const p = await plugin()
+   const loader = await p.auth.loader(async () => auth)
+-  // magpie sends "Authorization: Bearer <apiKey>" for @ai-sdk/openai-compatible
+-  // itself (host.js sdkHeaders), so the loader only says where and with what
++  // Magpie sets Authorization itself (host.js sdkHeaders).
+   expect(loader.apiKey).toBe("sk-test")
+   expect(loader.baseURL).toBe(f.origin)
+-  expect(loader.fetch).toBeUndefined()
++})
++
++test("only streaming Flash Lite chat drops equal assistant reasoning aliases (magpie#7668)", async () => {
++  f = fakeSenseNova()
++  const model = "sensenova-6.8-flash-lite"
++  const assistant = { role: "assistant", content: "", reasoning: "look up", reasoning_content: "look up", reasoning_details: [{ text: "look up" }], tool_calls: [{ id: "call_1", type: "function", function: { name: "lookup", arguments: "{}" } }] }
++  const tool = { role: "tool", tool_call_id: "call_1", content: "2" }
++  let seen
++  f.route("POST /chat/completions", (req) => {
++    expect(req.headers.get("authorization")).toBe("Bearer sk-test")
++    seen = req.json
++    if (seen.stream && seen.model === model && seen.messages[0].role === "assistant" && seen.messages[0].reasoning === "look up" && seen.messages[0].reasoning_content === "look up") {
++      return json({ error: { message: "inference request is invalid" } }, 400)
++    }
++    if (!seen.stream) return json({ choices: [{ message: { content: "2" } }] })
++    return new Response('data: {"choices":[{"delta":{"content":"2"}}]}\n\ndata: [DONE]\n\n', { headers: { "content-type": "text/event-stream" } })
++  })
++  const loader = await (await plugin()).auth.loader(async () => auth)
++  const url = `${loader.baseURL}/chat/completions`
++  const { reasoning, ...single } = assistant
++  for (const [chosen, stream, message, expected, useRequest] of [
++    [model, false, assistant, assistant],
++    ["glm-5.2", true, assistant, assistant],
++    [model, true, { ...assistant, reasoning: "different" }],
++    [model, true, { ...assistant, reasoning: null, reasoning_content: null }],
++    [model, true, { ...assistant, role: "tool" }],
++    [model, true, single, single],
++    [model, true, assistant, single],
++    [model, true, assistant, single, true],
++  ]) {
++    const init = {
++      method: "POST",
++      headers: { authorization: `Bearer ${loader.apiKey}`, "content-type": "application/json" },
++      body: JSON.stringify({ model: chosen, stream, messages: [message, tool] }),
++    }
++    // Magpie passes URL and init. Fetch hooks also accept a Request.
++    const send = loader.fetch ?? fetch
++    const result = useRequest ? await send(new Request(url, init)) : await send(url, init)
++    expect(result.status).toBe(200)
++    expect(seen).toEqual({ model: chosen, stream, messages: [expected ?? message, tool] })
++    if (stream) {
++      expect(result.headers.get("content-type")).toContain("text/event-stream")
++      expect(await result.text()).toBe('data: {"choices":[{"delta":{"content":"2"}}]}\n\ndata: [DONE]\n\n')
++    } else {
++      expect(await result.json()).toEqual({ choices: [{ message: { content: "2" } }] })
++    }
++  }
+ })
+ 
+ test("the renewal lead is where the host reads it", async () => {
+diff --git a/packages/sensenova/index.mjs b/packages/sensenova/index.mjs
+index 6673982..f0e43b9 100644
+--- a/packages/sensenova/index.mjs
++++ b/packages/sensenova/index.mjs
+@@ -629,7 +629,36 @@ export async function SenseNovaAuthPlugin({ client, magpie } = {}, options = {})
+         const auth = await getAuth();
+         const apiKey = await apiKeyOf(auth);
+         if (!apiKey) return {};
+-        return { baseURL, apiKey };
++        return {
++          baseURL,
++          apiKey,
++          async fetch(input, init = {}) {
++            const req = input instanceof Request ? input : null;
++            if (!new URL(req?.url ?? input).pathname.endsWith("/chat/completions")) {
++              return globalThis.fetch(input, init);
++            }
++            const bodyText = init.body === undefined && req ? await req.clone().text() : init.body;
++            let body;
++            try {
++              body = typeof bodyText === "string" ? JSON.parse(bodyText) : null;
++            } catch {}
++            if (body?.model !== "sensenova-6.8-flash-lite" || body.stream !== true || !Array.isArray(body.messages)) {
++              return globalThis.fetch(input, init);
++            }
++            // Flash Lite rejects duplicate assistant reasoning on streamed chat (magpie#7668).
++            let changed = false;
++            for (const message of body.messages) {
++              if (message?.role === "assistant" && typeof message.reasoning === "string" && message.reasoning === message.reasoning_content) {
++                delete message.reasoning;
++                changed = true;
++              }
++            }
++            if (!changed) return globalThis.fetch(input, init);
++            const headers = new Headers(init.headers ?? req?.headers);
++            headers.delete("content-length");
++            return globalThis.fetch(input, { ...init, headers, body: JSON.stringify(body) });
++          },
++        };
+       },
+ 
+       async usage(getAuth) {

@@ -1,0 +1,71 @@
+diff --git a/packages/sensenova/api.test.mjs b/packages/sensenova/api.test.mjs
+index 07ad9b9..bb2ccd2 100644
+--- a/packages/sensenova/api.test.mjs
++++ b/packages/sensenova/api.test.mjs
+@@ -284,3 +284,66 @@ test("a key-only account lists what its key serves, with no plan read (plugins#1
+   expect(poolReads).toBe(0)
+ })
+ 
++
++test("only streaming Flash Lite chat drops equal assistant reasoning aliases (magpie#7668)", async () => {
++  f = fakeSenseNova()
++  const model = "sensenova-6.8-flash-lite"
++  const assistant = { role: "assistant", content: "", reasoning: "look up", reasoning_content: "look up", reasoning_details: [{ text: "look up" }], tool_calls: [{ id: "call_1", type: "function", function: { name: "lookup", arguments: "{}" } }] }
++  const tool = { role: "tool", tool_call_id: "call_1", content: "2" }
++  let seen
++  f.route("POST /chat/completions", (req) => {
++    expect(req.headers.get("authorization")).toBe("Bearer sk-test")
++    seen = req.json
++    if (seen.stream && seen.model === model && seen.messages[0].role === "assistant" && seen.messages[0].reasoning === "look up" && seen.messages[0].reasoning_content === "look up") {
++      return json({ error: { message: "inference request is invalid" } }, 400)
++    }
++    if (!seen.stream) return json({ choices: [{ message: { content: "2" } }] })
++    return new Response('data: {"choices":[{"delta":{"content":"2"}}]}\n\ndata: [DONE]\n\n', { headers: { "content-type": "text/event-stream" } })
++  })
++  const loader = await (await plugin()).auth.loader(async () => auth)
++  const url = `${loader.baseURL}/chat/completions`
++  const { reasoning, ...single } = assistant
++  for (const [chosen, stream, message, expected, useRequest] of [
++    [model, false, assistant, assistant],
++    ["glm-5.2", true, assistant, assistant],
++    [model, true, { ...assistant, reasoning: "different" }],
++    [model, true, { ...assistant, reasoning: null, reasoning_content: null }],
++    [model, true, { ...assistant, role: "tool" }],
++    [model, true, single, single],
++    [model, true, assistant, single],
++    [model, true, assistant, single, true],
++  ]) {
++    const init = {
++      method: "POST",
++      headers: { authorization: `Bearer ${loader.apiKey}`, "content-type": "application/json" },
++      body: JSON.stringify({ model: chosen, stream, messages: [message, tool] }),
++    }
++    // Magpie passes URL and init. Fetch hooks also accept a Request.
++    const send = loader.fetch ?? fetch
++    const result = useRequest ? await send(new Request(url, init)) : await send(url, init)
++    expect(result.status).toBe(200)
++    expect(seen).toEqual({ model: chosen, stream, messages: [expected ?? message, tool] })
++    if (stream) {
++      expect(result.headers.get("content-type")).toContain("text/event-stream")
++      expect(await result.text()).toBe('data: {"choices":[{"delta":{"content":"2"}}]}\n\ndata: [DONE]\n\n')
++    } else {
++      expect(await result.json()).toEqual({ choices: [{ message: { content: "2" } }] })
++    }
++  }
++})
++
++test("draft fetch passes through schema compiler refusal (magpie#3035)", async () => {
++  f = fakeSenseNova()
++  const refusal = { error: { code: "compile_grammar_error", message: "guided_grammar compilation failed" } }
++  f.route("POST /chat/completions", () => json(refusal, 400))
++  const loader = await (await plugin()).auth.loader(async () => auth)
++  const body = { model: "sensenova-6.8-flash-lite", messages: [{ role: "user", content: "hi" }], response_format: { type: "json_schema", json_schema: { name: "result", schema: { type: "object" } } } }
++  const result = await loader.fetch(`${loader.baseURL}/chat/completions`, {
++    method: "POST",
++    headers: { authorization: `Bearer ${loader.apiKey}`, "content-type": "application/json" },
++    body: JSON.stringify(body),
++  })
++  expect(result.status).toBe(400)
++  expect(await result.json()).toEqual(refusal)
++  expect(f.seen.filter((request) => request.path === "/chat/completions").map((request) => request.json)).toEqual([body])
++})
