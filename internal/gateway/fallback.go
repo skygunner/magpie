@@ -116,6 +116,16 @@ type candidate struct {
 	// to it (pinOff): its failure rests nothing, as a test sent to it
 	// writes nothing, and routing goes on leaving it out
 	off bool
+	// everyOne is set on one only the fallbacks every provider goes on
+	// to (settings' Fallback) reached: the routing groups the user built
+	// around the model asked come before it (onlyEveryOnes)
+	everyOne bool
+}
+
+// onlyEveryOnes says nothing in cs is the provider's own nor one of its
+// own fallbacks: none, or only those every provider falls back to.
+func onlyEveryOnes(cs []candidate) bool {
+	return !slices.ContainsFunc(cs, func(c candidate) bool { return !c.everyOne })
 }
 
 // unmasked says a request to the try goes as written: its groups say so,
@@ -161,6 +171,11 @@ type spendHold struct {
 	amount     float64
 	cur        string
 	rate       float64
+	// budget: the provider's budget, not a key's spend cap
+	// (provider_budget.go); flight what requests under way are held at
+	// in it, unread that what it spent can't be read
+	budget, unread bool
+	flight         float64
 }
 
 // spendHeld is how the key k of p is held at the spend cap set on it at
@@ -196,19 +211,17 @@ func keyCapHeld(p provider.Provider, k provider.KeyAccount, model string, now ti
 	return &capHold{cap: h.Cap, used: h.Used, back: h.Back, amount: h.Amount, count: h.Count, unit: h.Unit}
 }
 
-// label names a candidate in a call's record: the provider, and the key
-// when it has several on.
+// label names a candidate in a call's record: the provider, and the
+// account or key when it has several on, as each is shown (AccountShown,
+// KeyShown). Display only: nothing matches on it.
 func (c candidate) label() string {
 	if c.rest == c.p.ID {
 		return c.p.ID
 	}
 	if c.p.Account != nil {
-		return c.p.ID + " (" + c.p.Account.User + ")"
+		return c.p.ID + " (" + c.p.AccountShown(c.p.Account.User) + ")"
 	}
-	if c.p.KeyName != "" {
-		return c.p.ID + " (" + c.p.KeyName + ")"
-	}
-	return c.p.ID + " (" + provider.Mask(c.p.Key) + ")"
+	return c.p.ID + " (" + provider.KeyShown(c.p.KeyName, c.p.Key) + ")"
 }
 
 // restKey is what a candidate rests by: an account by its user, whether
@@ -242,11 +255,14 @@ func (c candidate) restID() string {
 
 // pooled says whether the candidate's subscription, refused for its
 // allowance, is out for its model alone (provider.Allowance.Pooled).
-func (c candidate) pooled(now time.Time) bool {
+func (c candidate) pooled(now time.Time) bool { return c.pooledIn(allowances, now) }
+
+// pooledIn is pooled with the account's windows read through read.
+func (c candidate) pooledIn(read func(string) map[string]provider.Allowance, now time.Time) bool {
 	if c.p.Account == nil {
 		return false
 	}
-	return allowances(c.p.Account.UsageAgent())[c.p.Account.User].Pooled(c.model, provider.SpentShareOf(c.p.Routing), now)
+	return read(c.p.Account.UsageAgent())[c.p.Account.User].Pooled(c.model, provider.SpentShareOf(c.p.Routing), now)
 }
 
 // who is the key or account itself, however many the provider has on: a
@@ -470,6 +486,12 @@ func perKeyEvery(p provider.Provider, model string, from provider.Protocol) (out
 	// period renews: never tried, so the other keys and the fallbacks
 	// take the request (provider/key_spend.go)
 	now := time.Now()
+	// a provider at a budget set on it is used up for routing as a whole
+	// until that period renews, its keys with it: the group's next member
+	// and the fallbacks take the request (provider/budget.go, #1410)
+	if h := budgetHeld(p, now); h != nil {
+		return nil, nil, nil, []candidate{{p: p, model: model, rest: p.ID, capped: h}}
+	}
 	spends := map[int]*capHold{}
 	past := map[int]bool{}
 	on, unlisted, off, noURL := p.KeysFor(model, func(k provider.KeyOn) bool {
@@ -624,7 +646,14 @@ func (s *Server) planPaused(p provider.Provider, model string, from provider.Pro
 		return restLast(out, pl)
 	}
 	seen := map[string]bool{p.ID + "/" + model: true}
-	for _, id := range p.Fallback {
+	// its own fallbacks, then those every provider goes on to; a
+	// fallback's own fallbacks are never followed, so neither list can
+	// lead back to one tried already
+	everyAt := -1
+	for n, id := range provider.Fallbacks(p) {
+		if n == len(p.Fallback) {
+			everyAt = len(out)
+		}
 		if g, ms, ok := provider.FallbackGroup(id); ok {
 			// a routing group: its members as a request to it has them,
 			// in its order, routing and sink, less any model tried
@@ -654,6 +683,11 @@ func (s *Server) planPaused(p provider.Provider, model string, from provider.Pro
 		seen[fp.ID+"/"+fm] = true
 		fp.CapsPassed = p.CapsPassed
 		out = append(out, add(fp, fm, true)...)
+	}
+	if everyAt >= 0 {
+		for i := range out[everyAt:] {
+			out[everyAt+i].everyOne = true
+		}
 	}
 	out, pl.order, pl.left, _ = standInsOut(out, pl.order, pl.left, !p.NoStandIn)
 	return restLast(out, pl)
@@ -1088,6 +1122,23 @@ func capHeld(p, acct provider.Provider, model string, now time.Time) *capHold {
 // would when all are used up; the soonest one is back is the wait.
 func cappedError(model string, ws []Weighed, now time.Time) (string, time.Time) {
 	held, soonest := heldReasons(ws, now)
+	if budgetOnly(ws) {
+		if budgetUnreadOnly(ws) {
+			return fmt.Sprintf("budget unknown: every provider that serves %q has a budget set on it in magpie that can't be checked right now — %s. magpie reads its usage again in a minute; %s", model, strings.Join(held, "; "), budgetAdvice), soonest
+		}
+		return fmt.Sprintf("budget reached: every provider that serves %q has spent a budget set on it in magpie — %s. The spend is magpie's local estimate. magpie uses the provider again once that period renews; %s", model, strings.Join(held, "; "), budgetAdvice), soonest
+	}
+	if slices.ContainsFunc(ws, func(w Weighed) bool { return w.Capped > 0 && w.Budget }) {
+		msg, _ := cappedError(model, slices.DeleteFunc(slices.Clone(ws), func(w Weighed) bool { return w.Budget }), now)
+		var budgets []string
+		for _, w := range ws {
+			if w.Capped > 0 && w.Budget {
+				r, _ := heldReasons([]Weighed{w}, now)
+				budgets = append(budgets, r...)
+			}
+		}
+		return msg + "; and " + strings.Join(budgets, "; ") + " (to use it, " + budgetAdvice + ")", soonest
+	}
 	if spendOnly(ws) {
 		again := "once that period renews"
 		if soonest.IsZero() {
@@ -1125,7 +1176,7 @@ func cappedError(model string, ws []Weighed, now time.Time) (string, time.Time) 
 // not because they are held too (#2517).
 func checkpointCappedError(model string, cp checkpointWriter, ws []Weighed, now time.Time) (string, time.Time) {
 	held, soonest := heldReasons(ws, now)
-	return fmt.Sprintf("usage limit reached on the one account this conversation can go to — %s. The conversation was compacted natively by %s, and only that key or account can read the compaction it sealed, so magpie doesn't send it to another account that serves %q, which would refuse it; the routing mode and how conversations stay don't change that. magpie uses it again once that window renews; %s, or start a new conversation", strings.Join(held, "; "), cp.Who, model, heldAdvice(ws)), soonest
+	return fmt.Sprintf("usage limit reached on the one account this conversation can go to — %s. The conversation was compacted natively by %s, and only that key or account can read the compaction it sealed, so magpie doesn't send it to another account that serves %q, which would refuse it; the routing mode and how conversations stay don't change that. magpie uses it again once that window renews; %s, or start a new conversation", strings.Join(held, "; "), provider.RestShown(cp.Who), model, heldAdvice(ws)), soonest
 }
 
 // heldReasons is what holds each account of ws held at a share, and the
@@ -1137,12 +1188,12 @@ func heldReasons(ws []Weighed, now time.Time) ([]string, time.Time) {
 		if w.Capped == 0 {
 			continue
 		}
-		s := fmt.Sprintf("%s (%s) is at %.0f%% of a usage window, past its %d%% cap", w.Name, w.Who, w.Used, w.Capped)
+		s := fmt.Sprintf("%s (%s) is at %.0f%% of a usage window, past its %d%% cap", w.Name, w.shown(), w.Used, w.Capped)
 		if w.CapTurn > 0 && w.Used < float64(w.Capped) {
-			s = fmt.Sprintf("%s (%s) is at %.0f%% of a usage window, and its next turn would take it past its %d%% cap: %s", w.Name, w.Who, w.Used, w.Capped, capTurnWhy(w.CapTurn, w.CapAhead))
+			s = fmt.Sprintf("%s (%s) is at %.0f%% of a usage window, and its next turn would take it past its %d%% cap: %s", w.Name, w.shown(), w.Used, w.Capped, capTurnWhy(w.CapTurn, w.CapAhead))
 		}
 		if w.CapAmount > 0 {
-			s = fmt.Sprintf("%s (%s) has used %s %s of a usage window, past its cap of %s", w.Name, w.Who, amountText(w.CapCount), w.CapUnit, amountText(w.CapAmount))
+			s = fmt.Sprintf("%s (%s) has used %s %s of a usage window, past its cap of %s", w.Name, w.shown(), amountText(w.CapCount), w.CapUnit, amountText(w.CapAmount))
 		}
 		if w.SpendCap > 0 {
 			capText, spentText := usd(w.SpendCap), usd(w.Spent)
@@ -1152,16 +1203,19 @@ func heldReasons(ws []Weighed, now time.Time) ([]string, time.Time) {
 					spentText = moneyIn(w.Spent*w.SpendRate, "cny")
 				}
 			}
-			s = fmt.Sprintf("%s (%s) has spent %s of the %s spend cap set on it %s, as magpie's usage prices its calls", w.Name, w.Who, spentText, capText, spendPeriod(w.SpendPeriod, w.SpendSince, now))
+			s = fmt.Sprintf("%s (%s) has spent %s of the %s spend cap set on it %s, as magpie's usage prices its calls", w.Name, w.shown(), spentText, capText, spendPeriod(w.SpendPeriod, w.SpendSince, now))
+			if w.Budget {
+				s = budgetReason(w)
+			}
 		}
 		if w.NoCredits {
-			s = fmt.Sprintf("%s (%s) has used up a usage window and is set not to spend its credits", w.Name, w.Who)
+			s = fmt.Sprintf("%s (%s) has used up a usage window and is set not to spend its credits", w.Name, w.shown())
 			if w.ExtraUsage {
-				s = fmt.Sprintf("%s (%s) has used up a usage window and is set not to spend extra usage", w.Name, w.Who)
+				s = fmt.Sprintf("%s (%s) has used up a usage window and is set not to spend extra usage", w.Name, w.shown())
 			}
 		}
 		if w.Unread != "" {
-			s = fmt.Sprintf("%s (%s) is held, as %s and its provider is set to check usage near the cap", w.Name, w.Who, w.Unread)
+			s = fmt.Sprintf("%s (%s) is held, as %s and its provider is set to check usage near the cap", w.Name, w.shown(), w.Unread)
 		}
 		if w.CapBack != nil {
 			s += ", until " + heldClock(*w.CapBack, now)
@@ -1320,6 +1374,12 @@ func checkpointCappedRecord(ws []Weighed) string {
 // cappedRecord is the call's record of the same refusal as cappedError,
 // told apart the same way.
 func cappedRecord(ws []Weighed) string {
+	if budgetOnly(ws) {
+		if budgetUnreadOnly(ws) {
+			return "every provider at a budget that can't be checked"
+		}
+		return "every provider at its budget"
+	}
 	if spendOnly(ws) {
 		return "every key at its spend cap"
 	}
@@ -1386,6 +1446,7 @@ func barredOf(cs []candidate, q provider.Provider, fallback bool, from provider.
 			if sp := h.spend; sp != nil {
 				w.SpendCap, w.Spent, w.SpendPeriod = sp.usd, sp.spent, sp.period
 				w.SpendAmount, w.SpendCur, w.SpendRate = sp.amount, sp.cur, sp.rate
+				w.Budget, w.BudgetUnread, w.SpendFlight = sp.budget, sp.unread, sp.flight
 				if sp.period == provider.SpendTotal {
 					w.SpendSince = &sp.since
 				}
@@ -2162,6 +2223,34 @@ func shapeRefused(status int, body []byte) bool {
 	body = wordsOf(body)
 	return (status == 400 || status == 422) && (shapeWords.Match(body) || refusedParameterList(raw) || unsaidWords.Match(body) || customToolRefusal.Match(body) || zhipuImageRefusal.Match(body) || wrongEndpoint(status, body) || upstreamFailedWords.Match(body) || reasoningBackRefused(body) || signatureRefused.Match(body)) &&
 		!quotaWords.Match(body) && !creditWords.Match(body) && !unservedWords.Match(body) && !refusedWords.Match(body)
+}
+
+// shapeToldHeader carries, from forward through keepRetry to the routing
+// loop, that a plugin said its error was over something it alone can't
+// send on (provider.ShapeRefusedHeader): the next member is asked, as for
+// shapeRefused, and the plugin doesn't rest.
+const shapeToldHeader = "X-Magpie-Shape-Told"
+
+// notePluginShape takes provider.ShapeRefusedHeader off a reply, and
+// keeps it as shapeToldHeader only when p is a plugin and the reply a 400
+// or 422: a vendor, a relay or another magpie saying so is not taken at
+// its word, and neither is a note of magpie's own it sent.
+func notePluginShape(p provider.Provider, res *http.Response) {
+	if res == nil || res.Header == nil {
+		return
+	}
+	said := strings.TrimSpace(res.Header.Get(provider.ShapeRefusedHeader)) == "1"
+	res.Header.Del(provider.ShapeRefusedHeader)
+	res.Header.Del(shapeToldHeader)
+	if said && p.IsPlugin() && (res.StatusCode == http.StatusBadRequest || res.StatusCode == http.StatusUnprocessableEntity) {
+		res.Header.Set(shapeToldHeader, "1")
+	}
+}
+
+// pluginShapeRefused says a try's error was a plugin's word that another
+// member may take the request (notePluginShape).
+func pluginShapeRefused(status int, header http.Header) bool {
+	return (status == http.StatusBadRequest || status == http.StatusUnprocessableEntity) && header.Get(shapeToldHeader) != ""
 }
 
 // regionWords are how a vendor says it doesn't serve where the request
@@ -3304,7 +3393,7 @@ func (h *holdWriter) pass() {
 	}
 	dst := h.w.Header()
 	for k, v := range h.header {
-		if k != resetsHeader && k != refusedHeader && k != zdrHeader && k != answeredThereHeader && k != keyLimitThereHeader && k != namedStatusHeader { // magpie's own notes, for restAfter and settle
+		if k != resetsHeader && k != refusedHeader && k != zdrHeader && k != shapeToldHeader && k != answeredThereHeader && k != keyLimitThereHeader && k != namedStatusHeader { // magpie's own notes, for restAfter and settle
 			dst[k] = v
 		}
 	}
@@ -3891,7 +3980,7 @@ func (h *holdWriter) keepAlive() {
 		}
 		dst := h.w.Header()
 		for k, v := range src {
-			if k != resetsHeader && k != refusedHeader && k != zdrHeader && k != answeredThereHeader && k != keyLimitThereHeader && k != namedStatusHeader && k != "Content-Length" {
+			if k != resetsHeader && k != refusedHeader && k != zdrHeader && k != shapeToldHeader && k != answeredThereHeader && k != keyLimitThereHeader && k != namedStatusHeader && k != "Content-Length" {
 				dst[k] = slices.Clone(v)
 			}
 		}
@@ -5501,8 +5590,42 @@ func streamStatus(msg string) int {
 // sends one a test (tmr11235 on X: a plugin testing an account before it
 // is turned on). offOK is false for a caller held to limits (keyHolds,
 // accountHolds), which is told no rather than reaching it.
-func pinTo(raw string, cands []candidate, pl planned, from provider.Protocol, offOK bool) ([]candidate, planned, int, string) {
+//
+// sc is what the caller may be told and use (pinScopeOf): an account it
+// may not be told of is said as the request named it, and left out of the
+// list of those there are; one it may not use is answered as no such
+// account, so naming one finds out nothing of it. nil is everything.
+func pinTo(raw string, cands []candidate, pl planned, from provider.Protocol, offOK bool, sc *pinScope) ([]candidate, planned, int, string) {
 	want := pinnedName(raw)
+	told, uses := sc.told, sc.uses
+	name := func(w Weighed) string {
+		if told(w) {
+			return w.shown()
+		}
+		return strconv.Quote(want)
+	}
+	// notFound is the answer for no such account, naming those the caller
+	// may be told of: also the one for an account it may not be told of,
+	// so a held key learns nothing of one by naming it
+	notFound := func() string {
+		// each as the header takes it, with the name the user gave it beside
+		var have, said []string
+		for _, w := range append(slices.Clone(pl.order), pl.left...) {
+			if (w.Kind == "account" || w.Kind == "key") && w.Who != "" && told(w) && !slices.Contains(have, w.Who) {
+				have = append(have, w.Who)
+				s := w.Who
+				if n := w.shown(); n != w.Who {
+					s += " (" + n + ")"
+				}
+				said = append(said, s)
+			}
+		}
+		msg := fmt.Sprintf("%s: no account %q serves this model", AccountHeader, want)
+		if len(said) > 0 {
+			msg += "; its accounts are " + strings.Join(said, ", ")
+		}
+		return msg
+	}
 	// by its stable id too, as AccountsPath lists it: "<provider>/<id>",
 	// or the id alone; a key so, whatever it is named
 	targets := pinTargets(want, append(slices.Clone(pl.order), pl.left...))
@@ -5521,7 +5644,11 @@ func pinTo(raw string, cands []candidate, pl planned, from provider.Protocol, of
 			r, ok = restOf(c.restID())
 		}
 		if ok {
-			rests = append(rests, fmt.Sprintf("%s rests until %s (%s)", c.label(), r.Until.Format(time.RFC3339), r.Why))
+			if told(pl.order[i]) {
+				rests = append(rests, fmt.Sprintf("%s rests until %s (%s)", c.label(), r.Until.Format(time.RFC3339), r.Why))
+			} else {
+				rests = append(rests, fmt.Sprintf("%q rests until %s", want, r.Until.Format(time.RFC3339)))
+			}
 			continue
 		}
 		out, order = append(out, c), append(order, pl.order[i])
@@ -5537,45 +5664,41 @@ func pinTo(raw string, cands []candidate, pl planned, from provider.Protocol, of
 	// the plan's wording sent a user to the vendor's plan for a list
 	// magpie kept (#8603)
 	localList := func(w Weighed) string {
-		return fmt.Sprintf("%s: %s's own list of models in magpie leaves out %s. Add it in Providers → the account's Models, or with magpie provider account-models %s", AccountHeader, w.Who, w.Model, w.Provider)
+		return fmt.Sprintf("%s: %s's own list of models in magpie leaves out %s. Add it in Providers → the account's Models, or with magpie provider account-models %s", AccountHeader, name(w), w.Model, w.Provider)
 	}
 	for _, w := range pl.left {
 		if !match(w, nil) {
 			continue
 		}
 		switch {
+		case !uses(w):
+			return nil, pl, http.StatusNotFound, notFound()
 		case w.Held:
-			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: the gateway key may not use %s's account", AccountHeader, w.Who)
-		case w.Capped > 0:
+			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: the gateway key may not use %s's account", AccountHeader, name(w))
+		case w.Capped > 0 && told(w):
 			msg, _ := cappedError(w.Model, []Weighed{w}, time.Now())
 			return nil, pl, http.StatusTooManyRequests, AccountHeader + ": " + msg + "; no other account is tried in its place"
+		case w.Capped > 0:
+			return nil, pl, http.StatusTooManyRequests, fmt.Sprintf("%s: %s is past the cap magpie sets on it; no other account is tried in its place", AccountHeader, name(w))
 		case w.Barred:
 			return nil, pl, http.StatusBadRequest, localList(w)
 		default:
-			return nil, pl, http.StatusBadRequest, fmt.Sprintf("%s: %s's plan doesn't list %s", AccountHeader, w.Who, w.Model)
+			return nil, pl, http.StatusBadRequest, fmt.Sprintf("%s: %s's plan doesn't list %s", AccountHeader, name(w), w.Model)
 		}
 	}
 	if c, w, found := pinOff(raw, want, targets, cands, pl, from); found {
 		switch {
+		case !uses(w):
+			return nil, pl, http.StatusNotFound, notFound()
 		case !offOK:
-			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: %s is turned off in magpie, and a gateway key held to limits doesn't send to an account that is off", AccountHeader, w.Who)
+			return nil, pl, http.StatusForbidden, fmt.Sprintf("%s: %s is turned off in magpie, and a gateway key held to limits doesn't send to an account that is off", AccountHeader, name(w))
 		case w.Unlisted:
 			return nil, pl, http.StatusBadRequest, localList(w)
 		}
 		w.Unlisted = false
 		return []candidate{c}, planned{order: []Weighed{w}}, 0, ""
 	}
-	var have []string
-	for _, w := range append(slices.Clone(pl.order), pl.left...) {
-		if (w.Kind == "account" || w.Kind == "key") && w.Who != "" && !slices.Contains(have, w.Who) {
-			have = append(have, w.Who)
-		}
-	}
-	msg := fmt.Sprintf("%s: no account %q serves this model", AccountHeader, want)
-	if len(have) > 0 {
-		msg += "; its accounts are " + strings.Join(have, ", ")
-	}
-	return nil, pl, http.StatusNotFound, msg
+	return nil, pl, http.StatusNotFound, notFound()
 }
 
 // pinnedName is the account AccountHeader names, raw as the request sent

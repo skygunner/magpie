@@ -170,6 +170,7 @@ type Provider struct {
 	Name    string   `json:"name"`
 	NPM     string   `json:"npm"`
 	API     string   `json:"api"`
+	Website string   `json:"website,omitempty"`
 	Methods []Method `json:"methods"`
 	// Icon is the picture the plugin gives the provider, as it said it:
 	// an https URL or a data:image URI (internal/provider keeps it)
@@ -217,11 +218,18 @@ type Provider struct {
 	// tool_addition blocks. Its config hook set deferredTools on it. A
 	// plugin that doesn't say so is sent them declared (#7350): a plugin
 	// that writes the tools into its vendor's prompt reads none of them.
-	DeferredTools bool    `json:"deferredTools,omitempty"`
-	SignedIn      bool    `json:"signedIn"`
-	AuthType      string  `json:"authType"`
-	AccountID     string  `json:"accountId"`
-	Models        []Model `json:"models"`
+	DeferredTools bool `json:"deferredTools,omitempty"`
+	// Passthrough says the provider's upstream wants the agent's request
+	// as the agent sent it: its config hook set passthrough on it. A
+	// request relayed in the agent's own API reaches the plugin's fetch
+	// with the agent's bytes (the model alone named as the plugin knows
+	// it), its path's query and its headers, none of magpie's changes;
+	// the reply goes back as it came (gateway/plugin_as_sent.go).
+	Passthrough bool    `json:"passthrough,omitempty"`
+	SignedIn    bool    `json:"signedIn"`
+	AuthType    string  `json:"authType"`
+	AccountID   string  `json:"accountId"`
+	Models      []Model `json:"models"`
 	// ListKept says Models are the last good list, kept because this
 	// answer fell back (keepListed). The relist loop asks soon once, then
 	// leaves a plugin that keeps falling back on its normal interval.
@@ -1857,19 +1865,24 @@ type Usage struct {
 
 // UsageAction is a button a plugin's usage card shows: ID is what the
 // plugin is asked to run, Label what the button says, and Confirm, when
-// set, the question the user answers before it runs.
+// set, the question the user answers before it runs. Labels and Confirms
+// are the same words in the window's other languages, by language code.
 type UsageAction struct {
-	ID      string `json:"id"`
-	Label   string `json:"label"`
-	Confirm string `json:"confirm,omitempty"`
+	ID       string            `json:"id"`
+	Label    string            `json:"label"`
+	Confirm  string            `json:"confirm,omitempty"`
+	Labels   map[string]string `json:"labels,omitempty"`
+	Confirms map[string]string `json:"confirms,omitempty"`
 }
 
 // ActionResult is what came of a card action: Message is the plugin's
-// word on it, URL an https page to open in the browser after the click
-// (the vendor's own, for what magpie doesn't do).
+// word on it (Messages the same in other languages), URL an https page
+// to open in the browser after the click (the vendor's own, for what
+// magpie doesn't do).
 type ActionResult struct {
-	Message string `json:"message"`
-	URL     string `json:"url"`
+	Message  string            `json:"message"`
+	Messages map[string]string `json:"messages,omitempty"`
+	URL      string            `json:"url"`
 }
 
 // AccountAction runs the card action id for provider's account, as the
