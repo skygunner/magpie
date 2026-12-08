@@ -1,0 +1,28 @@
+== branch
+fix/queue-model-rest-rebase
+== head
+f6e1a41153928981e3928657682323c1f32930e8
+== status
+MM internal/gateway/fallback.go
+AM internal/gateway/queued_rest_test.go
+MM internal/gateway/routing.go
+== worktrees
+/mnt/ssassd/Projects/magpie-fix                             f6e1a4115 [fix/queue-model-rest-rebase]
+/home/vincenty/.cache/magpie-worktrees/0.1.5171-p1          f8a42488c [heads/candidate/0.1.5171-p1]
+/home/vincenty/.cache/magpie-worktrees/0.1.5828-p1          05d1065f0 [candidate/0.1.5828-p1]
+/home/vincenty/.cache/magpie-worktrees/0.1.5828-record      7e2a096ca [record/0.1.5828-p1]
+/home/vincenty/.cache/magpie-worktrees/0.1.5962-p1          1606a5f40 [candidate/0.1.5962-p1]
+/mnt/ssassd/Projects/magpie-raccoon-hermes-reasoning-replay 827ff42e2 [fix/raccoon-hermes-reasoning-replay]
+/mnt/ssassd/Projects/magpie-slow-start-hour                 7084b25f2 [fix/slow-start-hour]
+/tmp/magpie-chat-carry-1126                                 f4abd987e [fix/chat-reasoning-carry-id] prunable
+/tmp/magpie-nightly-chat-1126                               0e00ea4ef [integrate/chat-carry-1126] prunable
+/tmp/mp-temp-prod                                           c76f1f69e [integrate/openai-temp] prunable
+/tmp/mp-temp-up                                             8ee26c723 [fix/openai-reasoning-temperature] prunable
+/tmp/mp4984                                                 f6e1a4115 [integrate/4984] prunable
+== unstaged-diff-sha256
+097731f6dd19d8eb4a370c266f2e091c0ccf40c0b247594a261c18a28074d42d
+== staged-diff-sha256
+e57e95ae27440b7c5c27b61aacea39246da636235a3c21016baa35e764b7ed2e
+
+== notes
+A foreign worktree candidate/0.1.5962-p1 appeared during this round (head advanced 6a20608e7 -> 1606a5f40 during the round); it belongs to another session and was left untouched.
