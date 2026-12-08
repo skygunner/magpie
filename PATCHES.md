@@ -13,11 +13,25 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Production is **0.1.5295-p3**, upstream v0.1.5295, image source
-  `519a40c72b3d51d4dd8f8833f5312ab0df5b06f1`. Docker Hub tags `0.1.5295-p3` and `latest` serve
-  the accepted image. The owner approved the Devin catalog change and
-  shortened observation after live HTTPS inference and health checks.
-  [Integration and deployment evidence](docs/fork/evidence/2026-12-01-5295/README.md).
+- Production is **0.1.5828-p1**, upstream v0.1.5828, image source
+  `05d1065f0a4b89f4a97353ddc04060be4aa63305`. The deployment passed catalog parity,
+  real HTTPS inference and 46 minutes of observation.
+  [Integration and deployment evidence](docs/fork/evidence/2026-12-06-5828/README.md).
+
+## Changes in v0.1.5962-p1 (candidate)
+
+Pinned upstream `fe75e9dea` (tag v0.1.5962); 266 upstream commits over
+production 0.1.5828-p1. Two conflicts resolved to keep both sides: the
+routing client shares a fresh route lookup (#3624) against upstream's
+sub-path relative API URLs, and the gateway-routing subsystem page keeps
+the fork's patch notes beside upstream's updated #8664 wording. All
+twelve retained patches are still necessary — none absorbed in this
+range. Upstream's new overload rest (`restOverload`) shares `slowRun`
+with the slow-start map, so the fork's struct now carries both `at`
+(upstream's last overload seen) and `until` (the fork's slow-rest end);
+its ladder and first-timeout cooldown are unchanged. Targeted gateway
+regressions (105), the touched browser fixtures, Linux nogui build/vet
+and 83 deployment tests pass.
 
 ## Changes in v0.1.4335-p1 (candidate)
 

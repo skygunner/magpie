@@ -115,7 +115,9 @@ func (p Provider) listed() []catalog.Model {
 		if p.synthetic() {
 			catalog.KeepListedLevels(out, live)
 		}
-		return catalog.Named(p.foldEffortVariants(out))
+		// out is Decorate's own, and foldEffortVariants gives it or a
+		// list of its own back: named where it lies
+		return catalog.NamedOwned(p.foldEffortVariants(out))
 	}
 	if p.IsAzure() {
 		// an Azure resource serves its deployments alone, named as the
@@ -126,7 +128,9 @@ func (p Provider) listed() []catalog.Model {
 		if p.ID == "devin" { // with the variants the user picked
 			return withDevinContexts(devinCollapse(known, nil, p.Models))
 		}
-		return known
+		// named as a fetched list is: Codex's "GPT-6.2-Sol" as OpenAI
+		// names it, a plugin's bare ids by the model's name
+		return catalog.Named(known)
 	}
 	if p.defaultPlanCatalog() != "" {
 		if ms := p.planModels(nil); len(ms) > 0 {
@@ -2021,7 +2025,7 @@ func (p Provider) ExposedOf(avail []catalog.Model) []catalog.Model {
 		if !p.IsAzure() {
 			// Available has already named the listed models. Reserve their
 			// names and ids without refilling ones it left as ids.
-			unlisted = catalog.Named(unlisted, avail...)
+			unlisted = catalog.NamedOwned(unlisted, avail...)
 		}
 		for _, m := range unlisted {
 			byID[m.ID] = m
@@ -4146,6 +4150,7 @@ func groupsKeeping(entries []Entry) map[string][]Group {
 		return nil
 	}
 	out := map[string][]Group{}
+	find := entriesBy(entries)
 	for _, g := range groupsIn(entries) {
 		if !g.Unlists || g.Hidden || g.Disabled {
 			continue
@@ -4155,8 +4160,20 @@ func groupsKeeping(entries []Entry) map[string][]Group {
 				continue
 			}
 			model, _ := memberEffortIn(entries, id)
-			if p, m, ok := resolveIn(entries, model); ok && !slices.ContainsFunc(out[p.ID+"/"+m], func(o Group) bool { return o.ID == g.ID }) {
-				out[p.ID+"/"+m] = append(out[p.ID+"/"+m], g)
+			var key string
+			var ok bool
+			if pid, mod, hasSlash := strings.Cut(model, "/"); hasSlash {
+				if j := find(pid, mod); j >= 0 && entries[j].ID == model {
+					key, ok = entries[j].ID, true
+				}
+			}
+			if !ok {
+				if p, m, rok := resolveIn(entries, model); rok {
+					key, ok = p.ID+"/"+m, true
+				}
+			}
+			if ok && !slices.ContainsFunc(out[key], func(o Group) bool { return o.ID == g.ID }) {
+				out[key] = append(out[key], g)
 			}
 		}
 	}
@@ -4335,7 +4352,7 @@ func heldOffEntries() []Entry {
 // entriesOf is the catalog of the providers of, less the models off reports.
 func entriesOf(of func(Provider) bool, off func(pid, model string) bool) []Entry {
 	var out []Entry
-	s := settings.Load()
+	s := settings.Shared()
 	gone := retiredNow() // its vendor said it is retired (retired.go)
 	for _, p := range All() {
 		if !of(p) || p.DecideOnly() { // a dedicated decision API only routes

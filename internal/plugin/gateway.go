@@ -254,12 +254,14 @@ func GatewayBegin(ctx context.Context, body []byte, info GatewayContext) *Gatewa
 	if !HasGateway() {
 		return nil
 	}
-	// The whole run is bounded by the hooks' budget and a second; starting
-	// the host within it by the eleven seconds it always had. With the
-	// default budget (at most 10s) the two are one deadline, as before.
-	total, cancel := context.WithTimeout(ctx, gatewayWait())
-	defer cancel()
-	start, cancelStart := context.WithTimeout(total, gatewayStart)
+	// Starting the host (or waiting for one starting) is bounded by the
+	// eleven seconds it always had, and the hooks' RPC then by their budget
+	// and a second. The RPC's wait starts once the host has started: the
+	// host's chain counts its budget from when it has the request, so a
+	// wait that counted the start too gave up while the chain still had
+	// time, and a first request after a slow start lost every hook's
+	// change, the ones done in time too (#7379).
+	start, cancelStart := context.WithTimeout(ctx, gatewayStart)
 	defer cancelStart()
 	checkList()
 	// Provider discovery may already be starting the shared host. Wait within
@@ -276,13 +278,22 @@ func GatewayBegin(ctx context.Context, body []byte, info GatewayContext) *Gatewa
 	if err != nil || start.Err() != nil {
 		return nil
 	}
+	total, cancel := context.WithTimeout(ctx, gatewayWait())
+	defer cancel()
 	var out struct {
 		ID        string          `json:"id"`
 		Token     string          `json:"token"`
 		Unchanged bool            `json:"unchanged"`
 		Body      json.RawMessage `json:"body"`
 	}
-	err = h.call(total, "gatewayRequest", map[string]any{"operation": "begin", "body": json.RawMessage(body), "context": info}, &out)
+	params := newParams(len(body))
+	if !params.raw("body", body) {
+		return nil
+	}
+	line, err := params.with(map[string]any{"operation": "begin", "context": info})
+	if err == nil {
+		err = h.call(total, "gatewayRequest", line, &out)
+	}
 	if err != nil || out.ID == "" || out.Token == "" {
 		return nil
 	}
@@ -316,13 +327,23 @@ func (r *GatewayRun) Finish(ctx context.Context, reply json.RawMessage, success 
 	}
 	r.finished, r.closed = true, true
 	r.mu.Unlock()
-	if !json.Valid(reply) {
-		reply = json.RawMessage("null")
+	// the reply and request are compacted into the call's params here,
+	// which is the copy the call needs of the caller's bytes
+	size := len(reply)
+	if len(request) != 0 {
+		size += len(request[0])
+	}
+	b := newParams(size)
+	if len(reply) == 0 || !b.raw("reply", reply) {
+		b.raw("reply", []byte("null"))
 		success = false
 	}
-	params := map[string]any{"operation": "finish", "id": r.id, "token": r.token, "reply": append(json.RawMessage(nil), reply...), "success": success}
-	if len(request) != 0 && json.Valid(request[0]) {
-		params["request"] = append(json.RawMessage(nil), request[0]...)
+	if len(request) != 0 && len(request[0]) != 0 {
+		b.raw("request", request[0])
+	}
+	params, err := b.with(map[string]any{"operation": "finish", "id": r.id, "token": r.token, "success": success})
+	if err != nil {
+		return
 	}
 	wait := gatewayWait()
 	go func() {
@@ -364,16 +385,15 @@ type SignInEvent struct {
 
 // GatewaySignIn hands ev to every request hook's onSignIn, without waiting
 // for them: the host is started if it isn't, within the request hooks'
-// eleven seconds, and the hooks have their budget. Nothing is done for a
-// user with no hooks.
+// eleven seconds, and the hooks then have their budget, as in GatewayBegin.
+// Nothing is done for a user with no hooks.
 func GatewaySignIn(ctx context.Context, ev SignInEvent) {
 	if !HasGateway() {
 		return
 	}
 	total := gatewayWait()
 	go func() {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), total)
-		defer cancel()
+		ctx := context.WithoutCancel(ctx)
 		start, cancelStart := context.WithTimeout(ctx, gatewayStart)
 		defer cancelStart()
 		checkList()
@@ -385,6 +405,8 @@ func GatewaySignIn(ctx context.Context, ev SignInEvent) {
 		if err != nil {
 			return
 		}
+		ctx, cancel := context.WithTimeout(ctx, total)
+		defer cancel()
 		_ = h.call(ctx, "gatewayRequest", map[string]any{"operation": "signIn", "event": ev}, nil)
 	}()
 }
