@@ -1,0 +1,4 @@
+commit: d7cf08039f1e6831087cae2eb240908d265bdb9d
+parent: 81198fa3496c196f8223ea9976aaceebb8af836f
+subject: gateway: fail over on a tools-count limit, however a vendor words it (#3794)
+author: skygunner <84759+skygunner@users.noreply.github.com>

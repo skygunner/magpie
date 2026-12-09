@@ -1,0 +1,17 @@
+=== RUN   TestGroupFailsOverAToolCountLimit
+=== RUN   TestGroupFailsOverAToolCountLimit/kilo/false
+2026/12/09 23:06:48 gateway: other's call to group/solo on plan failed: 400 after 2ms: Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128.
+=== RUN   TestGroupFailsOverAToolCountLimit/kilo/true
+=== RUN   TestGroupFailsOverAToolCountLimit/fortytwo/false
+2026/12/09 23:06:48 gateway: other's call to group/solo on plan failed: 400 after 3ms: Plan: FortyTwo: 'tools' must be an array of 1 to 256 tools.
+=== RUN   TestGroupFailsOverAToolCountLimit/fortytwo/true
+--- PASS: TestGroupFailsOverAToolCountLimit (0.20s)
+    --- PASS: TestGroupFailsOverAToolCountLimit/kilo/false (0.06s)
+    --- PASS: TestGroupFailsOverAToolCountLimit/kilo/true (0.04s)
+    --- PASS: TestGroupFailsOverAToolCountLimit/fortytwo/false (0.05s)
+    --- PASS: TestGroupFailsOverAToolCountLimit/fortytwo/true (0.04s)
+=== RUN   TestToolCountRefusalIsNarrow
+--- PASS: TestToolCountRefusalIsNarrow (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/gateway	0.244s
+green-rc=0

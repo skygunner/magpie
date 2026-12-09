@@ -1,0 +1,6 @@
+{
+  "branch": "fix/3794-kilo-tools-count-fallback",
+  "head": "d7cf08039f1e6831087cae2eb240908d265bdb9d",
+  "previous_head": "9033b1adf917da9cb79dec533f81879f8c1f4ead",
+  "upstream": "81198fa3496c196f8223ea9976aaceebb8af836f"
+}

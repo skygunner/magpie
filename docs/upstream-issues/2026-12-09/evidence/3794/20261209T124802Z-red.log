@@ -1,0 +1,26 @@
+=== RUN   TestGroupFailsOverAToolCountLimit
+=== RUN   TestGroupFailsOverAToolCountLimit/kilo/false
+2026/12/09 23:06:54 gateway: other's call to group/g on plan failed: 400 after 4ms: Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128.
+    tool_count_fallback_test.go:66: request 1: 400 {"error":{"message":"Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128. (HTTP 400, invalid_request_error)","type":"invalid_request_error"}} (calls 1/0)
+=== RUN   TestGroupFailsOverAToolCountLimit/kilo/true
+    tool_count_fallback_test.go:66: request 1: 400 {"error":{"message":"Plan: Kilo Gateway: Invalid value for 'tools': maximum number of items is 128. (HTTP 400, invalid_request_error)","type":"invalid_request_error"}} (calls 1/0)
+=== RUN   TestGroupFailsOverAToolCountLimit/fortytwo/false
+2026/12/09 23:06:54 gateway: other's call to group/g on plan failed: 400 after 4ms: Plan: FortyTwo: 'tools' must be an array of 1 to 256 tools.
+    tool_count_fallback_test.go:66: request 1: 400 {"error":{"code":"invalid_request","message":"Plan: FortyTwo: 'tools' must be an array of 1 to 256 tools. (HTTP 400, invalid_request)","param":"tools","type":"invalid_request_error"}} (calls 1/0)
+=== RUN   TestGroupFailsOverAToolCountLimit/fortytwo/true
+    tool_count_fallback_test.go:66: request 1: 400 {"error":{"code":"invalid_request","message":"Plan: FortyTwo: 'tools' must be an array of 1 to 256 tools. (HTTP 400, invalid_request)","param":"tools","type":"invalid_request_error"}} (calls 1/0)
+--- FAIL: TestGroupFailsOverAToolCountLimit (0.13s)
+    --- FAIL: TestGroupFailsOverAToolCountLimit/kilo/false (0.03s)
+    --- FAIL: TestGroupFailsOverAToolCountLimit/kilo/true (0.03s)
+    --- FAIL: TestGroupFailsOverAToolCountLimit/fortytwo/false (0.04s)
+    --- FAIL: TestGroupFailsOverAToolCountLimit/fortytwo/true (0.03s)
+=== RUN   TestToolCountRefusalIsNarrow
+    tool_count_fallback_test.go:99: tool count refusal at 400 was terminal: {"error":{"message":"Kilo Gateway: Invalid value for 'tools': maximum number of items is 128.","type":"invalid_request_error"}}
+    tool_count_fallback_test.go:99: tool count refusal at 422 was terminal: {"error":{"message":"Kilo Gateway: Invalid value for 'tools': maximum number of items is 128.","type":"invalid_request_error"}}
+    tool_count_fallback_test.go:99: tool count refusal at 400 was terminal: {"error":{"code":"invalid_request","message":"FortyTwo: 'tools' must be an array of 1 to 256 tools.","param":"tools","type":"invalid_request_error"}}
+    tool_count_fallback_test.go:99: tool count refusal at 422 was terminal: {"error":{"code":"invalid_request","message":"FortyTwo: 'tools' must be an array of 1 to 256 tools.","param":"tools","type":"invalid_request_error"}}
+--- FAIL: TestToolCountRefusalIsNarrow (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.168s
+FAIL
+red-rc=1
