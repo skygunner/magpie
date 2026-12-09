@@ -35,6 +35,26 @@ All retained patches were reviewed against the pinned tag and remain
 necessary; #7864 stays absorbed (upstream f4c71833a is in v0.1.6054 and the
 fork's Chat regression still passes). Prior suspensions are unchanged.
 
+Test attribution for this round (workstation, Playwright 1.60 / webkit-2287):
+`view-open-wheel.test.cjs` passes 162/162 on both engines, including the
+`webkit routing opened-again unheard de 1000px` case that blocked the 5962
+candidate; that blocker does not reproduce here. `routing-deciding.test.cjs`
+fails its "each route once" assertion (10/40, both engines, all languages)
+because #3623's retained Usage detail refreshes the route on every open
+(`routeOf(id, t, true)` in `usage/page.js`); production 0.1.5828-p1 fails the
+same test identically and pristine v0.1.6054 passes it, so this is a retained
+patch's deliberate freshness against upstream's dedup expectation, not a
+merge regression, and the fork behavior is kept unchanged. The
+`usage-ledger-detail` webkit scroll-restore subtests (en, zh) fail identically
+on the candidate, production source and pristine upstream in this browser
+environment; chromium passes, including the new proxy-mount regression. The
+short Go suite's failing set is a subset of pristine v0.1.6054's on this host
+(agent/cli/provider environment probes, redact and gateway marshal escaping
+under this toolchain, plugin/library fake-registry probes); the gateway
+package timeout under parallel package load passes focused
+(`TestOTelExportsBodiesWhenOn`, `TestSessionReadsRoutes`). All 83
+deployment-script tests and the three named retained-patch regressions pass.
+
 ## Changes in v0.1.4335-p1 (candidate)
 
 Pinned upstream `cb4ad12bd`; [semantic review](docs/fork/evidence/2026-11-17-4335/patch-review.md).
