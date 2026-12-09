@@ -2264,7 +2264,12 @@ func promptRefused(status int, body []byte) bool {
 // 'reasoning' found using 'type' does not match any of the expected tags:
 // 'message', 'tool_result'" (yyhhyyyyyy on X): the same kind as xAI's
 // unknown item type, which DeepSeek's own API, another member, takes.
-var shapeWords = lazyre.New(`(?i)failed to deserialize|unknown (item |content |input )?(type|variant|field|parameter)|does not match any of the expected tags|unknown_parameter|unrecognized (request argument|field|parameter)|extra (inputs|fields) are not permitted|additional properties are not allowed|schema exceeds the maximum (nesting )?depth|schema[^"]{0,60}\bnesting depth\b|function_declarations\[\d+\]\.parameters\b|schema specified other fields alongside any_?of|InferHub\.001001005\.400`)
+// And a vendor's own cap on how many tools one request may carry is one
+// too: Kilo Gateway's 400 "Invalid value for 'tools': maximum number of
+// items is 128" (#3794) and FortyTwo's "'tools' must be an array of 1 to
+// 256 tools" (#3794, Deshaun2026, one took 256 and refused 257) both name
+// the tools array's upper bound, which another member's API may raise.
+var shapeWords = lazyre.New(`(?i)failed to deserialize|unknown (item |content |input )?(type|variant|field|parameter)|does not match any of the expected tags|unknown_parameter|unrecognized (request argument|field|parameter)|extra (inputs|fields) are not permitted|additional properties are not allowed|schema exceeds the maximum (nesting )?depth|schema[^"]{0,60}\bnesting depth\b|function_declarations\[\d+\]\.parameters\b|schema specified other fields alongside any_?of|tools?['"]?[^"\n]{0,40}\b(?:maximum number of items|must be an array of)\b[^"\n]{0,20}\b[0-9]+\b|InferHub\.001001005\.400`)
 
 // unsaidWords are Command Code's Provider API turning a request away with
 // nothing but a trace id: {"message":"invalid request error trace_id:
