@@ -138,7 +138,7 @@ async function api(path, body, heads, signal) {
   path = path.replace(/#/g, "%23");
   const same = body === undefined && readsSame(path);
   const had = same ? sameReads.get(path) : undefined;
-  const res = await fetch("/api/" + path, {
+  const res = await fetch("api/" + path, {
     method: body === undefined ? "GET" : "POST",
     headers: had ? { "Content-Type": "application/json", "X-Magpie-Had": had.tag } : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -393,7 +393,7 @@ function icon(name, lazy) {
     // a picture the user gave their own provider
     const img = el("img");
     if (lazy) img.loading = "lazy";
-    img.src = "/api/icons/" + encodeURIComponent(name.slice(5));
+    img.src = "api/icons/" + encodeURIComponent(name.slice(5));
     img.alt = "";
     img.draggable = false;
     img.onerror = () => e.replaceWith(icon("generic"));
@@ -3759,7 +3759,7 @@ async function openAgentModels(a, anchor, ev) {
     for (const g of groups) {
       if (pick && !words && g.name !== pick) continue;
       const rows = g.models.filter((m) => (!onlyShown || !m.hidden || held.has(m.id)) &&
-        (!words || [m.name, m.id, gname(g), m.group].some((s) => s.toLowerCase().includes(words))));
+        (!words || hasWords([m.name, m.id, gname(g), m.group].join(" "), words)));
       if (!rows.length) continue;
       const on = g.models.filter((m) => !m.hidden).length;
       const folded = !words && !pick && shut.has(g.name);
@@ -4497,6 +4497,9 @@ async function load(again) {
     }
     state = next;
     load.done = true;
+    // gateway mode as this read finds it: an agent installed, or the last
+    // one gone, while the page is open
+    if (web && typeof state.gatewayMode === "boolean" && state.gatewayMode !== gatewayMode) setGatewayMode(state.gatewayMode);
     // the sidebar's gateway follows a port moved outside the page (#8856)
     self.sideGwMoved?.(state.gateway);
     // the library may have drawn itself before the saved language was known
@@ -4511,6 +4514,10 @@ async function load(again) {
     tintPanel();
     tintTitleBar();
     renderAgents();
+    // Routing savings as this state says: a focus marks it before the
+    // state read on it lands, so a change from another window came a
+    // focus late (OnurBennm on X: the tray panel's line, On, stayed away)
+    window.routingSavedShown?.();
     // the Gateway card, drawn from a providers read that came first, says
     // what holds its port from this state (#8728; the page's held hook)
     if (view === "gateway") magpie.call("gateway", "held");
@@ -4748,7 +4755,7 @@ async function backAsNew(was) {
   if (!web) return;
   for (let i = 0; i < 180; i++) {
     await new Promise((r) => setTimeout(r, 1000));
-    const u = await fetch("/api/update").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const u = await fetch("api/update").then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (u && u.current !== was) return location.reload();
   }
 }
@@ -4830,7 +4837,14 @@ async function confirmUpdate(u, go, b) {
 
 // ---------- picker ----------
 
+// hasWords: whether text has each of q's words, in any order (#9274)
+const hasWords = (text, q) => q.split(/\s+/).every((w) => text.toLowerCase().includes(w));
+// a query of several words finds a model each word matches, ranked under
+// one the whole query does: "mistral glm" (#9274)
 function score(q, o) {
+  return scoreWord(q, o) || (q.split(/\s+/).every((w) => scoreWord(w, o)) ? 5 : 0);
+}
+function scoreWord(q, o) {
   if (!q) return 1;
   const lv = o.value.toLowerCase(), ll = (o.label || "").toLowerCase();
   if (lv === q || ll === q) return 100;
@@ -4845,12 +4859,13 @@ function score(q, o) {
 
 // popTop is the highest a popover's top edge may go, pad under the window's
 // own chrome: on a Mac window the traffic lights are drawn over the page's
-// header.top, so a list that opens upward in a short window stops under it
+// header.top, and on Windows its minimise, maximise and close (#wincap, over
+// every popover), so a list that opens upward in a short window stops under
+// it (dalek on Discord: "按厂商" sat under Windows' buttons)
+// (the buttons are as tall as the header: app.css .wincap)
 function popTop(pad) {
   const b = document.body.classList;
-  if (!b.contains("window") || !b.contains("mac")) return pad;
-  const head = document.querySelector("header.top");
-  return Math.max(0, head ? head.getBoundingClientRect().bottom : 0) + pad;
+  return b.contains("window") && (b.contains("mac") || $("#wincap").getClientRects().length) ? Math.max(0, $("header.top")?.getBoundingClientRect().bottom || 0) + pad : pad;
 }
 
 function placePop(anchor, w, h) {
@@ -6890,7 +6905,7 @@ function accountPlan(a) {
 // shows the text to copy by hand.
 async function copy(text, what, btn, message) {
   const done = () => { status(message || t("{what} copied", { what }), "ok"); flashCopied(btn); };
-  const res = await fetch("/api/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => null);
+  const res = await fetch("api/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => null);
   if (res && res.ok) return done();
   try { await navigator.clipboard.writeText(text); return done(); } catch {}
   if (copyByCommand(text)) return done();
@@ -12751,7 +12766,7 @@ function renderFallback(p) {
     sugg.replaceChildren();
     if (!open && !q.value.trim()) return;
     const f = q.value.trim().toLowerCase();
-    const hits = all.filter((x) => !draft.fallback.includes(x.id) && (x.id + " " + x.label + " " + (x.g ?? "")).toLowerCase().includes(f));
+    const hits = all.filter((x) => !draft.fallback.includes(x.id) && hasWords(x.id + " " + x.label + " " + (x.g ?? ""), f));
     for (const x of hits.slice(0, 12)) {
       const c = el("button", "mchip");
       c.append(...(x.g != null ? [svg(FAN, 12, 1.5), el("span", "", x.label), tell()] : [el("span", "", x.label)]));
@@ -14291,10 +14306,10 @@ function accountQuota(data, user, capFor = () => 0, settable = null, prov) {
     const m = el("span", "aq-w" + (used >= 90 ? " full" : ""));
     const track = el("span", "aq-track");
     const fill = el("i");
-    fill.style.width = quotaFill(w) + "%";
+    fill.style.width = (quotaGauge(w) ? 0 : quotaFill(w)) + "%";
     track.append(fill);
     capMark(track, w, capFor(w));
-    m.append(el("span", "aq-n", winName(w)), ...(quotaNoShare(w) ? [] : [track]), el("b", "", quotaText(w)));
+    m.append(el("span", "aq-n", winName(w)), ...(quotaNoShare(w) && !quotaGauge(w) ? [] : [track]), el("b", "", quotaText(w)));
     if (w.resetsAt) {
       const at = new Date(w.resetsAt);
       m.title = resetTip(at);
@@ -14305,6 +14320,7 @@ function accountQuota(data, user, capFor = () => 0, settable = null, prov) {
     if (w.tiers) m.title = tiersText(w);
     // how much of the window's time has gone by (fysly on X)
     elapsedMark(track, w, m);
+    markerMark(track, w);
     line.append(settable ? settable(m, w) : m);
   }
   return line;
@@ -14326,12 +14342,13 @@ function poolLine(line, ws, q, capFor = () => 0, settable = null) {
     for (const w of p.ws) {
       const track = el("span", "aq-track");
       const fill = el("i");
-      fill.style.width = quotaFill(w) + "%";
+      fill.style.width = (quotaGauge(w) ? 0 : quotaFill(w)) + "%";
       track.append(fill);
       capMark(track, w, capFor(w));
       elapsedMark(track, w);
+      markerMark(track, w);
       const part = el("span", "aq-win");
-      part.append(el("span", "aq-k", w.window ? shortWindow(w.window) : ""), ...(quotaNoShare(w) ? [] : [track]), el("b", "", quotaText(w)));
+      part.append(el("span", "aq-k", w.window ? shortWindow(w.window) : ""), ...(quotaNoShare(w) && !quotaGauge(w) ? [] : [track]), el("b", "", quotaText(w)));
       m.append(settable ? settable(part, w) : part);
     }
     const w = p.ws[0];
@@ -14725,7 +14742,10 @@ function quotaFill(w) {
 function winName(w) { return w.group ? w.name : winWord(w.name); }
 function quotaText(w) {
   if (w.unlimited) return t("Unlimited");
-  // shown: money as the balances it adds up are written (mergeQuotas)
+  // shown: money as the balances it adds up are written (mergeQuotas);
+  // balanceText: the plugin's own words for its figure, which name and
+  // figure alone say (#9532)
+  if (w.balance != null && w.balanceText) return w.balanceText;
   if (w.balance != null) return t("{n} left", { n: w.shown || (countFormat.format(w.balance) + " " + t(w.unit || "")).trim() });
   // a text row used 100 is Claude's overages (claudeOveragesWindow): "In use", said in the reader's language
   if (w.text && w.used >= 100) return t("In use");
@@ -14760,6 +14780,25 @@ function elapsedMark(track, w, tip) {
   track.appendChild(el("span", "q-elapsed")).style.setProperty("--e", quotaLeft ? 100 - g : g);
   if (tip) tip.title = tipLines(tip.title, elapsedTip(w));
 }
+// quotaMarker: the share used, 0 to 100, a window's plugin asks its meter
+// to mark (baijiu666, #9314): a position on the allowance the vendor
+// names; null with none, or where the window's figure isn't known now
+function quotaMarker(w) {
+  if (w.marker == null || !isFinite(w.marker) || w.unlimited || w.notReadSince || w.historyMissing) return null;
+  return Math.max(0, Math.min(100, +w.marker));
+}
+// markerMark: that position as a line across the meter (or ring), the
+// fill's edge where it is the share used, read from the same side as the
+// fill; unlike elapsedMark's faint tick, it is the vendor's own figure
+function markerMark(track, w) {
+  const g = quotaMarker(w);
+  if (g == null) return;
+  track.classList.add("marked");
+  track.appendChild(el("span", "q-marker")).style.setProperty("--m", quotaLeft ? 100 - g : g);
+}
+// quotaGauge: a window with no share told whose plugin marks a position
+// on it: its meter is drawn empty with the mark alone
+function quotaGauge(w) { return quotaNoShare(w) && quotaMarker(w) != null; }
 // quotaPace: a window's distance from an even pace, in points (fflake33);
 // null with no known start or reset; over: more used than even
 function quotaPace(w, now = Date.now()) {
@@ -15544,7 +15583,9 @@ function scrollCloses(box, e) {
   return !e.target.matches?.(".view,.msheet>*") || readerTurn() && purposeUntil !== guardUntil;
 }
 // openProtoMenu picks one of opts, or several when value is a list (ticked
-// in turn, menu kept open; live: choose after each tick).
+// in turn, menu kept open; live: choose after each tick). Several with an
+// item of go: true are chosen by that item alone, a click elsewhere
+// choosing nothing (the Library's Bring in, its agents ticked first).
 // placeMenu puts an app menu under its anchor, or over it, or where there
 // is more room, scrolling inside itself (#1437)
 function placeMenu(box, anchor, align = "left", dx = 0, at) {
@@ -15576,7 +15617,7 @@ function menuOpener(b) {
 }
 function openProtoMenu(anchor, opts, value, choose, head = "Protocol this key speaks", cls = "", align = "left", live = false, search = "") {
   closeProtoMenu();
-  const multi = Array.isArray(value);
+  const multi = Array.isArray(value), go = multi && opts.some((o) => o.go);
   let picked = multi ? [...value] : null;
   // an item with its own ticked (true or false) is a setting beside the pick
   // a group heading (o.group, its values) is ticked when all of them are
@@ -15600,17 +15641,17 @@ function openProtoMenu(anchor, opts, value, choose, head = "Protocol this key sp
     b.firstChild.replaceChildren(...(isOn(o.v, o) ? [svg(CHECK, 12, 1.9)] : []));
   };
   const items = opts.map((o) => {
-    const b = el("button", "pm-item" + (o.group ? " pm-group" : ""));
+    const b = el("button", "pm-item" + (o.group ? " pm-group" : o.go ? " pm-go" : ""));
     b.type = "button";
     if (o.title) b.title = o.title;
-    b.setAttribute("role", o.group || multi && o.v && o.v !== "\x00" || typeof o.ticked === "boolean" ? "menuitemcheckbox" : "menuitemradio");
+    b.setAttribute("role", o.go ? "menuitem" : o.group || multi && o.v && o.v !== "\x00" || typeof o.ticked === "boolean" ? "menuitemcheckbox" : "menuitemradio");
     const words = el("span", "pm-words");
     words.append(el("span", "pm-name", o.literalName ? o.name : t(o.name)), el("span", "pm-note", t(o.note)));
     b.append(el("span", "pm-tick"), words);
     tick(b, o);
     b.onclick = (e) => {
       e.stopPropagation();
-      if (!multi) { closeProtoMenu(); choose(o.v, e); return; }
+      if (!multi || o.go) { closeProtoMenu(); choose(o.go ? opts.map((o) => o.v).filter((v) => picked.includes(v)) : o.v, e); return; }
       if (o.group) {
         picked = isOn(o.v, o) ? picked.filter((v) => !o.group.includes(v)) : [...new Set([...picked, ...o.group])];
         items.forEach((it, i) => tick(it, opts[i]));
@@ -15659,7 +15700,7 @@ function openProtoMenu(anchor, opts, value, choose, head = "Protocol this key sp
       shown[e.key === "Home" ? 0 : shown.length - 1]?.focus();
     }
   };
-  holdMenu(box, anchor, keys, scroll, multi && !live ? () => {
+  holdMenu(box, anchor, keys, scroll, multi && !live && !go ? () => {
     if (picked.length === value.length && picked.every((v) => value.includes(v))) return;
     choose(opts.map((o) => o.v).filter((v) => picked.includes(v)));
   } : null);
@@ -16104,11 +16145,14 @@ if (mode === "panel") { const none = [], k = kept("panelQuotas", none); if (k !=
 let quotaHist = []; // each account's windows over time, for the curves (#651)
 // quotasOpened: the reader opened what shows the allowances (the Usage
 // page's Overview, the tray panel's Allowances tab, a menu bar cell, either
-// brought back to the front): an asked read (#1588, #1518), which reads
+// brought back to the front): an asked read (#1588, #1518), which reads.
+// In the tray panel it is "open": with the background refresh on, what
+// that read last comes back at once, however soon again (?open=1, usage.go).
 const QUOTAS_OPEN_GAP = 30e3;
 let quotasAskedAt = -Infinity;
 function quotasOpened() {
-  return loadQuotas(performance.now() - quotasAskedAt >= QUOTAS_OPEN_GAP);
+  const bg = mode === "panel" && state?.settings?.quotaEvery && state.settings.quotaReads !== "asked";
+  return loadQuotas(bg ? "open" : performance.now() - quotasAskedAt >= QUOTAS_OPEN_GAP);
 }
 
 // A load is never swallowed by a lesser one on its way. A stale answer
@@ -16131,7 +16175,7 @@ function loadQuotas(asked, again) {
       // the curves come on their own: the allowances now never wait for
       // them (a remote magpie's history can take seconds; #3192)
       loadQuotaHist();
-      return api("usage/quotas" + (asked ? "?asked=1" + (asked === "all" ? "&all=1" : "") : ""), undefined, (h) => { reading = h.get("X-Magpie-Reading") === "1"; });
+      return api("usage/quotas" + (asked ? "?asked=1" + (asked === "all" ? "&all=1" : asked === "open" ? "&open=1" : "") : ""), undefined, (h) => { reading = h.get("X-Magpie-Reading") === "1"; });
     })
     .then((q) => {
       // an answer that isn't a list of cards is a read that failed: what
@@ -16247,20 +16291,6 @@ function fmtCost(t, prov) {
   return sign + s + (t.unpriced ? "+" : "");
 }
 const tokensOf = (t) => t.input + t.output;
-
-// magpie's own requests (#1839): the ones it made by itself, not an agent —
-// a routing group's classifier, a web search, an image description — which
-// go to the same keys and accounts as the agents' and count against them,
-// told apart wherever usage is shown: a mark on magpie's rows, and how many
-// of a model's, a key's or an account's calls were its own
-function ownWhy() {
-  return t("Requests magpie made by itself, not an agent: a routing group's classifier, a web search or an image description. They count against the key or account like any other request.");
-}
-function ownBadge() {
-  const b = el("span", "own-badge", t("magpie's own"));
-  b.title = ownWhy();
-  return b;
-}
 
 // lazy: drawn only if what the panel shows changed (#3192)
 function renderQuotas(lazy) {
@@ -16613,9 +16643,11 @@ function usageAcctFold(q, open) {
 // provider.InProviderOrder. The tray's Usage tab follows it too.
 function byUsageOrder(list) {
   const order = state.settings?.usageOrder || [];
-  // a Remote magpie's card, never dragged alone, where its computer's was (remoteGroups)
-  const rank = (q) => { let i = order.indexOf(q.provider); if (i < 0 && q.from) i = order.indexOf(q.provider.split("/")[0]); return i < 0 ? order.length : i; };
-  return list.map((q, i) => [q, i]).sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([q]) => q);
+  const rank = (k) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+  // a Remote magpie's card at the earlier of its own place and its
+  // computer's card's (remoteGroups); on that card, in its own order
+  const at = (q) => q.from ? Math.min(rank(q.provider), rank(q.provider.split("/")[0])) : rank(q.provider);
+  return [...list].sort((a, b) => at(a) - at(b) || rank(a.provider) - rank(b.provider));
 }
 
 // usageHandle: a card's logo is its handle (drag, or Alt+arrows); a grip
@@ -17745,6 +17777,9 @@ function renderPanelQuota(lazy) {
   const parts = [], groups = new Map();
   for (const q of cards) {
     if (away.has(q.provider)) continue;
+    // an account turned off or paused isn't one to spend (off, 蛋仔 on
+    // Discord), unless its menu bar cell asked for it
+    if (q.off && trayCardID(q) !== panelPeek) continue;
     // a balance with windows (Command Code's credits beside its 5-hour and
     // weekly windows) is the windows' card; a balance alone, a figure
     if (q.balance && !q.windows?.length) {
@@ -17911,10 +17946,12 @@ function asOfText(q, short = false) {
     ? text + " · " + t("A cached window has expired; current allowance is unknown") : text;
 }
 
-// shortWindow: "5 hours" as 5h, "7 days" as 7d; any other name as it is.
+// shortWindow: "5 hours" as 5h, "7 days" as 7d, a model's own week
+// "7 days · Opus" as 7d · Opus (Yi_timeL on X: a row beside a "7d" one
+// said "7 天 · Opus"); any other name as it is.
 function shortWindow(name) {
-  const m = /^(\d+)\s*(minute|hour|day|week|month)s?$/i.exec(name || "");
-  return m ? m[1] + { minute: "m", hour: "h", day: "d", week: "w", month: "mo" }[m[2].toLowerCase()] : winWord(name);
+  const m = /^(\d+)\s*(minute|hour|day|week|month)s?(\s*·\s*\S.*)?$/i.exec(name || "");
+  return m ? m[1] + { minute: "m", hour: "h", day: "d", week: "w", month: "mo" }[m[2].toLowerCase()] + (m[3] ? " · " + m[3].replace(/^\s*·\s*/, "") : "") : winWord(name);
 }
 
 // panelWho names a card's account; a name the user gave it is their own
@@ -17995,6 +18032,7 @@ function panelQuotaCard(q, first = false) {
     dial.append(el("b", "", w.notReadSince ? "—" : quotaFill(w) + "%"));
     // how much of the window's time has gone by, a tick on the ring (fysly on X)
     elapsedMark(dial, w);
+    markerMark(dial, w);
     // a pool's ring: its first word over its span, too long for one line
     const two = ringParts(w), rn = el("span", "pq-rn" + (two ? " pq-rn2" : ""), two ? void 0 : ringName(w));
     two?.forEach((x) => rn.append(el("span", "", x)));
@@ -18467,7 +18505,7 @@ function checkinRow(q, first, subs) {
         break;
       case "captcha":
         // the vendor wants a captcha, which magpie never solves
-        text = t("Asks for a captcha; check in in its own app") + msg;
+        text = captchaSaid(by, reason);
         break;
       case "own-app":
         // to be done in the vendor's own app, not tried again today;
@@ -18909,11 +18947,11 @@ function quotaWindows(sub) {
     labels.append(el("span", "quota-name", winName(w)), n);
     const track = el("div", "quota-track");
     const fill = el("i");
-    fill.style.width = w.historyMissing ? "0%" : `${quotaFill(w)}%`;
+    fill.style.width = w.historyMissing || quotaGauge(w) ? "0%" : `${quotaFill(w)}%`;
     if (w.historyMissing) track.style.visibility = "hidden";
     track.append(fill);
     quota.append(labels);
-    if (!w.unlimited && !quotaNoShare(w)) quota.append(track);
+    if (!w.unlimited && (!quotaNoShare(w) || quotaGauge(w))) quota.append(track);
     // when it starts again, on the clock and how long until then
     let r = null;
     if (w.resetsAt) {
@@ -18964,6 +19002,9 @@ function quotaWindows(sub) {
     if (w.members) quota.title = tipLines(quota.title, poolTip(w));
     // how much of the window's time has gone by (fysly on X)
     if (!sub.history) elapsedMark(track, w, quota);
+    markerMark(track, w);
+    // the plugin that serves it another way, linked on its line (quotafix.js)
+    if (w.plugin && !sub.history) import("./quotafix.js").then(() => quotaPlugin(w, quota), () => {});
     windows.append(quota);
   }
   quotaFit.observe(windows);
@@ -19004,7 +19045,7 @@ function ledMoney(v, prov) {
 }
 
 const LED_METRICS = [["tokens", "Tokens"], ["cost", "Cost"], ["calls", "Requests"]];
-const LED_SHOWN = 7; // told apart in a chart; the rest are "Other"
+const LED_SHOWN = 7; // told apart in a chart; the rest are its grey "Other"
 const allTokens = (x) => x.input + x.output + x.cache_read + x.cache_write;
 // a total's hit rate without cache_unknown; null for none (#3464)
 const cachePrompt = (x) => (x.input || 0) + (x.cache_read || 0) + (x.cache_write || 0) - (x.cache_unknown || 0);
@@ -19126,7 +19167,7 @@ function ledCategories(l, split, metric, chart) {
     while (used[s]) s = (s + 1) % LED_SHOWN;
     used[s] = x.color = `var(--c${s + 1})`;
   }
-  return { top, rest: list.slice(LED_SHOWN), list };
+  return { top, list };
 }
 // a speed's (or a first token's) point's timed ones past the colours, faint
 const ledOthers = (by, top, list, m) => Object.keys(by).filter((k) => ledValue(m, by[k]) > 0 && !top.some((c) => c.id === k))
@@ -19304,6 +19345,8 @@ function drawLedColumns(box, l, split, metric, compact, chooseDay, focusDay) {
   g.onpointerleave = () => { hot.style.display = "none"; tip.hidden = true; };
   // the ranking asks for one thing to stand out
   box.emphasize = (key) => {
+    // one folded into Other has no colour of its own: Other stands out
+    if (key != null && !segs.some((r) => r.dataset.k === key)) key = "\0other";
     for (const r of segs) {
       const dimDay = l.day && r.dataset.day !== l.day;
       const color = dimDay ? "var(--faint)" : r.dataset.color;
@@ -19319,22 +19362,22 @@ function drawLedColumns(box, l, split, metric, compact, chooseDay, focusDay) {
 // the ranking: who the requests were of, by the metric, the most first —
 // each with its share, its other figures, and a click that lists only its
 // requests (a provider or an agent), or those of its model. picked is the
-// one the filter has picked, if any; the ones past the chart's colours are
-// left out of it and said in a line.
+// one the filter has picked, if any. Every one has a row of its own, those
+// past the chart's colours too, in the faint swatch of the chart's grey
+// Other they are counted in (connor_yang on Discord: no Other row to open).
 function drawLedRank(box, l, split, metric, picked, choose, compact) {
   // a redraw (a pick, a refresh) leaves the ranking scrolled where it was
   const kept = box.scrollTop;
   box.replaceChildren();
-  const { top, rest, list } = ledCategories(l, split, metric);
-  if (l.chartBy || ledMean(metric)) {
-    const colors = ledCategories(l.chartBy ? { by: l.chartBy } : l, split, metric, true).top;
-    for (const x of top) x.color = colors.find((c) => c.id === x.id)?.color || "var(--faint)";
-  }
+  const { top, list } = ledCategories(l, split, metric);
+  // each one's swatch is the chart's: a chart of another count (chartBy, a
+  // speed's most timed) has its own colours, and past them it is grey
+  const colors = l.chartBy || ledMean(metric) ? ledCategories(l.chartBy ? { by: l.chartBy } : l, split, metric, true).top : top;
   if (!list.length) return;
   const sum = list.reduce((a, x) => a + ledValue(metric, x), 0) || 1;
   const leader = Math.max(1, ledRankValue(metric, top[0]));
-  const one = (x, color, plain) => {
-    const b = el("button", "rk" + (plain ? " plain" : "") + (picked && picked === x.id ? " on" : ""));
+  const one = (x, color) => {
+    const b = el("button", "rk" + (picked && picked === x.id ? " on" : ""));
     b.type = "button";
     const v = ledRankValue(metric, x), gs = ledGroupSpeed(x);
     const l1 = el("div", "rk-a");
@@ -19377,21 +19420,12 @@ function drawLedRank(box, l, split, metric, picked, choose, compact) {
     // of those, the replies magpie ended stuck in a loop (#1858)
     if (x.loops) l2.append(" · ", Object.assign(el("span", "rk-bad rk-loop"), { textContent: t("{n} looped", { n: ledNum(x.loops) }), title: t("Replies magpie ended because the model kept repeating itself") }));
     b.append(l1, bar, l2);
-    if (!plain) b.onclick = () => choose(x);
+    b.onclick = () => choose(x);
     b.onpointerenter = () => box.chart?.emphasize?.(x.id);
     b.onpointerleave = () => box.chart?.emphasize?.(null);
     return b;
   };
-  for (const x of top) box.append(one(x, x.color));
-  if (rest.length) {
-    const tot = rest.reduce((acc, x) => {
-      for (const k of ["calls", "errors", "loops", "input", "output", "cache_read", "cache_write", "cache_unknown", "cache_unknown_calls", "cost", "credits", "credited", "timed", "ttft_ms", "decode_ms", "decode_out", "decode_n", "floor_out", "floor_ms", "floor_n", "up_bytes", "down_bytes"]) acc[k] = (acc[k] || 0) + (x[k] || 0);
-      // "Other"'s speed is the median of all their replies, not of their medians
-      if (x.rates) acc.rates = ledRatesPlus(acc.rates, x.rates);
-      return acc;
-    }, { id: "\0other", name: t("Other ({n})", { n: rest.length }) });
-    box.append(one(tot, "var(--faint)", true));
-  }
+  for (const x of list) box.append(one(x, colors.find((c) => c.id === x.id)?.color || "var(--faint)"));
   box.scrollTop = kept;
   box.onscroll = () => ledRankEdges(box);
   ledRankEdges(box);
@@ -20207,7 +20241,7 @@ function renderSettings() {
     list.append(...checkinAtRow(s, s[on]), ...checkinAccountRows(s, id === "wb" ? "" : id), ...checkinNowRow(s, id === "wb" ? "" : id));
   }
   // and the plugins that check in themselves, a group each
-  renderPluginCheckins(s);
+  modDraw("renderPluginCheckins", () => import("./plugincheckins.js"), () => renderPluginCheckins(s));
   renderTrayUsage(s, keep);
   renderProxy(s, keep);
   modDraw("renderSavedProxies", () => import("./proxies.js"), () => renderSavedProxies(s));
@@ -20216,7 +20250,7 @@ function renderSettings() {
   renderSearch(s, keep);
   modDraw("pipeCheckFill", () => import("./pipecheck.js"), () => pipeCheckFill());
   renderReplies(s, keep);
-  renderDisabledModels(s);
+  modDraw("renderDisabledModels", () => import("./disabledmodels.js"), () => renderDisabledModels(s));
   modDraw("translateFill", () => import("./translatemodel.js"), () => translateFill($("#modelsMoreList"), s, keep));
   renderRedact(s, keep);
   modDraw("renderDiscovery", () => import("./accountdiscovery.js"), () => renderDiscovery(s, keep));
@@ -20345,7 +20379,7 @@ function renderSettings() {
   // feedback post on X, to reply to there (River_WLan on X)
   const report = el("button", "text", t("Open"));
   report.onclick = async () => {
-    const f = await fetch("/api/feedback?surface=" + (web ? "browser" : "app")).then((r) => r.ok ? r.json() : null).catch(() => null);
+    const f = await fetch("api/feedback?surface=" + (web ? "browser" : "app")).then((r) => r.ok ? r.json() : null).catch(() => null);
     if (!f) return status(t("Couldn't read the details to copy"), "err");
     await copy(f.text, "", report, t("Details copied. Paste them in your reply"));
     api("open", { url: f.url }).catch(statusErr);
@@ -20617,9 +20651,11 @@ function tick(label, on) {
   return [l, c];
 }
 
-// trayCardID names a Usage page card as settings.TrayUsage does: its
-// provider, and the account when there is one.
-const trayCardID = (q) => q.user ? q.provider + "|" + q.user : q.provider;
+// trayCardID names a Usage page card as settings.TrayUsages does
+// (provider.QuotaCardID): its provider, and the account when there is
+// one, or on one of a provider's keys the key's fingerprint, not its name,
+// which a rename changes and two keys can share (#9103)
+const trayCardID = (q) => q.provider + (q.key ? "|" + q.key : q.user ? "|" + q.user : "");
 // IN_USE ends the id of a card that follows the subscription's account in
 // use, the one the gateway goes to first, rather than naming one
 const IN_USE = "|*";
@@ -20700,13 +20736,8 @@ let trayUsageLoading = null;
 function renderTrayUsage(s, keep) {
   $("#quotaLeftSegs").replaceChildren(segs([[false, t("Used")], [true, t("Left")]], !!s.quotaLeft,
     (on) => { if (on !== quotaLeft) setQuotaLeft(on); }));
-  // allowances read by magpie itself, or only when the user asks: at login
-  // before a proxy app, a read by itself goes out direct (#1518)
-  $("#quotaReadsSegs").replaceChildren(segs([["", t("Automatic")], ["asked", t("When I ask")]], s.quotaReads || "", (v) =>
-    writingPrefs(api("settings/quota-reads", { reads: v })).then((ns) => { prefs = state.settings = ns; renderSettings(); })
-      .catch(settingsErr)));
-  // the currency rows, Requests' In without cache and the day's start, in
-  // currencyprefs.js
+  // Allowance reads and the background refresh, the currency rows,
+  // Requests' In without cache and the day's start, in currencyprefs.js
   modDraw("currencyPrefs", () => import("./currencyprefs.js"), () => currencyPrefs(s, keep));
   // 万 and 亿 are Chinese's alone: in English a count is always K, M and B
   $("#unitsRow").hidden = locale !== "zh" && locale !== "zh-TW";
@@ -21627,74 +21658,6 @@ function renderReplies(s, keep) {
   modDraw("fallbackAllFill", () => import("./fallbackall.js"), () => fallbackAllFill(rl, s, keep));
 }
 
-// renderDisabledModels: models turned off for every request (#1867), a row per
-// pattern; its writes go one after another (disabledSaves)
-let disabledSaves = Promise.resolve();
-function renderDisabledModels(s) {
-  const box = $("#disabledModelsList");
-  if (!box) return;
-  const list = s.disabledModels || [];
-  const save = (next) => (disabledSaves = disabledSaves.then(() => writingPrefs(api("settings/disabled-models", { models: next }))
-    .then((ns) => { prefs = ns; renderSettings(); })
-    .catch(settingsErr)));
-  const add = el("div", "row pref");
-  add.id = "disabledAddRow";
-  const who = el("div", "who");
-  who.append(el("div", "name", t("Disable a model")),
-    el("div", "sub wraps", t("A disabled model is refused on every route through magpie (a request, a session, a routing group, a fallback, a sub-agent, a decision model) and left out of magpie's lists and agents' pickers. Only requests through magpie are covered. Type a pattern such as *fable* to disable every model it matches")));
-  const val = el("div", "val");
-  const b = pick?.anchor?.id === "disabledAdd" ? pick.anchor : el("button", "text action", t("Disable…"));
-  b.type = "button";
-  b.id = "disabledAdd";
-  const models = (s.titleModels || []).filter((x) => x.provider);
-  // several at once, ticked or not (char1es_lu on X)
-  b.onclick = (ev) => {
-    let have = [...list];
-    const at = (id) => have.findIndex((p) => p.toLowerCase() === String(id).toLowerCase());
-    const own = (id) => ({ value: id, label: id, group: "" });
-    const options = models.map(modelOpt);
-    for (const p of [...have].reverse()) if (!options.some((o) => o.value.toLowerCase() === p.toLowerCase())) options.unshift(own(p));
-    openPicker({ id: "", name: "", fields: [] }, { key: "disabledModels", label: "model", value: "", multi: true,
-      options, picked: (id) => at(id) >= 0,
-      onPick: (id) => {
-        id = String(id || "").trim();
-        if (!id) return;
-        const i = at(id);
-        have = i >= 0 ? have.filter((_, j) => j !== i) : [...have, id];
-        if (i < 0 && pick && !pick.options.some((o) => o.value === id)) pick.options.unshift(own(id));
-        save(have);
-      } }, b, ev);
-  };
-  val.append(b);
-  if (list.length > 1) {
-    const all = el("button", "text", t("Enable all"));
-    all.type = "button";
-    all.id = "disabledEnableAll";
-    all.onclick = () => save([]);
-    val.append(all);
-  }
-  add.append(who, val);
-  const rows = list.map((pat) => {
-    const r = el("div", "row pref disabled-model");
-    r.dataset.pattern = pat;
-    const w = el("div", "who");
-    const hits = (s.disabledHits || {})[pat] || [];
-    const sub = hits.length
-      ? t("Matches {n}: {list}", { n: hits.length, list: hits.slice(0, 4).join(", ") + (hits.length > 4 ? ", …" : "") })
-      : t("Matches no model now; it is refused if one appears");
-    w.append(el("div", "name", pat), el("div", "sub wraps", sub));
-    const v = el("div", "val");
-    const on = el("button", "text", t("Enable"));
-    on.type = "button";
-    on.setAttribute("aria-label", t("Enable {model}", { model: pat }));
-    on.onclick = () => save(list.filter((p) => p !== pat));
-    v.append(on);
-    r.append(w, v);
-    return r;
-  });
-  box.replaceChildren(add, ...rows);
-}
-
 // REDACT_KINDS are redact.Categories as Settings lists them: id, name,
 // what it finds, and whether it is masked until the user chooses (a Go test
 // holds the ids and the defaults to redact's). The ones in nearly every
@@ -21870,9 +21833,10 @@ function maskTip(anchor, v) {
   const place = () => {
     const a = anchor.getBoundingClientRect(), b = tip.getBoundingClientRect();
     const left = Math.max(8, Math.min(a.left + a.width / 2 - b.width / 2, innerWidth - b.width - 8));
+    // over it, or under it where the window's top or its own chrome (popTop) comes first
     const above = a.top - b.height - 8;
     tip.style.left = left + "px";
-    tip.style.top = (above > 8 ? above : a.bottom + 8) + "px";
+    tip.style.top = (above >= popTop(8) ? above : a.bottom + 8) + "px";
   };
   place();
   maskValue(v.p).then((s) => {
@@ -22353,39 +22317,6 @@ async function renderUpdate(r, u) {
   if (kept && !pageShown) kept.remove();
 }
 
-// a Daily check-in row per plugin that checks in itself (auth.checkin)
-function renderPluginCheckins(s) {
-  const ps = s.checkinPlugins || [];
-  homeProvPrefRows();
-  $("#pluginCheckinList").replaceChildren(...ps.map((p) => {
-    const row = el("div", "row pref");
-    const who = el("div", "who");
-    const sub = el("div", "sub", [t("Has the {name} plugin check each signed-in account in once a day", { name: p.name || p.id }),
-      ...ciLines(p.checkins)].filter(Boolean).join(" · "));
-    who.append(el("div", "name", (p.name || p.id) + " · " + t("Daily check-in")), sub);
-    const segBox = el("div");
-    segBox.append(segs([["off", t("Off")], ["on", t("On")]], p.on ? "on" : "off", async (v) => {
-      try {
-        prefs = await writingPrefs(api("settings/plugin-checkin", { provider: p.id, on: v === "on" }));
-        state.settings = prefs;
-        renderPluginCheckins(prefs);
-      } catch (err) {
-        statusErr(err);
-      }
-    }));
-    row.append(who, segBox);
-    // a group each, shown in its provider's editor (PROV_PREFS)
-    const g = el("div", "list prefs ci-plugin");
-    g.dataset.provider = p.id;
-    g.dataset.feature = "warmups";
-    g.append(row, ...checkinAtRow(s, p.on, "plugin:" + p.id), ...checkinAccountRows(s, "plugin:" + p.id), ...checkinNowRow(s, "plugin:" + p.id));
-    return g;
-  }));
-  // the replaced groups stay gone
-  if (provPrefMount) provPrefMount.own = provPrefMount.own.filter((g) => !g.classList.contains("ci-plugin"));
-  remountProvPrefs();
-}
-
 // ciRow is a check-in row of Settings drawn by checkinnow.js's fill f,
 // hidden until that file is in
 function ciRow(cls, f, ...a) {
@@ -22420,6 +22351,17 @@ function ciLines(rs) {
   return [...by].map(([k, us]) => k.replace("\0", us.join(t(", "))));
 }
 
+// captchaSaid: a captcha the vendor asks for, with user's name when given.
+// A plugin's message says where to answer it, and it stands for magpie's
+// "in its own app" (plugins#2220: raccoon names its client and web page
+// and the day's deadline; bailucode its portal). A relay's is the site's
+// own refusal, said after magpie's sentence; with none, the sentence alone.
+function captchaSaid(by, msg, user) {
+  const why = msg?.trim(), own = why && by?.startsWith("plugin:");
+  return t(user == null ? own ? "Asks for a captcha" : "Asks for a captcha; check in in its own app"
+    : own ? "{user} is asked for a captcha" : "{user} is asked for a captcha; check in in the app", { user }) + (why ? " · " + why : "");
+}
+
 // ciWho: a check-in's account by the name the user gave it (name, set by
 // the server as shownOf would), else as its vendor names it
 const ciWho = (r) => r.name || r.user;
@@ -22441,7 +22383,7 @@ function wbCheckinLine(r) {
     case "inactive":
       return t(r.outcome === "inactive" ? "{user}: no check-in event now" : "{user} is not eligible", { user: ciWho(r) }) + (r.msg ? " · " + r.msg : "");
     case "captcha":
-      return t("{user} is asked for a captcha; check in in the app", { user: ciWho(r) });
+      return captchaSaid(r.by, r.msg, ciWho(r));
     case "own-app":
       return r.by === "trae"
         ? t("{user}: Trae CN refused this check-in (9074: too many taking part); check in in the Trae CN app", { user: ciWho(r) })
@@ -23837,20 +23779,35 @@ function renderCrumb(items) {
   const c = $("#crumb");
   if (!c || c.hidden) return;
   const parts = [];
+  let up = -1, to;
   if (view === "settings") parts.push($("#prefs .side-l").textContent);
   else {
     const b = $(`#nav button[data-view="${tabOf(view)}"]`);
     let gl = b?.previousElementSibling;
     while (gl && !gl.matches(".nav-gl")) gl = gl.previousElementSibling;
     if (gl) parts.push(gl.textContent);
+    // a page under another's tab follows it (Routing groups / Group
+    // gallery), and the tab's part goes back to it, as the page's own back
+    // does: scrolled down, that is gone (chen on Discord)
+    if (b && b.dataset.view !== view) up = parts.length, to = b.dataset.view;
     // a plugin's page's tab has its own title, not one translated here
     if (b) parts.push((b.querySelector("span[data-t]") || b.querySelector("span"))?.textContent || "");
-    // a page under another's tab follows it (Routing groups / Group gallery)
-    if (b && b.dataset.view !== view) parts.push(t(pageName(view)));
+    if (up >= 0) parts.push(t(pageName(view)));
   }
   const on = items.find((b) => b.classList.contains("on"));
   if (on) parts.push(on.textContent.trim().split(" · ")[0]);
-  c.replaceChildren(...parts.flatMap((p, i) => i ? [el("i", "", "/"), el(i === parts.length - 1 ? "b" : "span", "", p)] : [el(parts.length === 1 ? "b" : "span", "", p)]));
+  const part = (p, i) => {
+    if (i === up) {
+      const u = el("button", "crumb-up", p);
+      u.type = "button";
+      u.onclick = () => show(to);
+      return u;
+    }
+    return el(i === parts.length - 1 ? "b" : "span", "", p);
+  };
+  // read aloud only with a button in it: else #pageTitle says it all
+  c.ariaHidden = up < 0 ? "true" : null;
+  c.replaceChildren(...parts.flatMap((p, i) => i ? [el("i", "", "/"), part(p, i)] : [part(p, i)]));
 }
 // the gateway at the sidebar's foot, boot.js's until providers says (#3429)
 var sideGwAt = window.bootPrefs?.sideGateway;
@@ -23982,7 +23939,7 @@ function loadBack() {
 // and one gone from view, hidden or closed (which hides it first), says
 // so: what its Sessions and Usage pages keep goes 30 s later unless a page
 // asks again (pageAwayFor)
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { playViews(); loadBack(); wag(); refreshLanes(); } else fetch("/api/page-away", { method: "POST", keepalive: true }).catch(() => {}); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { playViews(); loadBack(); wag(); refreshLanes(); } else fetch("api/page-away", { method: "POST", keepalive: true }).catch(() => {}); });
 // an agent's config can be rewritten, or the agent run round magpie, while the
 // window is up: ask what drifted now and then, and redraw only on a change —
 // never under an open menu

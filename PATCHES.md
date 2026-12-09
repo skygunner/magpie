@@ -13,11 +13,27 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Production is **0.1.5295-p3**, upstream v0.1.5295, image source
-  `519a40c72b3d51d4dd8f8833f5312ab0df5b06f1`. Docker Hub tags `0.1.5295-p3` and `latest` serve
-  the accepted image. The owner approved the Devin catalog change and
-  shortened observation after live HTTPS inference and health checks.
-  [Integration and deployment evidence](docs/fork/evidence/2026-12-01-5295/README.md).
+- Production is **0.1.5828-p1**, upstream v0.1.5828, image source
+  `05d1065f0a4b89f4a97353ddc04060be4aa63305`. The deployment passed catalog parity,
+  real HTTPS inference and 46 minutes of observation.
+  [Integration and deployment evidence](docs/fork/evidence/2026-12-06-5828/README.md).
+
+## Changes in v0.1.6054-p1 (candidate)
+
+Pinned upstream `78138bad0` (tag v0.1.6054); 400 upstream commits over
+production 0.1.5828-p1. This round supersedes the unaccepted 0.1.5962
+candidate and re-resolves its two conflicts from the production source:
+the routing client keeps the fork's fresh route lookup (#3624) on
+upstream's sub-path relative API URLs, with a proxy-mount regression test
+in `usage-ledger-detail.test.cjs`; the Usage page's route fallback fetch is
+relative too; the gateway-routing subsystem page keeps the fork's patch
+notes beside upstream's updated wording. Upstream's overload rest
+(`restOverload`) shares `slowRun` with the slow-start map, so the struct
+carries both `at` (upstream's last overload seen) and `until` (the fork's
+slow-rest end); the fork's ladder and first-timeout cooldown are unchanged.
+All retained patches were reviewed against the pinned tag and remain
+necessary; #7864 stays absorbed (upstream f4c71833a is in v0.1.6054 and the
+fork's Chat regression still passes). Prior suspensions are unchanged.
 
 ## Changes in v0.1.4335-p1 (candidate)
 
@@ -83,7 +99,7 @@ and relevant inputs are unchanged. State the actual tested scope in the evidence
 | #3417 | absorbed | Upstream configurable Codex reset lead remains; fixed-lead fork stays removed. |
 | #4385 | retain | Restore the full interrupted pixel-wheel step from its origin, grouped per view; preserve native progress and keep touch/non-pixel restoration unchanged. Source `fix/webkit-delayed-wheel`. The 4335 round adds `forkPixelWheelBudget` to `internal/gui/core_budget_test.go` so the retained core bytes are explicit. |
 | #7668 | retain | On Raccoon SenseNova Flash streaming Chat replay, collapse identical assistant reasoning aliases and preserve distinct values and tool history. |
-| [#7864](https://github.com/yetone/magpie/issues/7864) | retain | Restore the original assistant call and tool result IDs on native Chat relay. Source `fix/chat-reasoning-carry-id`. Check `TestChatRelayUnwrapsCarriedCallID` on each production candidate. |
+| [#7864](https://github.com/yetone/magpie/issues/7864) | absorbed | Upstream [f4c71833a](https://github.com/yetone/magpie/commit/f4c71833a2ee34291decd4f3c0dcd7c4173b4a2c) removes Magpie call-ID marks across native relays. The original Chat regression still passes. |
 | [#7867](https://github.com/yetone/magpie/issues/7867) | retain | Omit custom temperature on direct OpenAI Luna and Terra reasoning attempts. Check `TestOpenAIReasoningTemperature` each round. Source `fix/openai-reasoning-temperature`. |
 | [#8028](https://github.com/yetone/magpie/issues/8028) | retain | Skip Raccoon GLM Flash for group JSON schema output; preserve the schema for other members. Check `TestRaccoonSchemaGroup`. |
 | Slow first token | retain | On the same model and account/key, start at one minute, double after each expired rest, and cap at one hour. Preserve provider opt-outs and lower caps. |

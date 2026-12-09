@@ -223,6 +223,11 @@ type Agent struct {
 	// first write (beforeMagpie), puts them back as they were where what
 	// Disconnect left says the same. Disconnect runs it last.
 	Restore func() error
+	// Left, for an agent magpie made something for outside its config
+	// (Claude Desktop's Claude Magpie.app), takes that away once the user
+	// has disconnected it (Leave). A pause's or a quit's Disconnect, which
+	// connects it again after, leaves it.
+	Left func() error
 	// Join, for an agent that can have magpie's models in its own list
 	// while it stays on the model it was on (Codex signed in with ChatGPT),
 	// connects it so, its model left as its own last pick; false where it
@@ -331,6 +336,11 @@ type Agent struct {
 	// off provider from onto to, the rest of each kept; it answers whether
 	// any moved. The fields themselves are RenameProvider's.
 	RenameRefs func(from, to string) (bool, error)
+	// renameKept, for an agent magpie remembers models of beyond its
+	// config (Pi's subagent pick a sync took off), moves those records to
+	// the refs renamed maps them to. A provider's or group's rename runs
+	// it before the fields move, whose Set reads them.
+	renameKept func(renamed func(ref string) (string, bool))
 	// Check, for an agent magpie wires in beyond its model field, says what
 	// of that wiring is gone while the model is still one of magpie's —
 	// something else rewrote the config — or "" when it is all there

@@ -59,6 +59,20 @@ func init() {
 		}
 		return ""
 	}
+	// a comment sent to agy starts it as `magpie agy run` does: on
+	// magpie's gateway, with its settings and model
+	gateway.SendStart = func(id string) (env, args []string) {
+		a := Starter(id)
+		if a == nil {
+			return nil, nil
+		}
+		s := a.Start()
+		args = slices.Clone(s.Args)
+		if s.Flag != "" && s.Model != "" {
+			args = append(args, s.Flag, s.Model)
+		}
+		return s.Env, args
+	}
 	// a Copilot CLI signed in inside a running distro (#723)
 	provider.CopilotWSLDirs = copilotWSLDirs
 	// the Codex app's app-server is restarted when magpie becomes Codex's
@@ -474,6 +488,7 @@ func onMachineAll(home, cfg string) []*Agent {
 		liveAgent(home),
 		raycast(home),
 		tinycast(home),
+		wox(home),
 		kiroCrew(home),
 		t3code(home),
 		orca(home, cfg),
@@ -1132,8 +1147,9 @@ func piModelOn(m catalog.Model, gw string, native bool, on string) map[string]an
 	// agy-cli keeps a live ACP/MCP turn: Pi's stateless warm replay can
 	// abandon it while its tools are running (#7164, iamhucong). The plugin's
 	// identity survives a renamed provider, and any such group member can
-	// receive the replay, whatever API Pi asks on.
-	if piStatefulRoute(m.ID) {
+	// receive the replay, whatever API Pi asks on. Nor is one warmed that a
+	// ChatGPT sign-in serves (piUncappedRoute).
+	if piStatefulRoute(m.ID) || piUncappedRoute(m.ID) {
 		return e
 	}
 	if c := piPromptCache(api, m.ID); c != nil {
@@ -1162,6 +1178,23 @@ func piStatefulRoute(id string) bool {
 	}
 	p, _, ok := provider.Resolve(id)
 	return ok && p.PluginProvider() == agyCLI
+}
+
+// piUncappedRoute is a model, or a group with a member, of a ChatGPT
+// sign-in (provider.DropsOutputCap). Pi's warm replay repeats the last
+// request asked for one token, 270 s into a request that runs long and
+// every 270 s after it while the cache is worth keeping (pi-ai's
+// cache-warming.js). That backend refuses max_output_tokens and the
+// gateway sends the request without it (codexBody), so each replay ran a
+// whole turn again on the subscription, thinking and all, beside the one
+// still streaming: a second reply in the session at 12:19:24 to the one
+// asked at 12:14:54 (我只会玩单机 on Discord, pi on codex/gpt-6.2-astra).
+func piUncappedRoute(id string) bool {
+	if provider.IsGroupRef(id) {
+		return provider.GroupDropsOutputCap(id)
+	}
+	p, _, ok := provider.Resolve(id)
+	return ok && p.DropsOutputCap()
 }
 
 // piPromptCache is how long, in seconds, the vendor keeps a model's prompt
@@ -1396,6 +1429,15 @@ func openCodeLike(at place, id, name, icon, bin, dir, auth string, ua []string, 
 	onMagpie := func() bool {
 		return usesMagpie(get("model"), file().small()) || id == "opencode" && at.spell == nil && openChamberOnMagpie()
 	}
+	// this machine's OpenCode config is OpenChamber's too, and whose models
+	// magpie's provider there lists follows which of the two is on magpie
+	// (openCodeListOf): a change of model is written again with them
+	relist := func() error {
+		if id == "opencode" && at.spell == nil {
+			return file().sync(false)
+		}
+		return nil
+	}
 	set := func(key string) func(string) error {
 		put := func(v string) error {
 			if key == "small_model" {
@@ -1412,7 +1454,7 @@ func openCodeLike(at place, id, name, icon, bin, dir, auth string, ua []string, 
 					return err
 				}
 				if onMagpie() {
-					return nil
+					return relist()
 				}
 				if err := edit.DelJSON(path, "provider."+magpieID, openCodeNativeKey); err != nil {
 					return err
@@ -1423,7 +1465,10 @@ func openCodeLike(at place, id, name, icon, bin, dir, auth string, ua []string, 
 			if err != nil {
 				return err
 			}
-			return put(v)
+			if err := put(v); err != nil {
+				return err
+			}
+			return relist()
 		}
 	}
 	// the model's default variant (opencode_effort.go), OpenCode's own
@@ -2019,6 +2064,11 @@ func piLikeKeyed(at place, id, name, dir string, key func() string) *Agent {
 		a.RenameRefs = func(from, to string) (bool, error) {
 			piSubagentGoneRename(subGone, from, to)
 			return rename(from, to)
+		}
+		// and before the field itself moves with a provider or group
+		// renamed, so its Set reads the sync's record by the new id
+		a.renameKept = func(renamed func(ref string) (string, bool)) {
+			piSubagentGoneRenamed(subGone, renamed)
 		}
 		// and the level it runs them at, whatever model they are on
 		a.Fields = append(a.Fields, piSubagentEffortField(at, id, dir, path))

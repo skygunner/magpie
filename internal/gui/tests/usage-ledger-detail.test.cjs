@@ -44,9 +44,13 @@ function page(q) {
   };
 }
 
-function server(lang, refreshed) {
+function server(lang, refreshed, mount = "") {
   return async (route) => {
     const req = route.request(), url = new URL(req.url());
+    if (mount) {
+      if (!url.pathname.startsWith(mount + "/")) return route.fulfill({ status: 404, body: "outside mount" });
+      url.pathname = url.pathname.slice(mount.length);
+    }
     const json = (data) => route.fulfill({ json: data });
     if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:false};` });
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
@@ -252,6 +256,33 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 }
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
+  test(engine + ": attempt history fallback stays under the proxy mount", async (t) => {
+    const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
+    t.after(() => browser.close());
+    const p = await (await browser.newContext()).newPage();
+    p.setDefaultTimeout(5000);
+    const serve = server("en", { n: 0 }, "/nested/magpie");
+    const requests = [];
+    await p.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith("/api/gateway/route")) requests.push(url);
+      return serve(route);
+    });
+    await p.goto("http://magpie.test/nested/magpie/");
+    await p.locator('[data-view="usage"]').first().click();
+    await p.locator(":is(#usageTab .opt, .nav-s):visible").nth(1).click();
+    await p.locator(".led-row").nth(4).waitFor();
+    await p.evaluate(() => { delete window.routeOf; });
+    await p.locator(".led-row").nth(4).click();
+    const attempts = p.locator("#ledReqPane .led-attempts div");
+    await attempts.first().waitFor();
+    assert.deepEqual(await attempts.allTextContents(), ["1. codex/gpt-6.1-sol — 504 · 25 s · first-token timeout", "2. nvidia/stepfun/step-5 — 429 · 1.6 s"]);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].pathname, "/nested/magpie/api/gateway/route");
+    assert.equal(requests[0].searchParams.get("id"), "123");
+    assert.equal(requests[0].searchParams.get("day"), ROWS[4].t.slice(0, 10));
+  });
+
   test(engine + ": canceled request shows its actual attempt chain", async (t) => {
     const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
     t.after(() => browser.close());
