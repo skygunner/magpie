@@ -1,0 +1,6 @@
+{
+  "branch": "fix/4956-4854-bridge-deferred-tool-names",
+  "head": "dabe5700ec7623045b5b8c0cc641464a4c138108",
+  "previous_head": "3086a49605503c910bccd848cbe190549764ba37",
+  "upstream": "2b065c6c1696d9fdc19a0b282b917144081b1b84"
+}

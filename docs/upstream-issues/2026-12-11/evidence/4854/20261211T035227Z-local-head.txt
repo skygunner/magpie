@@ -1,0 +1,4 @@
+commit: dabe5700ec7623045b5b8c0cc641464a4c138108
+parent: 2b065c6c1696d9fdc19a0b282b917144081b1b84
+subject: claude bridge: a client MCP tool called by its own name is handed over (#4956, #4854)
+author: skygunner <84759+skygunner@users.noreply.github.com>
