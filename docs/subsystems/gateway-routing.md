@@ -2130,8 +2130,11 @@ before its route began (`TestDecisionTriesShareTheClassifierWait`). A gateway ke
 `TestDecisionProviderKeysFailOver`.
 [`embeddings.go`](../../internal/gateway/embeddings.go) relays retrieval
 bodies and options (`serveRetrieval`, under `Provider.OpenAIBase`: a
-plugin's fetch whatever API its chat models are on), and
-[`transcribe.go`](../../internal/gateway/transcribe.go) speech-to-text's
+plugin's fetch whatever API its chat models are on). For a successful
+embedding list from `/v1/embeddings` or `/embeddings`, the gateway fills
+missing or null `data[i].index` fields with their array positions, including
+index 0 for a single result, and preserves explicit indices (#3302).
+[`transcribe.go`](../../internal/gateway/transcribe.go) relays speech-to-text's
 multipart forms through it as sent, rewriting only the model and a masked
 prompt under the form's own boundary (#2053), and
 [`speech.go`](../../internal/gateway/speech.go) text-to-speech's JSON with

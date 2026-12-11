@@ -20,8 +20,9 @@ import (
 // library is a vendor with an embeddings model and a reranker; what each
 // path was sent is kept.
 type library struct {
-	mu   sync.Mutex
-	sent map[string][]string
+	mu           sync.Mutex
+	sent         map[string][]string
+	onEmbeddings string
 }
 
 func (l *library) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -31,6 +32,7 @@ func (l *library) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		l.sent = map[string][]string{}
 	}
 	l.sent[r.URL.Path] = append(l.sent[r.URL.Path], string(body))
+	onEmbeddings := l.onEmbeddings
 	l.mu.Unlock()
 	if r.Header.Get("Authorization") != "Bearer key" {
 		w.WriteHeader(401)
@@ -39,6 +41,10 @@ func (l *library) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	switch r.URL.Path {
 	case "/v1/embeddings":
+		if onEmbeddings != "" {
+			io.WriteString(w, onEmbeddings)
+			return
+		}
 		if strings.Contains(string(body), "chat-model") {
 			w.WriteHeader(400)
 			io.WriteString(w, `{"error":{"message":"chat-model is not an embedding model"}}`)
@@ -51,6 +57,12 @@ func (l *library) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(404)
 	}
+}
+
+func (l *library) replyToEmbeddings(body string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.onEmbeddings = body
 }
 
 func (l *library) got(path string) []string {
