@@ -1,0 +1,300 @@
+{
+  "base": "1b87bdf01a7f910113c349137dc439ab7b449a1d",
+  "commands": {
+    "baseline_rerun": "go test -p 5 -tags nogui -json -count=1 -timeout=2m -run <failing tests and timeout-context test> <failed packages>",
+    "full": "go test -p 5 -tags nogui ./... -json -count=1 -timeout=8m",
+    "green": "go test -tags nogui ./internal/gateway -count=1 -timeout=3m -run Embedd|Retrieval|Rerank|Transcri -v",
+    "red": "go test -tags nogui ./internal/gateway -count=1 -timeout=2m -run ^TestEmbeddingsSupplyMissingIndices$ -v"
+  },
+  "fixture": "HTTP handler with simulated missing index at position zero and batch sizes of 2 and 64",
+  "focused_test_count": 40,
+  "full_suite": {
+    "baseline_focused_rerun": {
+      "gateway_test_running_at_timeout_result": "pass",
+      "not_reproduced": [
+        {
+          "baseline_result": "pass",
+          "package": "github.com/yetone/magpie/internal/gui",
+          "test": "TestSessionReadsRoutes"
+        }
+      ],
+      "reproduced": [
+        [
+          "github.com/yetone/magpie/build/darwin",
+          "TestFreedHeapLeavesFootprint"
+        ],
+        [
+          "github.com/yetone/magpie/internal/agent",
+          "TestDshACPSettingsGetTheRoute"
+        ],
+        [
+          "github.com/yetone/magpie/internal/agent",
+          "TestHermesProfilesAreAgents"
+        ],
+        [
+          "github.com/yetone/magpie/internal/agent",
+          "TestWSLProbeFindsBunOmp"
+        ],
+        [
+          "github.com/yetone/magpie/internal/agent",
+          "TestWSLProbeLooksPastWindowsCommand"
+        ],
+        [
+          "github.com/yetone/magpie/internal/cli",
+          "TestAgentOpenCodeDefaultPutsBackTheModel"
+        ],
+        [
+          "github.com/yetone/magpie/internal/cli",
+          "TestLibraryAgentSelectionSavedWithoutLocalWrites"
+        ],
+        [
+          "github.com/yetone/magpie/internal/gateway",
+          "TestClaudeClientCacheAbsentUnchanged"
+        ],
+        [
+          "github.com/yetone/magpie/internal/gateway",
+          "TestClaudeCodeEnvironmentInAUserTurnIsTheCallers"
+        ],
+        [
+          "github.com/yetone/magpie/internal/library",
+          "TestBiliWSL"
+        ],
+        [
+          "github.com/yetone/magpie/internal/library",
+          "TestBiliWSLClickWaitsForWSL"
+        ],
+        [
+          "github.com/yetone/magpie/internal/library",
+          "TestBiliWSLNeedsNode"
+        ],
+        [
+          "github.com/yetone/magpie/internal/plugin",
+          "TestPluginSOCKSProxy"
+        ],
+        [
+          "github.com/yetone/magpie/internal/provider",
+          "TestClaudeSignInRunsTheNewestClaudeCode"
+        ],
+        [
+          "github.com/yetone/magpie/internal/provider",
+          "TestClaudeSignInSaysClaudeCodeIsTooOld"
+        ]
+      ]
+    },
+    "candidate_focused_rerun": {
+      "TestCodexTitleOnMagpieProvider": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "TestSessionReadsRoutes": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "exit": 1,
+    "failed_packages": [
+      "github.com/yetone/magpie/build/darwin",
+      "github.com/yetone/magpie/internal/agent",
+      "github.com/yetone/magpie/internal/gui",
+      "github.com/yetone/magpie/internal/cli",
+      "github.com/yetone/magpie/internal/library",
+      "github.com/yetone/magpie/internal/plugin",
+      "github.com/yetone/magpie/internal/provider",
+      "github.com/yetone/magpie/internal/gateway"
+    ],
+    "failed_tests": [
+      [
+        "github.com/yetone/magpie/build/darwin",
+        "TestFreedHeapLeavesFootprint"
+      ],
+      [
+        "github.com/yetone/magpie/internal/agent",
+        "TestDshACPSettingsGetTheRoute"
+      ],
+      [
+        "github.com/yetone/magpie/internal/agent",
+        "TestHermesProfilesAreAgents"
+      ],
+      [
+        "github.com/yetone/magpie/internal/agent",
+        "TestWSLProbeFindsBunOmp"
+      ],
+      [
+        "github.com/yetone/magpie/internal/gui",
+        "TestSessionReadsRoutes"
+      ],
+      [
+        "github.com/yetone/magpie/internal/agent",
+        "TestWSLProbeLooksPastWindowsCommand"
+      ],
+      [
+        "github.com/yetone/magpie/internal/gateway",
+        "TestClaudeClientCacheAbsentUnchanged"
+      ],
+      [
+        "github.com/yetone/magpie/internal/library",
+        "TestBiliWSL"
+      ],
+      [
+        "github.com/yetone/magpie/internal/library",
+        "TestBiliWSLClickWaitsForWSL"
+      ],
+      [
+        "github.com/yetone/magpie/internal/library",
+        "TestBiliWSLNeedsNode"
+      ],
+      [
+        "github.com/yetone/magpie/internal/cli",
+        "TestLibraryAgentSelectionSavedWithoutLocalWrites/skill"
+      ],
+      [
+        "github.com/yetone/magpie/internal/cli",
+        "TestLibraryAgentSelectionSavedWithoutLocalWrites/mcp"
+      ],
+      [
+        "github.com/yetone/magpie/internal/cli",
+        "TestLibraryAgentSelectionSavedWithoutLocalWrites"
+      ],
+      [
+        "github.com/yetone/magpie/internal/cli",
+        "TestAgentOpenCodeDefaultPutsBackTheModel/opencode"
+      ],
+      [
+        "github.com/yetone/magpie/internal/cli",
+        "TestAgentOpenCodeDefaultPutsBackTheModel"
+      ],
+      [
+        "github.com/yetone/magpie/internal/gateway",
+        "TestClaudeCodeEnvironmentInAUserTurnIsTheCallers/on_another_computer"
+      ],
+      [
+        "github.com/yetone/magpie/internal/gateway",
+        "TestClaudeCodeEnvironmentInAUserTurnIsTheCallers"
+      ],
+      [
+        "github.com/yetone/magpie/internal/plugin",
+        "TestPluginSOCKSProxy"
+      ],
+      [
+        "github.com/yetone/magpie/internal/provider",
+        "TestClaudeSignInRunsTheNewestClaudeCode"
+      ],
+      [
+        "github.com/yetone/magpie/internal/provider",
+        "TestClaudeSignInSaysClaudeCodeIsTooOld"
+      ]
+    ],
+    "finished_package_counts": {
+      "fail": 8,
+      "pass": 116,
+      "skip": 24
+    },
+    "ledger_summary": "整仓 nogui 测试完成 116 个通过包、8 个失败包、24 个跳过包。整仓结果未通过。网关包在运行 `TestCodexTitleOnMagpieProvider` 时达到 8 分钟包级上限。对失败用例定向复跑，未修复基线上复现 15/16 个顶层失败。未复现用例见验证记录。该 GUI 用例及网关超时时正在执行的用例，在候选分支各定向复跑三次均通过。",
+    "packages_started_without_final_result": [],
+    "timeouts": [
+      {
+        "output": "panic: test timed out after 8m0s",
+        "package": "github.com/yetone/magpie/internal/gateway"
+      },
+      {
+        "output": "running tests:",
+        "package": "github.com/yetone/magpie/internal/gateway"
+      }
+    ]
+  },
+  "go_version": "go1.26.8 linux/amd64",
+  "gofmt": "clean",
+  "head": "e295bbe22ad4c152df609c5be8b779d99c076072",
+  "issue": 3302,
+  "log_hashes": {
+    "baseline-failures": "c95acfc9d10c2dced48e7205729ee9a39e4b418c173072f712cda0dff1f11adf",
+    "candidate-followup": "428546e9095f0e49c8ba9f7c4799360a77986273f57e759fd7f4f084ec83b84d",
+    "full": "c8f4062785562ea6f27e7cc675dada970f4b3a4ad9e30d136c14a5323efe5dd6",
+    "green": "cf23c39ac1da645074a02db85acc4ec238cf0ad36ec935b214933a4e35f230e8",
+    "linux-build": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-vet": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red": "e474be65ce06aa198b3418617cad1cf42a47ec3f5b202c20a49016fe07271079",
+    "windows-build": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "windows-vet": "8b45004b720a3468818516ef77d9b5053c5c30c87817b5081bf00a48ab67d6ad"
+  },
+  "patched_result": "Both batch tests passed with all indices in order; both URL aliases, explicit indices and response-preservation tests passed.",
+  "previous_head": "b6c05c3a58031cf9bd47d153a6eb64b7389e5216",
+  "reply": {
+    "author_id": 84759,
+    "base": "1b87bdf01a7f910113c349137dc439ab7b449a1d",
+    "branch": "fix/3302-embedding-indices",
+    "head": "e295bbe22ad4c152df609c5be8b779d99c076072",
+    "id": 7439930407,
+    "issue": 3302,
+    "mode": "updated existing comment",
+    "previous_body_sha256": "c6b512d0fdbdf4f9c3e28496e3821725a39642cab8ec6ade5cf537d4dade3d46",
+    "sha256": "5b6b6b89294dfc4173aa9bf7b6fccee9b4d4d4dcae7aa45fca24b1377ffa91b0",
+    "updated_at": "2026-12-11T06:07:53Z",
+    "url": "https://github.com/yetone/magpie/issues/3302#issuecomment-7439930407"
+  },
+  "reported_release": {
+    "same_embeddings_source_as_tested_base": true,
+    "sha": "d29aa5b849ad1014718b9e5bfbc0c97a5227701e",
+    "tag": "v0.1.6169"
+  },
+  "test_names": [
+    "TestClaudeClientCacheKeepsEarlierTranscriptBoundary",
+    "TestClaudeTUIReplayGoesInATranscript",
+    "TestCodexEmbeddedSocketCatalogMetadataOnly",
+    "TestTokenPlanTranscribes",
+    "TestDisabledEmbeddingsModelRefused",
+    "TestEmbeddingsSupplyMissingIndices",
+    "TestEmbeddingIndicesPreserveOtherAnswers",
+    "TestEveryListedRetrievalModelIsServed",
+    "TestNoEmbeddingModelSaysHowToGetOne",
+    "TestEmbeddingsGoToTheModelsProvider",
+    "TestVolcengineEmbeddingResponses",
+    "TestPresetPlanEmbeddingResolvesOutsideChatModels",
+    "TestRerankGoesToTheModelsProvider",
+    "TestRetrievalFailures",
+    "TestRetrievalRedacts",
+    "TestRetrievalGroupFailsOver",
+    "TestJinaEmbeddingAndRerankModels",
+    "TestKeySpendCapHoldsEmbeddings",
+    "TestEmbeddingAndRerankAreOnRouting",
+    "TestOTelFastRequestTranscriptDiscovery",
+    "TestCheckTranscriptionSendsASecondOfSilence",
+    "TestGooglePluginTakesEmbeddingsAndSpeech",
+    "TestBudgetHoldsEmbeddings",
+    "TestRemoteMagpieRetrieval",
+    "TestRemoteMagpieServesItsAudioAndRetrievalModels",
+    "TestModelsListSpeechAndTranscriptionKinds",
+    "TestReplyHeadersOnEmbeddings",
+    "TestEncodedEmbeddingsBody",
+    "TestRetrievalGroupAsksOneRestingMember",
+    "TestAddedProvidersRetrievalModelsListed",
+    "TestRetrievalModelsOnce",
+    "TestAgentPlanTranscribes",
+    "TestTranscriptionGoesToTheModelsProvider",
+    "TestTranscriptionFormGoesAsSent",
+    "TestTranscriptAsTextKeepsItsType",
+    "TestTranscriptionRefusals",
+    "TestTranscriptionPromptRedacted",
+    "TestLocalUnredactedEmbeddings",
+    "TestVertexGeminiEmbeddingsAskEmbedContent",
+    "TestVoyageEmbeddingsAndRerank"
+  ],
+  "tree": "7e262d7d6f1c22cc3b0e2f5ddffe3b24e632b7cb",
+  "unpatched_result": "Both batch tests failed with missing index at position 0.",
+  "verification_limits": [
+    "No live Gemini request.",
+    "No full Nowledge Mem or OpenClaw indexing run.",
+    "Windows vet and build are cross-checks only."
+  ],
+  "vet_build": {
+    "exit_codes": {
+      "linux-build": 0,
+      "linux-vet": 0,
+      "windows-build": 0,
+      "windows-vet": 0
+    },
+    "ledger_summary": "Linux nogui vet 通过、Linux nogui build 通过、Windows 交叉 vet 通过、Windows 交叉 build 通过。"
+  }
+}
