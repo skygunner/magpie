@@ -1,0 +1,12 @@
+Thanks — I verified all three wordings against the actual `passing` regexes (upstream main at `99be47a5f`, our `fix/5341-connectex-keeps-last-quota` at `322292aeb`, your `0aafa72`):
+
+| error text | upstream | fix/5341 | your 0aafa72 |
+| --- | --- | --- | --- |
+| `connect: connection refused` | pass | pass | pass |
+| `connectex: … actively refused it` | fail | pass | pass |
+| `wsarecv: … (WSAECONNRESET)` | pass | pass | pass |
+| `wsarecv: An existing connection was forcibly closed by the remote host.` (no code) | fail | fail | fail |
+
+One correction worth recording before anyone ports this: a Windows reset that carries the code is not an account fault on any of the three — `passing` has carried `ECONN[A-Z]+` all along, and that matches the `ECONNRESET` inside `WSAECONNRESET` (your own added case passes on unpatched main too; your quoted red is the connectex refusal, which is our branch's delivery). What genuinely loses the row's last reading is the bare `wsarecv: An existing connection was forcibly closed by the remote host.` with no code — `forcibly closed` is in neither regex, ours or your added words. So on the regex route the missing alternative is `forcibly closed` (or `wsarecv`), not `WSAECONNRESET`.
+
+Your red/green reproduces as stated (verified here: `TestAgyReasonsPass` red with the regex hunk ablated — the connectex case — green on your head; `TestCodexUsageSaysWhy/network` green on your head). Your branch stays the reset-extension reference as posted, credited as you proposed; the shared-helper route through `internal/netproxy/why.go`'s `refused()` remains the cleaner unification and is upstream's call.

@@ -1,0 +1,1 @@
+这个场景正是补丁读取侧要覆盖的情形：新设备没有本地缓存时直接拉回超过 64 MiB 的远端对象。`fix/4137-davsync-read-cap` 的读取端用上限加一字节检测超限，返回独立错误（"the sync file is larger than the 64 MiB limit"），不会把截断数据交给解码器；写入端（备份与 usage 的 dav/s3 路径）在发请求前就拒绝超过上限的对象，也就是"写侧在上传前拒绝"这一半。本轮复核上游 main（扫描点 `99be47a5f`）`internal/davsync/s3.go:236` 仍是 `io.ReadAll(io.LimitReader(res.Body, 64<<20))`，该修复尚未被吸收，欢迎 cherry-pick。
