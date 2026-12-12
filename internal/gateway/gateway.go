@@ -4165,6 +4165,13 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	if isGroup {
 		// a routing group: every member's keys or accounts weighed together
 		cands, pl = s.planGroup(g, ms, from)
+		var compatible bool
+		if cands, pl, compatible = raccoonSchemaGroup(from, body, cands, pl); !compatible {
+			call.Status, call.Error = 400, "no group member supports the requested JSON schema"
+			writeError(w, from, call.Status, call.Error)
+			turnedAway()
+			return
+		}
 		group = groupRef(g, ms)
 		group.Paused = paused
 		scope, mode, rotate = provider.GroupPrefix+g.ID, g.Affinity, routingOf(g.Routing) == provider.Rotate
@@ -6138,10 +6145,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		}
 		if hw.slow {
 			// no first content in the group's FirstToken, and nothing of
-			// it sent: the next member is asked, and this one doesn't
-			// rest the first time, a long prompt being slow to start
-			// anywhere; slow again and again, its model rests on this
-			// account (restSlow)
+			// it sent. A slow candidate with another route available rests
+			// from its first timeout (restSlow).
 			call.Status, call.Error = http.StatusGatewayTimeout, fmt.Sprintf("%s: no first token in %ds", c.p.Name, firstToken)
 			try.Status, try.Error, try.Fail = call.Status, call.Error, failSlow
 			// a member left out as resting only for a while (briefLeftOf)
@@ -7580,6 +7585,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	}
 	call.Usage.ResponseID = clientResponseID
 	finishCapture()
+	if call.Error == "" && r.Context().Err() == nil {
+		if msg := capture.protocolError(from, streams); msg != "" {
+			call.Status, call.Error, call.Usage.ErrType = capture.status, msg, "protocol_error"
+		}
+	}
 	// a reply the vendor gave that is no use to its caller all the same —
 	// a title request answered with no title (#743) — is in the Routing
 	// and Usage views with why
@@ -9117,6 +9127,9 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 		// Kimi and OpenAI turn the whole request away for: what a fork
 		// at an earlier turn or a stopped reply leaves (Paidaixinbao on X)
 		body = toolPairsOut(body)
+		if p.PluginProvider() == "raccoon" && p.OwnModelID(upstream) == "sn-sensenova-6-8-flash-p" {
+			body = withoutDuplicateReasoning(body)
+		}
 		if mistral := p.VendorPreset() == "mistral" || p.VendorHost() == "api.mistral.ai"; !mistral && (chatWantsReasoning(buildHost(p), model) || chatWantsReasoning(buildHost(p), upstream)) {
 			// a tool call the client kept no thinking for, which DeepSeek
 			// turns the whole request away for (#1462), and which an
@@ -11916,7 +11929,7 @@ const tierField = "service_tier"
 // vendor, Kimi's and Qwen's thinking switches) take that a request does
 // without: an upstream that refuses one by name is asked again without it.
 var optionalFields = []string{"store", "metadata", tierField, cacheKeyField, "prompt_cache_retention",
-	"prompt_cache_options", "safety_identifier", "stream_options", "parallel_tool_calls", "verbosity", "thinking", "enable_thinking"}
+	"prompt_cache_options", "safety_identifier", "stream_options", "parallel_tool_calls", "verbosity", "thinking", "enable_thinking", "reasoning"}
 
 // refusedOptional lists optional fields an upstream explicitly rejects as
 // unsupported. An invalid value must reach the client without dropping the
@@ -11991,11 +12004,26 @@ func refusedFields(status int, msg, body []byte, fields []string) []string {
 		if _, ok := m[f]; !ok {
 			continue
 		}
-		if unsupportedOptionalField(fault, f) {
+		if (f != "reasoning" || redundantReasoning(body)) && unsupportedOptionalField(fault, f) {
 			out = append(out, f)
 		}
 	}
 	return out
+}
+
+// NVIDIA names all rejected fields together. Match only a complete list of
+// quoted top-level names, not an invalid value or a nested field path.
+var unsupportedParameterList = lazyre.New("(?i)^(?:[^:\r\n]+: )?(?:Validation: )?Unsupported parameter(?:s|\\(s\\)):\\s*([\"'\\x60][a-z_]+[\"'\\x60](?:,\\s*[\"'\\x60][a-z_]+[\"'\\x60])*)\\s*$")
+
+// Dropping the alias must preserve every setting, including on later requests
+// after an upstream's refusal has been remembered.
+func redundantReasoning(body []byte) bool {
+	var m map[string]json.RawMessage
+	var reasoning map[string]json.RawMessage
+	var effort, alias string
+	return decodeJSON(body, &m) == nil && decodeJSON(m["reasoning"], &reasoning) == nil && len(reasoning) == 1 &&
+		decodeJSON(m["reasoning_effort"], &effort) == nil && effort != "" &&
+		decodeJSON(reasoning["effort"], &alias) == nil && alias == effort
 }
 
 var unknownOptionalField = lazyre.New("(?i)\\b(?:unknown (?:name|field|parameter)|unsupported (?:parameter|field|property|argument)|unrecognized (?:request )?(?:argument|parameter)(?: supplied)?):?\\s*['\"\\x60]([a-z_]+)['\"\\x60]")
@@ -12051,6 +12079,9 @@ func unsupportedOptionalField(fault any, field string) bool {
 			// [400] can be a status prefix. Look past it for a JSON
 			// error object before falling back to the original prose.
 			rest = rest[i+int(dec.InputOffset()):]
+		}
+		if field == "" && unsupportedParameterList.MatchString(strings.TrimSpace(v)) {
+			return true
 		}
 		for _, match := range unknownOptionalField.FindAllStringSubmatchIndex(v, -1) {
 			if v[match[2]:match[3]] != field {
@@ -12158,7 +12189,7 @@ func hasOptionalErrorObject(fault any) bool {
 func (s *Server) withoutRefused(providerID string, proto provider.Protocol, body []byte) []byte {
 	var drop []string
 	for _, f := range optionalFields {
-		if !s.fits(providerID, f, proto) {
+		if !s.fits(providerID, f, proto) && (f != "reasoning" || redundantReasoning(body)) {
 			drop = append(drop, f)
 		}
 	}
@@ -14263,7 +14294,12 @@ func withBodyEffort(proto provider.Protocol, body []byte, effort string) []byte 
 		v.OutputConfig["effort"] = effort
 		return withFields(body, map[string]any{"output_config": v.OutputConfig})
 	case provider.Chat:
-		return withFields(body, map[string]any{"reasoning_effort": effort})
+		// Keep a proven duplicate aligned when fitting or overriding the level.
+		fields := map[string]any{"reasoning_effort": effort}
+		if redundantReasoning(body) {
+			fields["reasoning"] = map[string]string{"effort": effort}
+		}
+		return withFields(body, fields)
 	case provider.Responses:
 		var v struct {
 			Reasoning map[string]any `json:"reasoning"`
