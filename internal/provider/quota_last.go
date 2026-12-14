@@ -54,8 +54,13 @@ func lastQuotasPath() string { return filepath.Join(filepath.Dir(Path()), "quota
 // after agy last ran), agy is still reading past magpie's wait, and agy's
 // read ran out of time and is asked again (usage.mjs's DUE_FOR_RENEWAL,
 // STILL_READING and its timeouts). Its quota showed nothing at all an
-// hour after a chat (punk2sang on X).
-var passing = lazyre.New(`(?i)ClinePass limits couldn't be read|is due to be renewed|is still reading|asked again in a minute|not read yet|a setup-token can't read|doesn't read a saved account|rate.?limit|too many requests|429|internal server error|bad gateway|service unavailable|gateway timeout|deadline exceeded|timeout|timed out|connection (refused|reset)|no such host|network is unreachable|EOF|asks again|fetch failed|unable to connect|ECONN[A-Z]+|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d`)
+// hour after a chat (punk2sang on X). A lost network is read in each
+// system's words: Windows refuses with "connectex: … actively refused
+// it" (#5341) and closes a reset with "wsarecv: An existing connection
+// was forcibly closed by the remote host.", which carries no WSA code
+// for ECONN[A-Z]+ to find; neither matched, so the row lost its last
+// reading there.
+var passing = lazyre.New(`(?i)ClinePass limits couldn't be read|is due to be renewed|is still reading|asked again in a minute|not read yet|a setup-token can't read|doesn't read a saved account|rate.?limit|too many requests|429|internal server error|bad gateway|service unavailable|gateway timeout|deadline exceeded|timeout|timed out|connection (refused|reset)|connectex:.*actively refused it|forcibly closed|no such host|network is unreachable|EOF|asks again|fetch failed|unable to connect|ECONN[A-Z]+|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d`)
 
 // keyTag names a key's card among the last readings, by what it is (a
 // plan's windows, a balance) and a digest of the key, never the key: a
