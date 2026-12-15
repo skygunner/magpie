@@ -937,10 +937,10 @@ class PrimitiveTests(unittest.TestCase):
             def __enter__(self): return self
             def __exit__(self,*a): pass
             def read(self,n):
-                # Recorded production probe: 89 reasoning + 13 answer tokens.
+                # 6343 exhausted 256 tokens with 254 reasoning tokens. Allow room for an answer.
                 budget=json.loads(requests[-1].data)['max_tokens']
-                return json.dumps({'choices':[{'message':{'content':'OK' if budget >= 102 else '',
-                    'reasoning_content':'Thinking'},'finish_reason':'stop' if budget >= 102 else 'length'}]}).encode()
+                return json.dumps({'choices':[{'message':{'content':'OK' if budget >= 267 else '',
+                    'reasoning_content':'Thinking'},'finish_reason':'stop' if budget >= 267 else 'length'}]}).encode()
         class Opener:
             def open(self,request,timeout): requests.append(request); return Response()
         with patch.object(g.urllib.request,'build_opener',return_value=Opener()):
@@ -954,6 +954,13 @@ class PrimitiveTests(unittest.TestCase):
         with self.assertRaises(g.Failure):
             g.System().run([sys.executable,'-I','-B','-c','import time; time.sleep(10)'],timeout=.1,quick_kill=True)
         self.assertLess(g.time.monotonic()-start,1)
+
+    def test_worker_reports_empty_inference_without_payload(self):
+        backend=g.System()
+        backend.source=backend.source.replace('value = http_work(sys.argv[2], payload)',
+                                              "raise Failure('inference_no_content')")
+        with self.assertRaisesRegex(g.Failure, '^inference_no_content$'):
+            backend.worker('inference', {'key':SENTINEL}, timeout=5)
 
     def test_self_contained_entry_payload_and_worker(self):
         with tempfile.TemporaryDirectory(dir='/tmp',prefix='magpie-embedded-worker-') as tmp:

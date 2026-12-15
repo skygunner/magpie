@@ -178,6 +178,8 @@ class System:
                        data=json.dumps(payload).encode(), timeout=timeout, watch=watch,
                        quick_kill=action == 'candidate-snapshot')
         result = json.loads(raw)
+        if result == {'ok': False, 'reason': 'inference_no_content'}:
+            raise Failure('inference_no_content')
         require(isinstance(result, dict) and result.get('ok') is True, 'worker_failed')
         return result['value']
 
@@ -288,8 +290,8 @@ def http_work(action, payload):
         # Exactly one POST; neither redirects nor application retries are allowed.
         data = request(gateway + '/v1/chat/completions', key=payload['key'], body={
             'model': 'group/fast-cheap', 'messages': [{'role': 'user', 'content': 'Reply OK'}],
-            # The cap includes reasoning: 16 tokens ended before any answer.
-            'max_tokens': 256, 'stream': False})
+            # 6343 spent 254 of 256 tokens reasoning. Leave room for the answer.
+            'max_tokens': 4096, 'stream': False})
         choices = data.get('choices')
         require(isinstance(choices, list) and choices and isinstance(choices[0], dict)
                 and isinstance(choices[0].get('message', {}).get('content'), str)
@@ -821,7 +823,10 @@ def main():
                 value = http_work(sys.argv[2], payload)
             sys.stdout.write(json.dumps({'ok': True, 'value': value}))
             return 0
-        except BaseException:
+        except BaseException as error:
+            if isinstance(error, Failure) and error.args == ('inference_no_content',):
+                sys.stdout.write('{"ok":false,"reason":"inference_no_content"}')
+                return 0
             # Never stringify HTTP exceptions: they can include a login URL with its key.
             sys.stdout.write('{"ok":false}')
             return 1

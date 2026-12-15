@@ -193,11 +193,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 }
 
 const visibilityWords = {
-  en: ["Protocol error", "Client-reported error", "Gateway protocol check", "Client report", "Non-streaming / untimed", "Client processing"],
-  zh: ["协议错误", "客户端上报错误", "网关协议检查", "客户端上报", "非流式／无计时", "客户端处理"],
-  "zh-TW": ["協定錯誤", "用戶端回報錯誤", "閘道協定檢查", "用戶端回報", "非串流／無計時", "用戶端處理"],
-  ja: ["プロトコルエラー", "クライアント報告エラー", "ゲートウェイのプロトコル検査", "クライアントからの報告", "非ストリーミング／計時なし", "クライアント処理"],
-  de: ["Protokollfehler", "Vom Client gemeldeter Fehler", "Protokollprüfung des Gateways", "Client-Meldung", "Nicht gestreamt / ohne Zeitmessung", "Client-Verarbeitung"],
+  en: ["Protocol error", "Client-reported error", "Gateway protocol check", "Client report", "Client processing"],
+  zh: ["协议错误", "客户端上报错误", "网关协议检查", "客户端上报", "客户端处理"],
+  "zh-TW": ["協定錯誤", "用戶端回報錯誤", "閘道協定檢查", "用戶端回報", "用戶端處理"],
+  ja: ["プロトコルエラー", "クライアント報告エラー", "ゲートウェイのプロトコル検査", "クライアントからの報告", "クライアント処理"],
+  de: ["Protokollfehler", "Vom Client gemeldeter Fehler", "Protokollprüfung des Gateways", "Client-Meldung", "Client-Verarbeitung"],
 };
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   test(engine + ": HTTP 200 does not hide protocol or reported client errors", async (t) => {
@@ -227,7 +227,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert(reported.includes("ProviderResponseError: missing choices"));
         await reader.closeRequest(p);
         await rows.nth(1).click();
-        assert((await p.locator(".led-detail").innerText()).includes(words[5]));
+        assert((await p.locator(".led-detail").innerText()).includes(words[4]));
       } finally {
         await ctx.close();
       }

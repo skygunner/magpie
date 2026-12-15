@@ -443,7 +443,7 @@ export const FakePlugin = async ({ client, magpie }) => ({
               { id: "fifth", label: "Fifth" },
             ]
           : undefined,
-        resets: full ? { count: 3, byWindow: true, fiveHour: 2, weekly: 1, team: true, each: [{ window: "weekly" }, { until: "2031-01-02T00:00:00Z", window: "fiveHour" }, { until: 1924992000, window: "fiveHour" }] } : undefined,
+        resets: full ? { count: 3, byWindow: true, fiveHour: 2, weekly: 1, team: true, each: [{ id: " " + "x".repeat(201) + " ", window: "weekly" }, { id: "  card-later  ", until: "2031-01-02T00:00:00Z", window: "fiveHour" }, { id: "card-soon", until: 1924992000, window: "fiveHour" }] } : undefined,
         windows: [
           { name: "5 hours", used: full ? 100 : 25, resetsAt: born + 3600e3, span: 5 * 3600, models: ["fake-claude"] },
           // 80 of its credits are lost in two days, after it resets (#2265)
@@ -504,8 +504,11 @@ export const FakePlugin = async ({ client, magpie }) => ({
     // account's name/uid, so two of one name tell apart), and the
     // answer said by the key: ck-claim gives 50 on a 3-day streak, ck-done
     // is in already, ck-captcha is asked a captcha, ck-throw can't reach
-    // the vendor, ck-odd answers no outcome magpie knows, and ck-until
-    // answers what the test wrote to <FAKE_CHECKIN>.until ({outcome, until})
+    // the vendor, ck-odd answers no outcome magpie knows, ck-until
+    // answers what the test wrote to <FAKE_CHECKIN>.until ({outcome, until}),
+    // and ck-action has a claim only the user can finish, said as
+    // action_required where magpie.checkinActionRequired says the host
+    // takes it, inactive where it doesn't (#9960)
     ...(process.env.FAKE_CHECKIN
       ? {
           checkin: async (getAuth) => {
@@ -540,6 +543,10 @@ export const FakePlugin = async ({ client, magpie }) => ({
                 return { outcome: "done", signIn: "renewed" }
               case "ck-odd":
                 return { outcome: "yes", message: "the daily credits were refreshed" }
+              case "ck-action":
+                return magpie?.checkinActionRequired === true
+                  ? { outcome: "action_required", message: "pick a billing account and accept the terms at https://fake.example/credits" }
+                  : { outcome: "inactive", message: "credits to claim at https://fake.example/credits" }
               case "ck-until":
                 return JSON.parse(fs.readFileSync(process.env.FAKE_CHECKIN + ".until", "utf8"))
             }

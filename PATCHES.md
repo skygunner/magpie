@@ -13,10 +13,62 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Production is **0.1.5828-p1**, upstream v0.1.5828, image source
-  `05d1065f0a4b89f4a97353ddc04060be4aa63305`. The deployment passed catalog parity,
-  real HTTPS inference and 46 minutes of observation.
-  [Integration and deployment evidence](docs/fork/evidence/2026-12-06-5828/README.md).
+- The last recorded rollout here was [0.1.5828-p1](docs/fork/evidence/2026-12-06-5828/README.md).
+  Check the live binary and the deployment receipt on docker1 before assuming
+  a version is running. On Dec 15 the starting binary was 0.1.6054-p3.
+
+## Changes in v0.1.6497-p1 (candidate)
+
+Pinned v0.1.6497 at `a26f89729`, 311 upstream commits after v0.1.6343.
+The integration starts from `ac2866ed1`. Decisions against this tag:
+
+- **#3635 narrowed.** Upstream `adb5bcf77` now chooses the right field for
+  Chat effort. All three callers use its `withChatEffort`; drop the fork
+  redirection through `withBodyEffort`. When both aliases were identical
+  and the nested object held only effort, update both there. Otherwise
+  a member mapping changed only the top level from high to xhigh and broke
+  NVIDIA's retry. Keep the refusal guard for sole or richer controls.
+- **#3948 adapted.** `d5e5cfdc9` replaced the reply buffer with pooled
+  pages. Read the bounded copy through `capturedBody.bytes()` after
+  `finishCapture`. Keep the committed status and protocol diagnostics.
+  Drop unused timing labels and test both speeds added by `509a0a464`.
+- **#3035, #3636, #3794 and #7668 retained.** Running the fork's public
+  behavior tests against the clean tag reproduced grammar refusal, named
+  parameter list, tool-count and duplicate replay failures respectively.
+  Keep the precise matches and the existing failover rules.
+- **#8028 retained.** Live model availability checks do not test GLM Flash
+  schema support. Only grouped JSON schema requests skip that Raccoon model.
+- **Slow first token retained.** The tag still counts two starts before a
+  rest. Keep the first-miss ladder and provider cap, leaving group budgets,
+  cancellations and upstream overload handling alone.
+- **#3623, #3624 and #4385 retained.** Upstream's speed, editor and quota
+  changes do not supply the ordered attempt list, reveal a trace from Usage
+  or restore a full interrupted wheel step. Keep refresh limited to canceled
+  requests. WebKit narrow-screen and return-position failures reproduce
+  on the unpatched tag and 6343.
+- **-pN retained.** The clean tag fails the fork's version comparison and
+  release-range tests. #3417, #7864 and #7867 stay upstream-owned. The
+  suspended entries below stay out. The separate plugin is unchanged.
+- **Deployment.** The 6343 observation probe exhausted 256 tokens in the
+  previous round. Allow 4096 and report an empty answer explicitly while
+  preserving the one-POST and nonempty-answer requirements. The one-off
+  6343 keep-running policy does not apply to 6497.
+
+The Dec 15 6343 rerun passed in 2761 seconds with unchanged API snapshots,
+59 successes, three free-tier limits, six client cancellations, zero 5xx
+and zero protocol errors. Hindsight canceled the same route after about
+240 seconds each time. The inspected calls were non-streaming. Keep the
+streaming first-token policy scoped to streams and check this route again
+after the switch.
+
+On Go 1.26.8 the four gateway test shards ran 6,390 tests. The only
+failure was the Claude caller-environment test, also failing upstream.
+Focused race tests and all 84 deployment tests passed. The full workstation
+short run on Go 1.27.5 also had a gateway timeout and failures in imgmask,
+library, provider and redact. On 1.26.8 the remaining focused failures
+(Claude environment/sign-in, Tesseract and WSL) reproduced on the tag.
+64 routing/click and 34 usage speed/navigation browser tests passed.
+The WebKit failures above remain open.
 
 ## Changes in v0.1.6343-p1 (candidate)
 
