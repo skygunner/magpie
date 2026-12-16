@@ -2217,6 +2217,13 @@ func saidError(failed map[string]any, said json.RawMessage) {
 	e := topGet(said, "error")
 	for _, k := range []string{"type", "code", "param"} {
 		if v := e.Get(k); v.Type == gjson.String && v.String() != "" {
+			// filterRefused uses content_filter when the code alone is ambiguous.
+			// A streamed invalid_prompt keeps the words that identify the refusal.
+			if k == "code" && v.String() == "content_filter" && failed[k] == "invalid_prompt" {
+				if msg, _ := failed["message"].(string); flaggedWords.MatchString(msg) {
+					continue
+				}
+			}
 			failed[k] = v.String()
 		}
 	}

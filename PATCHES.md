@@ -85,6 +85,7 @@ and relevant inputs are unchanged. State the actual tested scope in the evidence
 | [#7864](https://github.com/yetone/magpie/issues/7864) | absorbed | Upstream [f4c71833a](https://github.com/yetone/magpie/commit/f4c71833a2ee34291decd4f3c0dcd7c4173b4a2c) removes Magpie call-ID marks across native relays. The original Chat regression still passes. |
 | [#7867](https://github.com/yetone/magpie/issues/7867) | retain | Omit custom temperature on direct OpenAI Luna and Terra reasoning attempts. Check `TestOpenAIReasoningTemperature` each round. Source `fix/openai-reasoning-temperature`. |
 | [#8028](https://github.com/yetone/magpie/issues/8028) | retain | Skip Raccoon GLM Flash for group JSON schema output; preserve the schema for other members. Check `TestRaccoonSchemaGroup`. |
+| [#10412](https://github.com/yetone/magpie/issues/10412) | retain for production | Preserve the flagged `invalid_prompt` code, message and partial output in translated Messages and Chat streams. [Source patch](https://github.com/skygunner/magpie/commit/27e2240d7f2c3860e748b1fe24372a3c0341c5b7) · `fix/late-policy-error`. |
 | Slow first token | retain | On the same model and account/key, start at one minute, double after each expired rest, and cap at one hour. Preserve provider opt-outs and lower caps. |
 | build -pN | retain | Update checks and release notes compare the base version. |
 | plugins PR #366 | separate | Keep production Cloudflare Workers AI package 0.0.5. No package downgrade or test-only rebuild. |
@@ -95,6 +96,16 @@ are evidence, not the sole retirement test. Tests must exercise current public
 behavior; baseline failures do not automatically authorize deployment.
 
 ## Deployment checks
+
+**Required for every production upgrade (#10412, 2026-12-16).** Run
+`TestLateInvalidPromptKeepsCode` against the pinned upstream revision
+(apply the test alone if needed) and the final candidate. Verify both
+Messages and Chat keep the error code, message and partial text, with
+one refused attempt and no account rest. Run `TestPolicyRefusalShapes`
+to distinguish malformed input. Check that both tests actually ran.
+Keep the fix until upstream or a replacement passes these checks.
+Record the revision and results before retiring it. If a merge conflicts,
+adapt the fix or hold the release until the behavior is verified.
 
 1. Preserve acceptance evidence before deciding: baseline.json, acceptance.json,
    acceptance-diff.json, final.json and final-diff.json are private on docker1.
