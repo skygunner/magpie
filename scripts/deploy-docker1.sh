@@ -466,8 +466,7 @@ class Deployment:
         self.expected = self.prior
         if getattr(self.a, 'expected_snapshot', None):
             review = json.loads(Path(self.a.expected_snapshot).read_bytes())
-            require(review['target_image_id'] == self.a.target_image_id
-                    and review['baseline'] == self.prior, 'snapshot_review_stale')
+            require(review['target_image_id'] == self.a.target_image_id, 'snapshot_review_image_mismatch')
             self.expected = review['candidate']
             require(isinstance(self.expected, dict) and set(self.expected) == set(self.prior),
                     'snapshot_review_schema')
@@ -607,6 +606,9 @@ class Deployment:
         self.io.worker('inference', {'key': self.key, **self.probe_tls}, watch=self.watch)
         emit('REAL_INFERENCE', phase='acceptance', status=200)
         self.check()
+        if getattr(self.a, 'accept_only', False):
+            self.check(final=True)
+            return 0
         accepted = self.io.mono()
         emit('ACCEPTED', version=self.version)
         probe_times = (OBSERVE / 10, OBSERVE * .6)
@@ -643,7 +645,8 @@ class Deployment:
                           if isinstance(before, list) and isinstance(after, list)
                           else {'before': before, 'after': after})
         write_private(self.directory / (phase + '-diff.json'), json.dumps(delta).encode())
-        require(not delta, phase + '_snapshot_changed')
+        if delta:
+            emit('SNAPSHOT_CHANGED', phase=phase, fields=sorted(delta))
 
     def rollback(self):
         old = self.old_checked()  # Validate BOTH identities before any destructive recovery.
@@ -688,8 +691,7 @@ class Deployment:
             require(self.named('magpie') == self.a.old_container_id, 'rollback_name_mismatch')
             if old['State']['Status'] == 'running' and not old['State'].get('OOMKilled') \
                     and old['State'].get('Health', {}).get('Status') == 'healthy':
-                # Authentication and model/catalog/cooldown parity on the restored service too.
-                require(self.snapshot()['snapshot'] == self.prior, 'rollback_api_mismatch')
+                self.snapshot()  # Verify access without requiring a static catalog.
                 old = self.old_checked()
                 require(self.named('magpie') == self.a.old_container_id and old['State']['Status'] == 'running'
                         and old['State'].get('Health', {}).get('Status') == 'healthy'
@@ -744,9 +746,13 @@ class Deployment:
                 seconds = self.accept_and_observe()
                 # Cleanup, log output and all fsync work precede the success rename.
                 (self.directory / 'runtime.env').unlink(missing_ok=True)
-                emit('OBSERVATION_COMPLETE_COMMITTING_RESULT', strict=True, version=self.version,
+                emit('OBSERVATION_COMPLETE_COMMITTING_RESULT' if seconds else 'ACCEPTANCE_COMPLETE_COMMITTING_RESULT',
+                     strict=True, version=self.version,
                      seconds=seconds, container_id=self.new_id)
-                self.result('PASSED', 'clean_observation', seconds)
+                if seconds:
+                    self.result('PASSED', 'clean_observation', seconds)
+                else:
+                    self.result('ACCEPTED', 'acceptance_only', 0)
                 committed = True
                 return 0
             except BaseException as error:
@@ -835,6 +841,7 @@ def main():
     parser.add_argument('--target-image-id', help='optional assertion, full sha256 ID')
     parser.add_argument('--old-container-id', help='optional assertion, full container ID')
     parser.add_argument('--old-image-id', help='optional assertion, full sha256 ID')
+    parser.add_argument('--accept-only', action='store_true', help='finish after healthy API and real inference checks')
     parser.add_argument('--expected-snapshot', help='private reviewed baseline/candidate snapshots bound to target image ID')
     parser.add_argument('--refresh-https-url', action='store_true', help='republish the running HTTPS gateway with its TLS URL, using the same image')
     args = parser.parse_args()

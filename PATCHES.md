@@ -17,6 +17,16 @@ mean upstream implements every former fork guarantee.
   Check the live binary and the deployment receipt on docker1 before assuming
   a version is running. On Dec 15 the starting binary was 0.1.6054-p3.
 
+## Changes in v0.1.6631-p2
+
+Same application source and production patches as `565b13607` with
+VERSION=0.1.6631-p2. Only the deployment tooling and notes changed.
+After three successful probes on p1 the final comparison found three
+Kilo models moved to `delisted`. The previous container restarted healthy
+but its shared catalog had changed, so the receipt said FAILED_ROLLBACK.
+Per the owner on 2026-12-16, record catalog and setting changes without
+blocking deployment. For this second switch use `--accept-only`.
+
 ## Changes in v0.1.6631-p1 (candidate)
 
 Pinned v0.1.6631 at `baf6f86d6`, 260 upstream commits after v0.1.6497.
@@ -25,8 +35,9 @@ from `27e2240d7` (#10412). The clean tag loses the original code on
 translated streams. Both translations and the malformed-input control
 pass on this candidate. Keep the deployment transaction unchanged.
 
-The live baseline is 0.1.6343-p1. The 6497-p1 transaction rolled back
-after the final snapshot added `commandcode-plan/meta/muse-ember-1.1`.
+The initial baseline was 0.1.6343-p1. The 6497-p1 transaction recorded
+FAILED_ROLLBACK after the final snapshot added
+`commandcode-plan/meta/muse-ember-1.1`. The old container was healthy.
 
 ## Changes in v0.1.6497-p1 (candidate)
 
@@ -266,22 +277,18 @@ Keep the fix until upstream or a replacement passes these checks.
 Record the revision and results before retiring it. If a merge conflicts,
 adapt the fix or hold the release until the behavior is verified.
 
-1. Preserve acceptance evidence before deciding: baseline.json, acceptance.json,
-   acceptance-diff.json, final.json and final-diff.json are private on docker1.
-2. An optional --expected-snapshot file contains reviewed baseline/candidate
-   snapshots and the immutable target_image_id. A changed baseline or image
-   refuses before stopping production. Unexpected candidate differences roll back.
-3. `/api/cooldown` exists only in older fork builds. Its deliberate removal is
-   represented as null in the snapshot, not silently ignored. Other HTTP failures
-   remain errors. Authentication, providers, groups and caller-visible models stay
-   checked, with explicitly reviewed model exposure changes only.
-4. `/var/lib/magpie-deploy/BLOCKED` prevents a switch. Leave it present while an
-   unexplained acceptance difference remains; clear it only after isolated
-   reproduction and final-commit tests. Integration may continue while blocked.
-5. Build one image from the tested commit. Run the existing detached transaction
-   with a host lock, stopped-volume backup, immutable container/image assertions,
-   acceptance, three real inference probes and 46-minute observation. Any failure
-   rolls back and verifies the previous container; preserve candidate config.
+1. Keep baseline, acceptance and any final snapshots and diffs private on docker1.
+2. An optional `--expected-snapshot` is bound to the immutable target image.
+   Record changes to models, providers, groups and settings for diagnosis.
+   Those differences alone never block a switch or trigger a rollback.
+3. Keep checking authentication, API responses and real inference. A missing
+   legacy `/api/cooldown` endpoint is recorded as null.
+4. Respect `/var/lib/magpie-deploy/BLOCKED` for unresolved operational failures.
+5. Use the host lock, stopped-volume backup and immutable container/image
+   assertions. The default observation runs three probes over 46 minutes.
+   For an owner-requested immediate finish, `--accept-only` checks health,
+   APIs and one real inference, then records ACCEPTED with zero observation
+   seconds. A failed check still triggers rollback.
 6. Publish the exact healthy production image to Docker Hub as part of each
    rollout after initial acceptance and real inference. Push the version and
    `latest`, update the [Docker Hub overview](docs/fork/docker-hub.md) with
