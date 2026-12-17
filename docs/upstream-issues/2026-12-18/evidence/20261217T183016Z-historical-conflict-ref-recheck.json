@@ -1,0 +1,683 @@
+{
+  "source": "/tmp/magpie-patrol-recovery.w9IJqF8l/evidence/historical-conflict-branches-20261201.json",
+  "count": 169,
+  "refs": {
+    "fix/1579-test-tencent-cloud-test-cjs": {
+      "dec17": "20b35df5546b548739c38e67d7258031c4bd12e2",
+      "current": "20b35df5546b548739c38e67d7258031c4bd12e2"
+    },
+    "fix/1682-pi-provider-plugins-skip-custom": {
+      "dec17": "ce71b1563006d95ebde6b780e627110baf3adb7f",
+      "current": "ce71b1563006d95ebde6b780e627110baf3adb7f"
+    },
+    "fix/1728-zenmux": {
+      "dec17": "9f35a852c15124b73c6f0ba7f1df4ba35051c851",
+      "current": "9f35a852c15124b73c6f0ba7f1df4ba35051c851"
+    },
+    "fix/1747-linux-guix-startup-writes-a": {
+      "dec17": "d0409dbbb4741859732026a268c61aab1a870c1f",
+      "current": "d0409dbbb4741859732026a268c61aab1a870c1f"
+    },
+    "fix/1841-tests-internal-agent-tests-reset": {
+      "dec17": "917d9c5a9824e84b882b386370e6bb5c5ed52f54",
+      "current": "917d9c5a9824e84b882b386370e6bb5c5ed52f54"
+    },
+    "fix/1848-gateway-deepseek-tool-calls-written": {
+      "dec17": "540f568c16eca37a9acd691f4ea7b12c0fa7ce64",
+      "current": "540f568c16eca37a9acd691f4ea7b12c0fa7ce64"
+    },
+    "fix/2117-web-in-a-container-leave": {
+      "dec17": "6542183e9184c390de8d2998d76d8fcec2daa107",
+      "current": "6542183e9184c390de8d2998d76d8fcec2daa107"
+    },
+    "fix/2301-minimax-code": {
+      "dec17": "1ce1eca899ac47e5434da67df98a8b0e4c133be3",
+      "current": "1ce1eca899ac47e5434da67df98a8b0e4c133be3"
+    },
+    "fix/2323-hermes-vision-mapping": {
+      "dec17": "2ba0337e22bdd429f0519251b7f31819fe09ba01",
+      "current": "2ba0337e22bdd429f0519251b7f31819fe09ba01"
+    },
+    "fix/2569-sessions-opencode-zcode-and-dsh": {
+      "dec17": "8b9246b244240c69b441bac0457c785321b9b995",
+      "current": "8b9246b244240c69b441bac0457c785321b9b995"
+    },
+    "fix/2629-gui-tests-agent-bulk-visibility": {
+      "dec17": "7c0ede7db7d18c138deaaf5763db9b662b4a65d0",
+      "current": "7c0ede7db7d18c138deaaf5763db9b662b4a65d0"
+    },
+    "fix/2661-tests-most-packages-don-t": {
+      "dec17": "6865746c3d8ea816decc601bb439c256f4b21245",
+      "current": "6865746c3d8ea816decc601bb439c256f4b21245"
+    },
+    "fix/2669-gui-after-the-codex-editor": {
+      "dec17": "f8ddfd8d3991e4b3cb220b6c04137bbe3ff22675",
+      "current": "f8ddfd8d3991e4b3cb220b6c04137bbe3ff22675"
+    },
+    "fix/2705-usage-sessions-claude-desktop-3p": {
+      "dec17": "f0f279237564322f2e5983ff7f6edc9de521b310",
+      "current": "f0f279237564322f2e5983ff7f6edc9de521b310"
+    },
+    "fix/2730-deepseek": {
+      "dec17": "d8758e88b47f443cada39bdee528ca1fdbf11dff",
+      "current": "d8758e88b47f443cada39bdee528ca1fdbf11dff"
+    },
+    "fix/2744-issue-2744": {
+      "dec17": "e7482c606631086c8d1a73d5ba97bb24f5e755a8",
+      "current": "e7482c606631086c8d1a73d5ba97bb24f5e755a8"
+    },
+    "fix/2755-led-format-tokens": {
+      "dec17": "b20f17d51b02a1a2f52083b9c7e2f4dfde0af1ce",
+      "current": "b20f17d51b02a1a2f52083b9c7e2f4dfde0af1ce"
+    },
+    "fix/2761-filememo-clock-seam": {
+      "dec17": "de2c656345d577ee2d346e49439e8b2e86db0911",
+      "current": "de2c656345d577ee2d346e49439e8b2e86db0911"
+    },
+    "fix/2768-vs-code-copilot-chat-in": {
+      "dec17": "1a0c6e07141bbe277d9e4c2f91ada9f9c77e2817",
+      "current": "1a0c6e07141bbe277d9e4c2f91ada9f9c77e2817"
+    },
+    "fix/2771-windows-magpie-does-not-discover": {
+      "dec17": "43cf96d55084802480329e92954cc45fd3ece2bb",
+      "current": "43cf96d55084802480329e92954cc45fd3ece2bb"
+    },
+    "fix/2773-droid-magpie-written-custom-models": {
+      "dec17": "f95c87e6d5108d4d7792e52ea3a1584ab85c82f5",
+      "current": "f95c87e6d5108d4d7792e52ea3a1584ab85c82f5"
+    },
+    "fix/2785-magpie-does-not-memorize-its": {
+      "dec17": "c5a062f18b79fbb9effdd616ddc76959327472e3",
+      "current": "c5a062f18b79fbb9effdd616ddc76959327472e3"
+    },
+    "fix/2789-textcall-xml": {
+      "dec17": "1734b21d9daf1f82dace6368256a390f9c46658e",
+      "current": "1734b21d9daf1f82dace6368256a390f9c46658e"
+    },
+    "fix/2822-chat-only-v1-models-responses": {
+      "dec17": "6b7425df8a715b706f637ec05e148f386950eda1",
+      "current": "f305331682a795e53cc1f103fa5e3bfeefe801a1"
+    },
+    "fix/2836-google-openai-images-generations-imagen": {
+      "dec17": "1798d56014da6ec5cb1126d41d244a2921b85e20",
+      "current": "1798d56014da6ec5cb1126d41d244a2921b85e20"
+    },
+    "fix/2838-claude-subscription-upgraded-to-max": {
+      "dec17": "37aa42f9a80e5934595c56dd66f9f7bfae8f084e",
+      "current": "37aa42f9a80e5934595c56dd66f9f7bfae8f084e"
+    },
+    "fix/2867-drift-detail-i18n": {
+      "dec17": "a6df7cec93739ce4aa70d6f019da645497ca95b1",
+      "current": "a6df7cec93739ce4aa70d6f019da645497ca95b1"
+    },
+    "fix/2868-claude": {
+      "dec17": "af62119ab9318fc561001ab59cbef5f18207c2d2",
+      "current": "af62119ab9318fc561001ab59cbef5f18207c2d2"
+    },
+    "fix/2878-qoder-qoder": {
+      "dec17": "6efc6c1e84f1d8a3a62a5a8a7071c818d6371bd8",
+      "current": "6efc6c1e84f1d8a3a62a5a8a7071c818d6371bd8"
+    },
+    "fix/3013-glm-window-quota": {
+      "dec17": "b1ab1dad53ec1f7bd2015581e9cf8ebb762a7372",
+      "current": "b1ab1dad53ec1f7bd2015581e9cf8ebb762a7372"
+    },
+    "fix/3017-cindy-provider-suffix": {
+      "dec17": "cef69224d25ce170cf70fd5992577c7388963b42",
+      "current": "cef69224d25ce170cf70fd5992577c7388963b42"
+    },
+    "fix/3058-copilot-keychain-ask": {
+      "dec17": "df0a9b196eb148c7c38c2f663317bd3cce9fa89e",
+      "current": "df0a9b196eb148c7c38c2f663317bd3cce9fa89e"
+    },
+    "fix/3107-issue-3107": {
+      "dec17": "b60afa3090a6a6ed42364d893840e55fd893e1c3",
+      "current": "b60afa3090a6a6ed42364d893840e55fd893e1c3"
+    },
+    "fix/3108-panic-when-autostarted-at-login": {
+      "dec17": "f34ad344f5c9615811589eb33c7cc52fb3d449af",
+      "current": "f34ad344f5c9615811589eb33c7cc52fb3d449af"
+    },
+    "fix/3122-issue-3122": {
+      "dec17": "3a190d4728c0e7fd5479a0b046ee7aee02717f34",
+      "current": "3a190d4728c0e7fd5479a0b046ee7aee02717f34"
+    },
+    "fix/3135-codex-responses-eof-502": {
+      "dec17": "b4f9adf89f043043583452665145aeacb926cd98",
+      "current": "b4f9adf89f043043583452665145aeacb926cd98"
+    },
+    "fix/3157-reduced-motion-decorative": {
+      "dec17": "d459527c976d0a1ea06edebd250a384b388cbcff",
+      "current": "d459527c976d0a1ea06edebd250a384b388cbcff"
+    },
+    "fix/3165-reasoning-faces": {
+      "dec17": "0b64bfe980be3d2681a60454425c0cf46dc019c6",
+      "current": "0b64bfe980be3d2681a60454425c0cf46dc019c6"
+    },
+    "fix/3166-responses-continuation": {
+      "dec17": "08a2d1f524d7cee84571dd2f16862e983b9b1a7c",
+      "current": "08a2d1f524d7cee84571dd2f16862e983b9b1a7c"
+    },
+    "fix/3191-gateway-request-body-write-can": {
+      "dec17": "043fe4effa17d02a3cff01861d217aea9058488e",
+      "current": "043fe4effa17d02a3cff01861d217aea9058488e"
+    },
+    "fix/3206-gateway-server-managed-tools-web": {
+      "dec17": "b9d5e58c864d15d07c048c8b0e6ac8c1bf942012",
+      "current": "b9d5e58c864d15d07c048c8b0e6ac8c1bf942012"
+    },
+    "fix/3235-qoder-cn": {
+      "dec17": "366eb4737680f04c30a99c3dcf23e5081d300f78",
+      "current": "366eb4737680f04c30a99c3dcf23e5081d300f78"
+    },
+    "fix/3237-remote-gemini": {
+      "dec17": "3bc416e7adbe8b8513096b41834f144b7e2c9141",
+      "current": "3bc416e7adbe8b8513096b41834f144b7e2c9141"
+    },
+    "fix/3248-codeassist-restart": {
+      "dec17": "db55f831b2a848f01741249fe2af71bcbfccc96e",
+      "current": "db55f831b2a848f01741249fe2af71bcbfccc96e"
+    },
+    "fix/3308-panel-subagent-effort": {
+      "dec17": "2a75e5d381a5adefc1703b25c536203b85b49d78",
+      "current": "2a75e5d381a5adefc1703b25c536203b85b49d78"
+    },
+    "fix/3310-copilot-403-forbidden-magpie": {
+      "dec17": "0ef34f7e2ddb9d4c782402814f4f351d75b4e5ca",
+      "current": "0ef34f7e2ddb9d4c782402814f4f351d75b4e5ca"
+    },
+    "fix/3320-rtk-verdict": {
+      "dec17": "ff8cdd643b0a031efe9b584dc1307df69974dbd7",
+      "current": "ff8cdd643b0a031efe9b584dc1307df69974dbd7"
+    },
+    "fix/3322-issue-3322": {
+      "dec17": "878180034da964ecc130448b3ea82a0fc4bc0193",
+      "current": "878180034da964ecc130448b3ea82a0fc4bc0193"
+    },
+    "fix/3324-history-viewer-day": {
+      "dec17": "0765619b9dcab40c71c245c84ccc2fa046e52ed6",
+      "current": "0765619b9dcab40c71c245c84ccc2fa046e52ed6"
+    },
+    "fix/3456-codearts-model-benefit": {
+      "dec17": "97317054d2a175c9018512ca09171ac45725a871",
+      "current": "97317054d2a175c9018512ca09171ac45725a871"
+    },
+    "fix/3514-subscription-claude-dsh-messages": {
+      "dec17": "9d68cb86b820619c64f41ab1c8d2ef5fed0ab27d",
+      "current": "9d68cb86b820619c64f41ab1c8d2ef5fed0ab27d"
+    },
+    "fix/3555-unrest-owner": {
+      "dec17": "1fe501d29a4f1c16cd8e70efbcfe386a1f300cc8",
+      "current": "1fe501d29a4f1c16cd8e70efbcfe386a1f300cc8"
+    },
+    "fix/3615-loop-guard-does-not-cover": {
+      "dec17": "125a5e087ef882a6223dff6645589b0ee33cdbd6",
+      "current": "125a5e087ef882a6223dff6645589b0ee33cdbd6"
+    },
+    "fix/3619-model-scoped-rate-limit": {
+      "dec17": "bbd53987c389f89caba670c3d121f344d3d8b594",
+      "current": "bbd53987c389f89caba670c3d121f344d3d8b594"
+    },
+    "fix/3669-minimax-cn-url": {
+      "dec17": "da00218e9bd1d857764dc5ee617e90532f25cd08",
+      "current": "da00218e9bd1d857764dc5ee617e90532f25cd08"
+    },
+    "fix/3683-mcp-oauth-callback": {
+      "dec17": "bccb4844dadaa0c271967610db964b4404329306",
+      "current": "bccb4844dadaa0c271967610db964b4404329306"
+    },
+    "fix/3690-claude-room-freed": {
+      "dec17": "56b4f3174abc0643854d4d82c1dc8a9b8660dc33",
+      "current": "56b4f3174abc0643854d4d82c1dc8a9b8660dc33"
+    },
+    "fix/3698-prefix-off": {
+      "dec17": "6d7c04d0e427e34f16606661616c8ceb8f56d161",
+      "current": "6d7c04d0e427e34f16606661616c8ceb8f56d161"
+    },
+    "fix/3701-held-clause": {
+      "dec17": "5253cad3f9961e7fa7cd28b9d704ecc509852de7",
+      "current": "5253cad3f9961e7fa7cd28b9d704ecc509852de7"
+    },
+    "fix/3703-bug-a-pinned-member-that-starts-failing-": {
+      "dec17": "67a6c020a674dd0ce704dde4c63d194caa077769",
+      "current": "67a6c020a674dd0ce704dde4c63d194caa077769"
+    },
+    "fix/3705-remote-key-limit": {
+      "dec17": "6c8bd9bc98a75ef9ce37c80f0b5c22987857bc2e",
+      "current": "6c8bd9bc98a75ef9ce37c80f0b5c22987857bc2e"
+    },
+    "fix/3708-agy-settle": {
+      "dec17": "1c8f94dec43db6981e182146c32b513fadf659b6",
+      "current": "1c8f94dec43db6981e182146c32b513fadf659b6"
+    },
+    "fix/3713-canonical-slug": {
+      "dec17": "5d71e01010c6919cac89009d0cc86b5d48c6de64",
+      "current": "5d71e01010c6919cac89009d0cc86b5d48c6de64"
+    },
+    "fix/3716-options-field": {
+      "dec17": "62bb7d58883e8c8be8548396fc5d5b1b77aa882e",
+      "current": "62bb7d58883e8c8be8548396fc5d5b1b77aa882e"
+    },
+    "fix/3722-pii-a-masking-request-in": {
+      "dec17": "1a81f400891748f79f7355a9ed913c5ee2680a1c",
+      "current": "1a81f400891748f79f7355a9ed913c5ee2680a1c"
+    },
+    "fix/3724-xfyun-spark-x2-6-a": {
+      "dec17": "3603d9190aaff61cb7d6736874d9d2a613f5483d",
+      "current": "3603d9190aaff61cb7d6736874d9d2a613f5483d"
+    },
+    "fix/3738-free-model-rest-id": {
+      "dec17": "499f0249ac8820b9c032264005a233d7dc9d3351",
+      "current": "499f0249ac8820b9c032264005a233d7dc9d3351"
+    },
+    "fix/3754-wsl-profile-probe": {
+      "dec17": "979784f6e23a4fb0abe6707f63c9b99c1e91e08b",
+      "current": "979784f6e23a4fb0abe6707f63c9b99c1e91e08b"
+    },
+    "fix/3776-jp-phone": {
+      "dec17": "ab40c7ea8a02f855aa8e8e51aa4a5df209be705d",
+      "current": "ab40c7ea8a02f855aa8e8e51aa4a5df209be705d"
+    },
+    "fix/3790-tencent-cloud-tokenhub-international-guangzhou": {
+      "dec17": "145879014bf5f780a0a9136b848d719f0bb418a5",
+      "current": "145879014bf5f780a0a9136b848d719f0bb418a5"
+    },
+    "fix/3793-as-sent-spawn-agent": {
+      "dec17": "f0d7a9cd6e61bbeb9ac2bd4e877818321c136ede",
+      "current": "f0d7a9cd6e61bbeb9ac2bd4e877818321c136ede"
+    },
+    "fix/3805-ready-not-models": {
+      "dec17": "848a87efb8aa73c169b23d789c45ccb702dad476",
+      "current": "848a87efb8aa73c169b23d789c45ccb702dad476"
+    },
+    "fix/3816-plan-quota-readat": {
+      "dec17": "3c7725cba5d1d2511a197c54061124603bad364a",
+      "current": "3c7725cba5d1d2511a197c54061124603bad364a"
+    },
+    "fix/3822-codex-mcp-config": {
+      "dec17": "1f2d9385da06f24ee5ab5af2e5f4fc3f6bb11455",
+      "current": "1f2d9385da06f24ee5ab5af2e5f4fc3f6bb11455"
+    },
+    "fix/3826-zcode-levels-order": {
+      "dec17": "f26769d7e93bd636c8e6fc4d11969c58fd2afaad",
+      "current": "f26769d7e93bd636c8e6fc4d11969c58fd2afaad"
+    },
+    "fix/3828-opencode-bin-path": {
+      "dec17": "127fee620b0b2c60ed553665d4f2438fb42f3236",
+      "current": "127fee620b0b2c60ed553665d4f2438fb42f3236"
+    },
+    "fix/3834-config-sync-can-create-a": {
+      "dec17": "b0263ae742d4afe160083b7008ae6ebd2f192588",
+      "current": "b0263ae742d4afe160083b7008ae6ebd2f192588"
+    },
+    "fix/3838-requests-key-plan-identity": {
+      "dec17": "a2c5ca2f8bce769b0a0b6634d0d2e48201a150c7",
+      "current": "a2c5ca2f8bce769b0a0b6634d0d2e48201a150c7"
+    },
+    "fix/3849-codex-compaction-custom-tool-call": {
+      "dec17": "3befa94eeffc46bff09726d98105feba9b505247",
+      "current": "3befa94eeffc46bff09726d98105feba9b505247"
+    },
+    "fix/3852-zcode-reasoning-config": {
+      "dec17": "8dd2bbaeacc4a0c5cbe5be844b134da67c6f482c",
+      "current": "8dd2bbaeacc4a0c5cbe5be844b134da67c6f482c"
+    },
+    "fix/3878-redact-false-alarms": {
+      "dec17": "5feefccc1a9af5265f6bb729fc7ed52f0e14973d",
+      "current": "5feefccc1a9af5265f6bb729fc7ed52f0e14973d"
+    },
+    "fix/3883-opencode2-stale-models": {
+      "dec17": "356c3f3278b0b71dac8ec9cee4b0e1bdc65b1dd5",
+      "current": "356c3f3278b0b71dac8ec9cee4b0e1bdc65b1dd5"
+    },
+    "fix/3886-fix": {
+      "dec17": "156161ff580951db3b7303f745c2ecd664e645a8",
+      "current": "156161ff580951db3b7303f745c2ecd664e645a8"
+    },
+    "fix/3887-web-search-call-encrypted": {
+      "dec17": "f4f122766ddbabe00d956cf752b5fdbc0227de1f",
+      "current": "f4f122766ddbabe00d956cf752b5fdbc0227de1f"
+    },
+    "fix/3894-chinese-ui-lost": {
+      "dec17": "3861da37204378bae74444da990c9aa4ce0380a9",
+      "current": "3861da37204378bae74444da990c9aa4ce0380a9"
+    },
+    "fix/3899-gui-omp-roles-5s-locator": {
+      "dec17": "00eb456e0b0e7ffc943e512ead8747c3c4da9061",
+      "current": "00eb456e0b0e7ffc943e512ead8747c3c4da9061"
+    },
+    "fix/3909-google-upstreams-large-requests-fail": {
+      "dec17": "8eaf63866f76a88b2ddb096e9bcc99295ebb7ed0",
+      "current": "8eaf63866f76a88b2ddb096e9bcc99295ebb7ed0"
+    },
+    "fix/3914-seedream-ark": {
+      "dec17": "65def4bfa4c56179cb8f0dd73676c08568e31537",
+      "current": "65def4bfa4c56179cb8f0dd73676c08568e31537"
+    },
+    "fix/3918-omp-effort-routing": {
+      "dec17": "51e60b3bdec1f6f445b14da635443fcb8df963b1",
+      "current": "51e60b3bdec1f6f445b14da635443fcb8df963b1"
+    },
+    "fix/3925-rerank-record-name": {
+      "dec17": "5e1ea3cf634b3880eeaf20cf7b1a6639124d6673",
+      "current": "5e1ea3cf634b3880eeaf20cf7b1a6639124d6673"
+    },
+    "fix/3927-plugins-magpie-plugin-add-a": {
+      "dec17": "0aecbae86030f286b8fa0b0ca17d41361e045433",
+      "current": "0aecbae86030f286b8fa0b0ca17d41361e045433"
+    },
+    "fix/3928-gui-an-npm-card-installs": {
+      "dec17": "7f9586649e29cd7e3e3217f0ada8259ea8f42f46",
+      "current": "7f9586649e29cd7e3e3217f0ada8259ea8f42f46"
+    },
+    "fix/3984-cancel-pending-mcp-signin": {
+      "dec17": "8e4b41570408f34b6ae254043757468e8c137e31",
+      "current": "8e4b41570408f34b6ae254043757468e8c137e31"
+    },
+    "fix/4118-pii-stale-miss": {
+      "dec17": "76ccec8852720c38e5c30908d2807677b6b31d8c",
+      "current": "76ccec8852720c38e5c30908d2807677b6b31d8c"
+    },
+    "fix/4137-davsync-read-cap": {
+      "dec17": "3ff971ddd56463a7bed3c8a2230ba8783ae57d23",
+      "current": "3ff971ddd56463a7bed3c8a2230ba8783ae57d23"
+    },
+    "fix/4141-dav-put-version": {
+      "dec17": "3452982b8ad99aa3c74f86c326a65f5f53ad1844",
+      "current": "3452982b8ad99aa3c74f86c326a65f5f53ad1844"
+    },
+    "fix/4144-sessions-frame-tail": {
+      "dec17": "ba4f3ef69a0fbfd85c0250b9e8d8dcef0ba3866f",
+      "current": "ba4f3ef69a0fbfd85c0250b9e8d8dcef0ba3866f"
+    },
+    "fix/4333-desktop-native-session-ids": {
+      "dec17": "ed2c1bf945e30fe78d692f081780aee221c4aa3c",
+      "current": "ed2c1bf945e30fe78d692f081780aee221c4aa3c"
+    },
+    "fix/4428-aside-gemini-keeps-chat": {
+      "dec17": "c5601602b584ff91ea8e0fa95b5e2fda80ae784d",
+      "current": "c5601602b584ff91ea8e0fa95b5e2fda80ae784d"
+    },
+    "fix/4672-portable-vscode-extension-detection": {
+      "dec17": "bab5f9c084d8bf222b38ad1aaa03a6b75985cd6d",
+      "current": "bab5f9c084d8bf222b38ad1aaa03a6b75985cd6d"
+    },
+    "fix/4675-last-stream-context-overflow": {
+      "dec17": "b8b3eced8ffbeb8b7feb1be7d7a459d6962ccd51",
+      "current": "b8b3eced8ffbeb8b7feb1be7d7a459d6962ccd51"
+    },
+    "fix/4821-quota-all-pools": {
+      "dec17": "27af07ad4fb3960515e1a1feab7375c230c4e3d7",
+      "current": "27af07ad4fb3960515e1a1feab7375c230c4e3d7"
+    },
+    "fix/4829-plugin-run-lifetime-no-rest": {
+      "dec17": "49786b5e05ec14aeb600d2eb3fd7c36cb40b2797",
+      "current": "49786b5e05ec14aeb600d2eb3fd7c36cb40b2797"
+    },
+    "fix/4870-minimax-moved-datadir": {
+      "dec17": "f8b369d9f301ebc4a09d54ff16f7d05354db6393",
+      "current": "f8b369d9f301ebc4a09d54ff16f7d05354db6393"
+    },
+    "fix/4874-overlap-text-block-start": {
+      "dec17": "b20255c625196f0053d7b06d9dc6c64ad6b7b443",
+      "current": "b20255c625196f0053d7b06d9dc6c64ad6b7b443"
+    },
+    "fix/4878-rune-safe-clip": {
+      "dec17": "3f9c641d0de5f0a05bb1b70db19f804400ff70ed",
+      "current": "3f9c641d0de5f0a05bb1b70db19f804400ff70ed"
+    },
+    "fix/4904-import-folds-endpoint": {
+      "dec17": "ef20298d21582ebe93d01ba3ac1525f55829bca0",
+      "current": "ef20298d21582ebe93d01ba3ac1525f55829bca0"
+    },
+    "fix/4953-codex-input-base-instructions": {
+      "dec17": "560fff800899fce61dc7b4db9ef61a0511e4e234",
+      "current": "560fff800899fce61dc7b4db9ef61a0511e4e234"
+    },
+    "fix/4955-seedance-not-chat": {
+      "dec17": "a989e8e39752fbebcbb6f337768f36512ab54f6b",
+      "current": "a989e8e39752fbebcbb6f337768f36512ab54f6b"
+    },
+    "fix/4956-4854-bridge-deferred-tool-names": {
+      "dec17": "dabe5700ec7623045b5b8c0cc641464a4c138108",
+      "current": "dabe5700ec7623045b5b8c0cc641464a4c138108"
+    },
+    "fix/5018-cached-search-model-wire": {
+      "dec17": "042f814a9a3c96a9704cf097793088d8944100f0",
+      "current": "042f814a9a3c96a9704cf097793088d8944100f0"
+    },
+    "fix/5178-provider-account-recovery": {
+      "dec17": "8a17b62e06a52c6dd8e67a01225b3b7dcb3001fb",
+      "current": "8a17b62e06a52c6dd8e67a01225b3b7dcb3001fb"
+    },
+    "fix/5204-messages-unsigned-thinking": {
+      "dec17": "dbbc369b4ee8dc9344d298f21bee2c032f9b1364",
+      "current": "dbbc369b4ee8dc9344d298f21bee2c032f9b1364"
+    },
+    "fix/5341-connectex-keeps-last-quota": {
+      "dec17": "dde2ea3513d6d5cbd1032f9862985afec7a4da77",
+      "current": "9a7c70fc47eadbec2253562fc8ce1e082d217be5"
+    },
+    "fix/5359-plugin-account-header-fields": {
+      "dec17": "634a41fd47010ca518929a1efcca4ce8d8228248",
+      "current": "634a41fd47010ca518929a1efcca4ce8d8228248"
+    },
+    "fix/5522-node-fetch-browser-classification": {
+      "dec17": "98be68098a39e4ed13a8c47f48c353254e691872",
+      "current": "98be68098a39e4ed13a8c47f48c353254e691872"
+    },
+    "fix/5526-codex-image-relay-records": {
+      "dec17": "3478b2afa41fba34a3443dd30b2d8266cf8dcc80",
+      "current": "3478b2afa41fba34a3443dd30b2d8266cf8dcc80"
+    },
+    "fix/5528-persist-update-check-time": {
+      "dec17": "63e205b1449df5bb3aab2ea45ddbd8847979fb96",
+      "current": "63e205b1449df5bb3aab2ea45ddbd8847979fb96"
+    },
+    "fix/5587-agent-test-running-isolation": {
+      "dec17": "81421adfe5c003003a13ae6b4eb597d7b557f7d9",
+      "current": "81421adfe5c003003a13ae6b4eb597d7b557f7d9"
+    },
+    "fix/5656-claude-bridge-history": {
+      "dec17": "6ce4b7c899b71024aa98b288a821315f46f8c701",
+      "current": "6ce4b7c899b71024aa98b288a821315f46f8c701"
+    },
+    "fix/5676-gateway-key-badges-no-shift": {
+      "dec17": "824152e8b57d1a02c1ad00ef04b348dae562d506",
+      "current": "824152e8b57d1a02c1ad00ef04b348dae562d506"
+    },
+    "fix/5688-plugin-page-options-limit": {
+      "dec17": "22c07066c65cc2a4e8cc016bdde13e2f4420bc1c",
+      "current": "22c07066c65cc2a4e8cc016bdde13e2f4420bc1c"
+    },
+    "fix/account-rest-cap": {
+      "dec17": "c41b6febc30d8a2f0451a2be50e1778e0868de80",
+      "current": "c41b6febc30d8a2f0451a2be50e1778e0868de80"
+    },
+    "fix/agy-wsl-sessions": {
+      "dec17": "96311a8ae26114360275f2a95f8b8bb549eeb227",
+      "current": "96311a8ae26114360275f2a95f8b8bb549eeb227"
+    },
+    "fix/antigravity-signature": {
+      "dec17": "043636a38ae731a74fe70511b9425c8b6275d70f",
+      "current": "043636a38ae731a74fe70511b9425c8b6275d70f"
+    },
+    "fix/atom-zh-sections": {
+      "dec17": "7aa044082c8b15111614bf4a5a0b46f2fdec01f3",
+      "current": "7aa044082c8b15111614bf4a5a0b46f2fdec01f3"
+    },
+    "fix/claude-desktop-3p-sessions": {
+      "dec17": "58a0f39cdb72eb6c655220d9f24719d1da558587",
+      "current": "58a0f39cdb72eb6c655220d9f24719d1da558587"
+    },
+    "fix/claude-harness-bytes": {
+      "dec17": "ef857324101d0588b713f50b1b1304324a96bb3d",
+      "current": "ef857324101d0588b713f50b1b1304324a96bb3d"
+    },
+    "fix/codex-compaction-turn-identity": {
+      "dec17": "677160b76d2977e6b99dfcf61896922dfbc38fd1",
+      "current": "677160b76d2977e6b99dfcf61896922dfbc38fd1"
+    },
+    "fix/codex-context-percent": {
+      "dec17": "ce9531f6181409142cf4dd0e4dfb2ac3a6d1f5c3",
+      "current": "ce9531f6181409142cf4dd0e4dfb2ac3a6d1f5c3"
+    },
+    "fix/codex-multi-home-sessions": {
+      "dec17": "7597f8160c674dd83696ade94d93a4274d6a952a",
+      "current": "7597f8160c674dd83696ade94d93a4274d6a952a"
+    },
+    "fix/codex-multi-home-sessions-standalone-1025": {
+      "dec17": "8b9022cd0d570aea6d6be0ad0168d9c223354ffd",
+      "current": "8b9022cd0d570aea6d6be0ad0168d9c223354ffd"
+    },
+    "fix/commandcode-replay-reasoning": {
+      "dec17": "741237cfc9e706db90976ecf17f78a31ac54ec65",
+      "current": "741237cfc9e706db90976ecf17f78a31ac54ec65"
+    },
+    "fix/embedding-indices": {
+      "dec17": "38e36a7dd1e6aa3ded9d70dd518e1a1fee172f99",
+      "current": "38e36a7dd1e6aa3ded9d70dd518e1a1fee172f99"
+    },
+    "fix/issue-3566": {
+      "dec17": "bafd13618b4dee3e879801d6f02aca48135b863e",
+      "current": "bafd13618b4dee3e879801d6f02aca48135b863e"
+    },
+    "fix/masking-insights-records": {
+      "dec17": "ee66ac406c209e96b511fe7beb334a02d2ea7525",
+      "current": "ee66ac406c209e96b511fe7beb334a02d2ea7525"
+    },
+    "fix/masking-unit-and-bytes": {
+      "dec17": "9e906567f5be2f3f6852f23125ec2c3116284d6c",
+      "current": "9e906567f5be2f3f6852f23125ec2c3116284d6c"
+    },
+    "fix/null-tool-calls": {
+      "dec17": "703182aee588293497d5210d1546cf8b7727304b",
+      "current": "703182aee588293497d5210d1546cf8b7727304b"
+    },
+    "fix/panel-plugins-discover": {
+      "dec17": "41660bb2b7e29ba4ebb64979fd5865c65180abc3",
+      "current": "41660bb2b7e29ba4ebb64979fd5865c65180abc3"
+    },
+    "fix/persist-gateway-rests-v2": {
+      "dec17": "5035eb0b2cd2bec737419df50ed89a9164778421",
+      "current": "5035eb0b2cd2bec737419df50ed89a9164778421"
+    },
+    "fix/persist-rest-write-errors": {
+      "dec17": "fcb0767a7e6881ac205f2ed2120f1d13d83518f9",
+      "current": "fcb0767a7e6881ac205f2ed2120f1d13d83518f9"
+    },
+    "fix/pii-download-proxy": {
+      "dec17": "55dfe0a52959fa85726efbcf84f5a3f702a897cd",
+      "current": "55dfe0a52959fa85726efbcf84f5a3f702a897cd"
+    },
+    "fix/plugin-codeassist-probe": {
+      "dec17": "d99b2bd1241d59c507227166bb1bf3d9ac49ee3d",
+      "current": "d99b2bd1241d59c507227166bb1bf3d9ac49ee3d"
+    },
+    "fix/r25-3165-reasoning-clear-test": {
+      "dec17": "94d62c6a72193bb1846c24cb30908a2273fdfedb",
+      "current": "94d62c6a72193bb1846c24cb30908a2273fdfedb"
+    },
+    "fix/r25-add-gemini-420px": {
+      "dec17": "592958f9640e0c7651c55c33bb139130a67641b1",
+      "current": "592958f9640e0c7651c55c33bb139130a67641b1"
+    },
+    "fix/r25-autostart-exec-stable": {
+      "dec17": "0aac5452b2310d9a658b6787fdf6d57238de0102",
+      "current": "0aac5452b2310d9a658b6787fdf6d57238de0102"
+    },
+    "fix/r25-empty-tool-calls-finish": {
+      "dec17": "91625dca0bb33ee696be639e659bdf4c8f1b6abd",
+      "current": "91625dca0bb33ee696be639e659bdf4c8f1b6abd"
+    },
+    "fix/r25-library-uncheckbox": {
+      "dec17": "82d23059d13bf87fc1ef426bb785e4daf68aa77d",
+      "current": "82d23059d13bf87fc1ef426bb785e4daf68aa77d"
+    },
+    "fix/r25-mcp-invalid-target-retry": {
+      "dec17": "109e6f47a18cd0540e463089ac9d86656840dac5",
+      "current": "109e6f47a18cd0540e463089ac9d86656840dac5"
+    },
+    "fix/r25-minimax-moved-data": {
+      "dec17": "4cad21e120deced2560e904f8b9ba845a471e3c9",
+      "current": "4cad21e120deced2560e904f8b9ba845a471e3c9"
+    },
+    "fix/r25-routing-levels-wait": {
+      "dec17": "f74765fd4901221b022c275f6bb6dfac76e4a50b",
+      "current": "f74765fd4901221b022c275f6bb6dfac76e4a50b"
+    },
+    "fix/r25-tls-handover-local": {
+      "dec17": "691aa25451562cc614c7fc90ec6d30a56f8ded2f",
+      "current": "691aa25451562cc614c7fc90ec6d30a56f8ded2f"
+    },
+    "fix/r25-tui-agents-clip": {
+      "dec17": "c4cf99a287ee77f54a3f23e054ceca853f4cd140",
+      "current": "c4cf99a287ee77f54a3f23e054ceca853f4cd140"
+    },
+    "fix/r25-usage-dedup-session-file": {
+      "dec17": "18006848027b956553615e5dd462a2e6580cb92d",
+      "current": "18006848027b956553615e5dd462a2e6580cb92d"
+    },
+    "fix/r25-write-stdin-wait": {
+      "dec17": "d9c57ab0550fd408c38d3d46996b9943b29117a7",
+      "current": "d9c57ab0550fd408c38d3d46996b9943b29117a7"
+    },
+    "fix/redact-cue-words": {
+      "dec17": "e60d14a891340ebd7e10201e81d6acf51c4e10ea",
+      "current": "e60d14a891340ebd7e10201e81d6acf51c4e10ea"
+    },
+    "fix/redact-prose-password": {
+      "dec17": "9c6991b10ddb9723483419edef33598740b24a42",
+      "current": "9c6991b10ddb9723483419edef33598740b24a42"
+    },
+    "fix/redact-repeat-secret": {
+      "dec17": "08352789de1b17e35e05f374adf159ec2d914c5f",
+      "current": "08352789de1b17e35e05f374adf159ec2d914c5f"
+    },
+    "fix/reexec-plugin-host": {
+      "dec17": "3da2bb26fa1ff3960509f229bc5a7d79229bb729",
+      "current": "3da2bb26fa1ff3960509f229bc5a7d79229bb729"
+    },
+    "fix/sessions-day-cache-unknown": {
+      "dec17": "4264a4b773f3c6dd7f7fa492d7ecdc05f13ffb92",
+      "current": "4264a4b773f3c6dd7f7fa492d7ecdc05f13ffb92"
+    },
+    "fix/shared-session-folder": {
+      "dec17": "4c3d6e26649bd2e8a1982632eb038c28602119d7",
+      "current": "4c3d6e26649bd2e8a1982632eb038c28602119d7"
+    },
+    "fix/sidebar-gateway-line": {
+      "dec17": "7597f8160c674dd83696ade94d93a4274d6a952a",
+      "current": "7597f8160c674dd83696ade94d93a4274d6a952a"
+    },
+    "fix/sidebar-gateway-line-standalone-1025": {
+      "dec17": "71d5d7c026bae2bbe104f4f603d01dd5114061e1",
+      "current": "71d5d7c026bae2bbe104f4f603d01dd5114061e1"
+    },
+    "fix/sophnet-model-429": {
+      "dec17": "466a153cba7865a6b5e974298177ff5a630756bd",
+      "current": "466a153cba7865a6b5e974298177ff5a630756bd"
+    },
+    "fix/trace-live-window": {
+      "dec17": "a814f6e3910c7cbdebae1ecf65c020b8cdafaba5",
+      "current": "a814f6e3910c7cbdebae1ecf65c020b8cdafaba5"
+    },
+    "fix/uncounted-prompt-estimate": {
+      "dec17": "763d468769269084af3a8f63ae0ff3527627f69c",
+      "current": "763d468769269084af3a8f63ae0ff3527627f69c"
+    },
+    "fix/union-items": {
+      "dec17": "b2336968b0f3076c7bb85c0a32c70cc0e9cb7ef2",
+      "current": "b2336968b0f3076c7bb85c0a32c70cc0e9cb7ef2"
+    },
+    "fix/union-items-v2": {
+      "dec17": "cbc6c3b3ddd690d9f845ec2b6438cb3812cd5b12",
+      "current": "cbc6c3b3ddd690d9f845ec2b6438cb3812cd5b12"
+    },
+    "fix/unknown-model-sent-id": {
+      "dec17": "38444c2da6df4420a9bd1d8d5596e2dc0e9f1181",
+      "current": "38444c2da6df4420a9bd1d8d5596e2dc0e9f1181"
+    }
+  },
+  "ref_snapshot": "fork-refs-end.tsv"
+}

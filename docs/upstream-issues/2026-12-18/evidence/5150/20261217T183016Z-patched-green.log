@@ -1,0 +1,6 @@
+Fixture 127.0.0.1:45275; expected green
+=== RUN   TestLaneLimitRoutes
+--- PASS: TestLaneLimitRoutes (0.26s)
+PASS
+ok  	github.com/yetone/magpie/internal/gui	0.311s
+Test exit 0; fixture lane requests 0

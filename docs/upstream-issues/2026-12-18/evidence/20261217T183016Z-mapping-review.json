@@ -1,0 +1,348 @@
+{
+  "links": [
+    {
+      "issue": 2460,
+      "ref": "fix/autovision-catalog-images",
+      "head": "7e1562132153acd9c47771b8ed61c2b6c8a12b57",
+      "proof_commit": "7e1562132153acd9c47771b8ed61c2b6c8a12b57",
+      "proof_url": "https://github.com/skygunner/magpie/commit/7e1562132153acd9c47771b8ed61c2b6c8a12b57",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2287,
+      "ref": "fix/backup-unreadable-plugins",
+      "head": "c43ab301138e62548f72602a3dfd5a8f13fb83db",
+      "proof_commit": "c43ab301138e62548f72602a3dfd5a8f13fb83db",
+      "proof_url": "https://github.com/skygunner/magpie/commit/c43ab301138e62548f72602a3dfd5a8f13fb83db",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 7864,
+      "ref": "fix/chat-reasoning-carry-id",
+      "head": "f4abd987e5abfd0eb787ad1169318a2ad15d8d95",
+      "proof_commit": "f4abd987e5abfd0eb787ad1169318a2ad15d8d95",
+      "proof_url": "https://github.com/skygunner/magpie/commit/f4abd987e5abfd0eb787ad1169318a2ad15d8d95",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3020,
+      "ref": "fix/claude-task-notification",
+      "head": "b7726551109dae0bc6b406cb2dddd62abd9d4e2f",
+      "proof_commit": "b7726551109dae0bc6b406cb2dddd62abd9d4e2f",
+      "proof_url": "https://github.com/skygunner/magpie/commit/b7726551109dae0bc6b406cb2dddd62abd9d4e2f",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3449,
+      "ref": "fix/codex-no-websockets",
+      "head": "0ffac708b6b02d4d762bf3676d8286d628684e5c",
+      "proof_commit": "0ffac708b6b02d4d762bf3676d8286d628684e5c",
+      "proof_url": "https://github.com/skygunner/magpie/commit/0ffac708b6b02d4d762bf3676d8286d628684e5c",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3277,
+      "ref": "fix/codex-subagent-story-test",
+      "head": "435c03ac10c01e4f6b779fa40254cefd19bc5c10",
+      "proof_commit": "435c03ac10c01e4f6b779fa40254cefd19bc5c10",
+      "proof_url": "https://github.com/skygunner/magpie/commit/435c03ac10c01e4f6b779fa40254cefd19bc5c10",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2530,
+      "ref": "fix/codex-usage-only",
+      "head": "a016fcee20251311b7a71b90474cc4d2f07a2445",
+      "proof_commit": "a016fcee20251311b7a71b90474cc4d2f07a2445",
+      "proof_url": "https://github.com/skygunner/magpie/commit/a016fcee20251311b7a71b90474cc4d2f07a2445",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2473,
+      "ref": "fix/desktop-credential-probe",
+      "head": "9fd7a9d4c087d3c0f4caac1ff3d27a8350577744",
+      "proof_commit": "9fd7a9d4c087d3c0f4caac1ff3d27a8350577744",
+      "proof_url": "https://github.com/skygunner/magpie/commit/9fd7a9d4c087d3c0f4caac1ff3d27a8350577744",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3097,
+      "ref": "fix/gemini-ollama-options",
+      "head": "a0b3c8f6ad99d34d6e412f9b410ecfd3f5ef7942",
+      "proof_commit": "a0b3c8f6ad99d34d6e412f9b410ecfd3f5ef7942",
+      "proof_url": "https://github.com/skygunner/magpie/commit/a0b3c8f6ad99d34d6e412f9b410ecfd3f5ef7942",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3476,
+      "ref": "fix/gui-fixtures-3295",
+      "head": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_url": "https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3479,
+      "ref": "fix/gui-fixtures-3295",
+      "head": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_url": "https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3501,
+      "ref": "fix/gui-fixtures-3295",
+      "head": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_url": "https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 4715,
+      "ref": "fix/gui-fixtures-3295",
+      "head": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_commit": "4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "proof_url": "https://github.com/skygunner/magpie/commit/4157e2ae80cd1db2e9c91bd90a049a082ab8f63f",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2323,
+      "ref": "fix/hermes-vision-mapping",
+      "head": "d03d4a7b49b69885c2ce6d2204df4a0ce7fcfcb9",
+      "proof_commit": "d03d4a7b49b69885c2ce6d2204df4a0ce7fcfcb9",
+      "proof_url": "https://github.com/skygunner/magpie/commit/d03d4a7b49b69885c2ce6d2204df4a0ce7fcfcb9",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3095,
+      "ref": "fix/hold-test-expiry",
+      "head": "665af2426e7923646b1b6997121b058024f23d67",
+      "proof_commit": "665af2426e7923646b1b6997121b058024f23d67",
+      "proof_url": "https://github.com/skygunner/magpie/commit/665af2426e7923646b1b6997121b058024f23d67",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3358,
+      "ref": "fix/issue-batch-1023pm-v2",
+      "head": "95537ceb898a4f947f056af8f832663cc015c83c",
+      "proof_commit": "95537ceb898a4f947f056af8f832663cc015c83c",
+      "proof_url": "https://github.com/skygunner/magpie/commit/95537ceb898a4f947f056af8f832663cc015c83c",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3305,
+      "ref": "fix/issue-batch-20261023-f",
+      "head": "3833e3f36e37ee851d78b033cd8b27fb7e14dd5a",
+      "proof_commit": "3833e3f36e37ee851d78b033cd8b27fb7e14dd5a",
+      "proof_url": "https://github.com/skygunner/magpie/commit/3833e3f36e37ee851d78b033cd8b27fb7e14dd5a",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3205,
+      "ref": "fix/issue-batch-20261023-f",
+      "head": "3833e3f36e37ee851d78b033cd8b27fb7e14dd5a",
+      "proof_commit": "af61b09a40326dc6ab1f1193cdb106b9d220b85e",
+      "proof_url": "https://github.com/skygunner/magpie/commit/af61b09a40326dc6ab1f1193cdb106b9d220b85e",
+      "reason": "explicit fix merge in branch history"
+    },
+    {
+      "issue": 3306,
+      "ref": "fix/issue-batch-20261023-f",
+      "head": "3833e3f36e37ee851d78b033cd8b27fb7e14dd5a",
+      "proof_commit": "9bc8afbfd0ac32cfc6bda90fa048e83fea4009b2",
+      "proof_url": "https://github.com/skygunner/magpie/commit/9bc8afbfd0ac32cfc6bda90fa048e83fea4009b2",
+      "reason": "explicit fix merge in branch history"
+    },
+    {
+      "issue": 3193,
+      "ref": "fix/issue-batch-20261023-l",
+      "head": "15759adb4a09dcafd0b11980ddc0cbae385c65bf",
+      "proof_commit": "15759adb4a09dcafd0b11980ddc0cbae385c65bf",
+      "proof_url": "https://github.com/skygunner/magpie/commit/15759adb4a09dcafd0b11980ddc0cbae385c65bf",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2953,
+      "ref": "fix/json-array-index",
+      "head": "1805ff94340887ce329ca5ec2d198c3e80e50671",
+      "proof_commit": "1805ff94340887ce329ca5ec2d198c3e80e50671",
+      "proof_url": "https://github.com/skygunner/magpie/commit/1805ff94340887ce329ca5ec2d198c3e80e50671",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2923,
+      "ref": "fix/kimi-tool-root",
+      "head": "2bddfe100fe475615250d7612de8619bef9cb3af",
+      "proof_commit": "2bddfe100fe475615250d7612de8619bef9cb3af",
+      "proof_url": "https://github.com/skygunner/magpie/commit/2bddfe100fe475615250d7612de8619bef9cb3af",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3540,
+      "ref": "fix/masking-insights-records",
+      "head": "ee66ac406c209e96b511fe7beb334a02d2ea7525",
+      "proof_commit": "ee66ac406c209e96b511fe7beb334a02d2ea7525",
+      "proof_url": "https://github.com/skygunner/magpie/commit/ee66ac406c209e96b511fe7beb334a02d2ea7525",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3183,
+      "ref": "fix/native-codex-collaboration",
+      "head": "eae195b1ef5680041148ae9aa05282d78e3aed5d",
+      "proof_commit": "b1ae66c779355c897eed2337f83666447ae8db2a",
+      "proof_url": "https://github.com/skygunner/magpie/commit/b1ae66c779355c897eed2337f83666447ae8db2a",
+      "reason": "explicit fix in branch history"
+    },
+    {
+      "issue": 2259,
+      "ref": "fix/nested-group-affinity",
+      "head": "ec3c82b159cd1101971205bdaa1c719bc434fcce",
+      "proof_commit": "ec3c82b159cd1101971205bdaa1c719bc434fcce",
+      "proof_url": "https://github.com/skygunner/magpie/commit/ec3c82b159cd1101971205bdaa1c719bc434fcce",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 7867,
+      "ref": "fix/openai-reasoning-temperature",
+      "head": "8ee26c723f6962f8a4bfe5cae61cd471b4cfbd82",
+      "proof_commit": "8ee26c723f6962f8a4bfe5cae61cd471b4cfbd82",
+      "proof_url": "https://github.com/skygunner/magpie/commit/8ee26c723f6962f8a4bfe5cae61cd471b4cfbd82",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3579,
+      "ref": "fix/panel-plugins-discover",
+      "head": "41660bb2b7e29ba4ebb64979fd5865c65180abc3",
+      "proof_commit": "41660bb2b7e29ba4ebb64979fd5865c65180abc3",
+      "proof_url": "https://github.com/skygunner/magpie/commit/41660bb2b7e29ba4ebb64979fd5865c65180abc3",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3311,
+      "ref": "fix/panel-test-request-isolation",
+      "head": "4671590ddd370d6b95ee6800980f46c62f45fe84",
+      "proof_commit": "4671590ddd370d6b95ee6800980f46c62f45fe84",
+      "proof_url": "https://github.com/skygunner/magpie/commit/4671590ddd370d6b95ee6800980f46c62f45fe84",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3260,
+      "ref": "fix/r25-portable-vscode-dir",
+      "head": "0ca0e0320cbf83addbab9cdee560a106f8cf9616",
+      "proof_commit": "0ca0e0320cbf83addbab9cdee560a106f8cf9616",
+      "proof_url": "https://github.com/skygunner/magpie/commit/0ca0e0320cbf83addbab9cdee560a106f8cf9616",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3234,
+      "ref": "fix/r25-tui-agents-clip",
+      "head": "c4cf99a287ee77f54a3f23e054ceca853f4cd140",
+      "proof_commit": "c4cf99a287ee77f54a3f23e054ceca853f4cd140",
+      "proof_url": "https://github.com/skygunner/magpie/commit/c4cf99a287ee77f54a3f23e054ceca853f4cd140",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3624,
+      "ref": "fix/r25-usage-view-routing-scroll",
+      "head": "f7a5dd85230d038ce9094c4576b298649aaba75d",
+      "proof_commit": "f7a5dd85230d038ce9094c4576b298649aaba75d",
+      "proof_url": "https://github.com/skygunner/magpie/commit/f7a5dd85230d038ce9094c4576b298649aaba75d",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 7668,
+      "ref": "fix/raccoon-hermes-reasoning-replay",
+      "head": "827ff42e2895f61bae622969e6bedec1d6157a91",
+      "proof_commit": "827ff42e2895f61bae622969e6bedec1d6157a91",
+      "proof_url": "https://github.com/yetone/magpie/issues/7668#issuecomment-7132371102",
+      "reason": "fork-owner comment directly names the exact live ref head"
+    },
+    {
+      "issue": 8028,
+      "ref": "fix/raccoon-schema-route",
+      "head": "ba92ede7e8352f81a7c89c8e4c6ccd66986774c3",
+      "proof_commit": "ba92ede7e8352f81a7c89c8e4c6ccd66986774c3",
+      "proof_url": "https://github.com/skygunner/magpie/commit/ba92ede7e8352f81a7c89c8e4c6ccd66986774c3",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3574,
+      "ref": "fix/redact-prose-password",
+      "head": "9c6991b10ddb9723483419edef33598740b24a42",
+      "proof_commit": "9c6991b10ddb9723483419edef33598740b24a42",
+      "proof_url": "https://github.com/skygunner/magpie/commit/9c6991b10ddb9723483419edef33598740b24a42",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3062,
+      "ref": "fix/relay-reasoning-item-refusal",
+      "head": "cf95652a876bb475a95c5769dbb09e8c743e3bc1",
+      "proof_commit": "cf95652a876bb475a95c5769dbb09e8c743e3bc1",
+      "proof_url": "https://github.com/skygunner/magpie/commit/cf95652a876bb475a95c5769dbb09e8c743e3bc1",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3305,
+      "ref": "fix/retired-model-output-save",
+      "head": "5e68f183332497ce8b4509aa71e48eed4d98c7a6",
+      "proof_commit": "5e68f183332497ce8b4509aa71e48eed4d98c7a6",
+      "proof_url": "https://github.com/skygunner/magpie/commit/5e68f183332497ce8b4509aa71e48eed4d98c7a6",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3035,
+      "ref": "fix/sensenova-grammar-refusal",
+      "head": "8f931a28e570d616409753163fc93dc0fb3cfde5",
+      "proof_commit": "8f931a28e570d616409753163fc93dc0fb3cfde5",
+      "proof_url": "https://github.com/skygunner/magpie/commit/8f931a28e570d616409753163fc93dc0fb3cfde5",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3197,
+      "ref": "fix/severed-chat-events",
+      "head": "a6a2c260e8a2425a8ea5276e46ac6753af9fd9c8",
+      "proof_commit": "a6a2c260e8a2425a8ea5276e46ac6753af9fd9c8",
+      "proof_url": "https://github.com/skygunner/magpie/commit/a6a2c260e8a2425a8ea5276e46ac6753af9fd9c8",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3100,
+      "ref": "fix/signin-plugin-hook-race",
+      "head": "f85bd1664b489e411c295643da1a28dbacfa0bbc",
+      "proof_commit": "f85bd1664b489e411c295643da1a28dbacfa0bbc",
+      "proof_url": "https://github.com/skygunner/magpie/commit/f85bd1664b489e411c295643da1a28dbacfa0bbc",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 2389,
+      "ref": "fix/systemone-redaction",
+      "head": "ee1b018bdb21f67185fee59cc8d1b2c69aa21c4b",
+      "proof_commit": "ee1b018bdb21f67185fee59cc8d1b2c69aa21c4b",
+      "proof_url": "https://github.com/skygunner/magpie/commit/ee1b018bdb21f67185fee59cc8d1b2c69aa21c4b",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3948,
+      "ref": "fix/usage-observability-3190",
+      "head": "171e12415ddce084a3c9417e80cee808a5d1589a",
+      "proof_commit": "171e12415ddce084a3c9417e80cee808a5d1589a",
+      "proof_url": "https://github.com/skygunner/magpie/commit/171e12415ddce084a3c9417e80cee808a5d1589a",
+      "reason": "head commit explicitly describes the issue-specific change"
+    },
+    {
+      "issue": 3037,
+      "ref": "fix/workbuddy-model-promotions",
+      "head": "ceeb8b2541ee79d835169f1e4a428c039963d9fc",
+      "proof_commit": "ceeb8b2541ee79d835169f1e4a428c039963d9fc",
+      "proof_url": "https://github.com/skygunner/magpie/commit/ceeb8b2541ee79d835169f1e4a428c039963d9fc",
+      "reason": "head commit explicitly describes the issue-specific change"
+    }
+  ],
+  "upstream_pr_exclusions": {
+    "1072": "fix/skill-desktop-metadata",
+    "1073": "fix/settings-served-models",
+    "1258": "fix/web-signal-shutdown; #3285 is a prerequisite, not this fix"
+  },
+  "related_only": {
+    "fix/usage-observability-3190": "#3623 is the previously existing behavior the commit preserves"
+  }
+}

@@ -1,0 +1,8 @@
+=== RUN   TestLaneLimitRoutes
+--- PASS: TestLaneLimitRoutes (0.82s)
+=== RUN   TestLaneLimitRoutesIsolatedFromOwner
+--- PASS: TestLaneLimitRoutesIsolatedFromOwner (0.79s)
+=== RUN   TestLanesShowRemoteOwner
+--- PASS: TestLanesShowRemoteOwner (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/gui	2.876s

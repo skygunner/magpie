@@ -1,0 +1,6 @@
+=== RUN   TestConcurrencyTellsTheWholeGateway
+--- PASS: TestConcurrencyTellsTheWholeGateway (0.02s)
+=== RUN   TestConcurrencyListsEachRequest
+--- PASS: TestConcurrencyListsEachRequest (0.02s)
+PASS
+ok  	github.com/yetone/magpie/internal/gateway	0.048s

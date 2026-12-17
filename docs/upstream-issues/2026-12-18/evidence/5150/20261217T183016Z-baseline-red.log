@@ -1,0 +1,30 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+Fixture 127.0.0.1:40591; expected red
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] code 404, message Not Found
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 04:40:55] "GET /v1/magpie/concurrency HTTP/1.1" 200 -
+=== RUN   TestLaneLimitRoutes
+    lane_limit_test.go:141: lanes 200 {"fixture-owner":{"busy":3,"waiting":0,"limit":0}}
+--- FAIL: TestLaneLimitRoutes (0.82s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gui	0.860s
+FAIL
+Test exit 1; fixture lane requests 1

@@ -1,0 +1,479 @@
+{
+  "archive_fetch_end": "2026-12-17T08:14:10Z",
+  "archive_fetch_start": "2026-12-17T08:03:25Z",
+  "changed_ids": [
+    3191,
+    3358,
+    3417,
+    3598,
+    3656,
+    3903,
+    5150,
+    5341
+  ],
+  "changes": {
+    "3191": {
+      "canonical_endpoint_changes": [
+        "timeline"
+      ],
+      "comments": [],
+      "fields": {
+        "timeline": {
+          "from": 5,
+          "to": 6
+        }
+      },
+      "timeline": [
+        {
+          "actor": "Iscaline",
+          "actor_id": 177141580,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": null,
+          "commit_url": null,
+          "created_at": "2026-12-17T11:25:49Z",
+          "event": "cross-referenced",
+          "id": null,
+          "label": null,
+          "node_id": null,
+          "rename": null,
+          "source_number": 10548,
+          "source_url": "https://github.com/yetone/magpie/issues/10548",
+          "updated_at": "2026-12-17T11:25:49Z",
+          "url": null
+        }
+      ]
+    },
+    "3358": {
+      "canonical_endpoint_changes": [
+        "comments",
+        "issue",
+        "timeline"
+      ],
+      "comments": [
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "association": "CONTRIBUTOR",
+          "body": "The original Chat-to-Responses case still reproduces on upstream `main` at `0428f48f`. I retested with a local fake Chat upstream that returns HTTP 200, counts input tokens, sends no content or tool call and ends with `finish_reason: \"stop\"`. Both Responses paths complete with an empty output on that revision. The streaming path makes only one attempt. Upstream `28b8244d4` handles a related usage-only reply with a missing finish reason. The explicit `stop` case is still open.\n\nThe two focused tests pass on [the delivered fork branch at `007b8b9b`](https://github.com/skygunner/magpie/commit/007b8b9b7433bc2b7f452f9526ed698a8aa2b49f). I also ran TianMingXTU’s [candidate at `a84e638f`](https://github.com/TianMingXTU/magpie/commit/a84e638f3d1813d4cc998d8e4c90a9175d0131e4). Its empty-reply and next-member tests passed, including cases that hold reasoning before the next member is tried. That candidate covers the broader routing case, so I’m leaving it as the candidate for upstream review. These are local Go tests with simulated upstreams. I haven’t rerun against live Krill or AIGO, or the original Windows Codex setup.",
+          "body_sha256": "1413f39f77231106fdd8ef56c9674956d3d369e6016b9cca7559b82407abd402",
+          "change": "added",
+          "created_at": "2026-12-17T18:32:33Z",
+          "id": 7816588591,
+          "previous_body_sha256": null,
+          "updated_at": "2026-12-17T18:32:33Z",
+          "url": "https://github.com/yetone/magpie/issues/3358#issuecomment-7816588591"
+        }
+      ],
+      "fields": {
+        "comment_ids": {
+          "from": [
+            6364831214,
+            6736208084,
+            7759631804
+          ],
+          "to": [
+            6364831214,
+            6736208084,
+            7759631804,
+            7816588591
+          ]
+        },
+        "comments": {
+          "from": 3,
+          "to": 4
+        },
+        "comments_counter": {
+          "from": 3,
+          "to": 4
+        },
+        "latest_comment_id": {
+          "from": 7759631804,
+          "to": 7816588591
+        },
+        "timeline": {
+          "from": 12,
+          "to": 13
+        },
+        "updated_at": {
+          "from": "2026-12-16T04:49:47Z",
+          "to": "2026-12-17T18:32:33Z"
+        }
+      },
+      "timeline": [
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "body_sha256": "1413f39f77231106fdd8ef56c9674956d3d369e6016b9cca7559b82407abd402",
+          "change": "added",
+          "commit_id": null,
+          "commit_url": null,
+          "created_at": "2026-12-17T18:32:33Z",
+          "event": "commented",
+          "id": 7816588591,
+          "label": null,
+          "node_id": "IC_kwDOUns_9M8AAAAB0eetLw",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": "2026-12-17T18:32:33Z",
+          "url": "https://github.com/yetone/magpie/issues/3358#issuecomment-7816588591"
+        }
+      ]
+    },
+    "3417": {
+      "canonical_endpoint_changes": [
+        "timeline"
+      ],
+      "comments": [],
+      "fields": {
+        "timeline": {
+          "from": 14,
+          "to": 15
+        }
+      },
+      "timeline": [
+        {
+          "actor": "summer-tt",
+          "actor_id": 656838,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": "31fa0384b5edbe775f46e92b7553e00286feb30c",
+          "commit_url": "https://api.github.com/repos/summer-tt/magpie/commits/31fa0384b5edbe775f46e92b7553e00286feb30c",
+          "created_at": "2026-12-17T15:51:07Z",
+          "event": "referenced",
+          "id": 39738090967,
+          "label": null,
+          "node_id": "REFE_lADOUns_9M8AAAABZdKe3c8AAAAJQJMl1w",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": null,
+          "url": "https://api.github.com/repos/yetone/magpie/issues/events/39738090967"
+        }
+      ]
+    },
+    "3598": {
+      "canonical_endpoint_changes": [
+        "timeline"
+      ],
+      "comments": [],
+      "fields": {
+        "timeline": {
+          "from": 5,
+          "to": 6
+        }
+      },
+      "timeline": [
+        {
+          "actor": "qaz139688",
+          "actor_id": 237370263,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": null,
+          "commit_url": null,
+          "created_at": "2026-12-17T11:00:01Z",
+          "event": "cross-referenced",
+          "id": null,
+          "label": null,
+          "node_id": null,
+          "rename": null,
+          "source_number": 10546,
+          "source_url": "https://github.com/yetone/magpie/issues/10546",
+          "updated_at": "2026-12-17T11:00:01Z",
+          "url": null
+        }
+      ]
+    },
+    "3656": {
+      "canonical_endpoint_changes": [
+        "timeline"
+      ],
+      "comments": [],
+      "fields": {
+        "timeline": {
+          "from": 18,
+          "to": 19
+        }
+      },
+      "timeline": [
+        {
+          "actor": "Uiye4096",
+          "actor_id": 231162290,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": null,
+          "commit_url": null,
+          "created_at": "2026-12-17T13:32:20Z",
+          "event": "cross-referenced",
+          "id": null,
+          "label": null,
+          "node_id": null,
+          "rename": null,
+          "source_number": 10552,
+          "source_url": "https://github.com/yetone/magpie/issues/10552",
+          "updated_at": "2026-12-17T13:32:20Z",
+          "url": null
+        }
+      ]
+    },
+    "3903": {
+      "canonical_endpoint_changes": [
+        "comments",
+        "issue",
+        "timeline"
+      ],
+      "comments": [
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "association": "CONTRIBUTOR",
+          "body": "[更新后的分支提交 `81773fa88`](https://github.com/skygunner/magpie/commit/81773fa88ec6705b2839bff478f0209008584a79) 已基于上游 `main` 的 `0428f48ff` 重新验证。`thread_sample` 带 `composer_predictions` 或未提供 `turn_trigger` 时会走现有的输入框预测处理，关闭预测时本地返回 `{\"suggestion\":null}`，上游调用为零。带 `user_submit` 等其他触发值的请求照常处理。感谢 `zhouhaochengZz` 提供 `turn_trigger` 的线索。\n\n网关回归测试在上游失败、在更新后的分支通过。`gofmt`、`go vet`、`nogui` 构建、Usage 包和 GUI 的预测设置及分类用例通过。完整 GUI 套件中的 `TestKiroCrewSessionAPI` 与 `TestSessionReadsRoutes` 在同一上游和分支上均失败。验证使用本地模拟请求。\n\n---\n\n感谢 @zhouhaochengZz 的补充和最小补丁——`turn_trigger` 的读取（结构体字段、flat `client_metadata` 路径）与「不是所有 `thread_sample` 都是预测」的判断都已并入分支，commit 里也加了 Co-authored-by。\n\n不过没有原样采用「两个字段都必须是」的判据，原因是 issue 里的证据撑不住这么窄的规则：\n\n- 楼主截图里只有响应体（`{\"suggestion\": \"...\"}`）和设置页，**看不到请求的 `turn_trigger`**——原始请求是否带这个字段无从判断；\n- 您自己的记录也注明「未保存其原始 turn_trigger，请求原文已超出保留范围」。\n\n如果 26.1021 客户端实际上不带 `turn_trigger`，两条都要求的规则会让楼主报告的那个请求继续照常转发上游，原 bug 原样还在。所以采用了一个两条观测都容得下的折中规则：\n\n> `thread_source == \"thread_sample\"` 且（`turn_trigger == \"composer_predictions\"` **或** `turn_trigger` 缺失）→ 按预测处理；`thread_sample` 带其他 trigger（如 `user_submit`）→ 不是预测，按原样放行。\n\n即您的判据完全覆盖，只是不把「缺 trigger」的 `thread_sample` 排除在外。同时采纳了您补丁里更干净的落点：在 `requestCallKind` 处把预测形状的 `thread_sample` 归一为 `composer_predictions`，subagent/memgen 优先级不变，于是预测设置、Off 应答、模型改派、Usage/Routing 分类全部走既有 `composer_predictions` 分支，不再需要单独的 purpose 映射（撤掉了上一版对 `internal/usage/purpose.go`、`purposes.js` 的改动）。\n\n分支已 rebase 到最新 upstream/main（8abdf53a8），新 head：[fix/3903-input-prediction-off](https://github.com/skygunner/magpie/tree/fix/3903-input-prediction-off)，commit ddb4b7985b469ea2e9ffab80dcc32748d1c76777。\n\n验证：\n\n- `turn_trigger` 在四条元数据通道（body 里的 blob 对象 / blob JSON 字符串 / flat `client_metadata` / `x-codex-turn-metadata` header）上都读到：`TestThreadSampleTurnTrigger`；\n- 楼主形状（无 trigger）与您捕获的形状（`composer_predictions` trigger）在「关闭」下都由 magpie 直接回 `{\"suggestion\":null}`、不向上游发送、ledger 记为预测：`TestThreadSamplePredictionOff`；\n- `thread_sample` + 其他 trigger（`user_submit`）不被当成预测，照常走 ChatGPT 登录、上游回复原样返回：`TestThreadSampleOtherTriggerNotPrediction`；subagent 请求带预测的命名仍是 subagent；\n- 改动前（把产品文件还原到 base）上述预测判例红：`TestThreadSamplePredictionOff` 失败（请求照发上游）、`TestThreadSampleTurnTrigger` 12 个子用例失败；「其他 trigger 放行」判例在 base 上与 head 行为一致，另对上一版「所有 `thread_sample` 都是预测」的规则验证过它转红，能拦住过宽的规则；\n- `gofmt -l` 无输出；`go build ./...`、`go vet ./internal/gateway/ ./internal/usage/` 通过；`go test ./internal/usage/ ./internal/gui/ -count=1` 通过；`go test ./internal/gateway/ -count=1` 6 个失败（`FuzzMarshalRaw`、`TestClaudeClientCacheAbsentUnchanged`、`TestCodexPoolSaysTheClientsVersion`、`TestMarshalRawIsEncodingJSON`、`TestMarshalSizedIsJSONMarshal`、`TestServeWSLListensBesideLoopback`），把产品文件还原后在同一 base 上同样失败，与本改动无关；Routing 页 Playwright 用例（Chromium/WebKit）4/4 通过。\n\n仍无用真实 26.1021 客户端复测——如果您那边能再抓到一条带原始 `turn_trigger` 的请求贴上来，确认预测请求实际带什么 trigger（或者真的不带），这条规则可以再收窄或坐实。文档（docs/subsystems/gateway-routing.md）已写明两种形状和这条规则。\n\n这是 fork 上的分支，供审阅，不主张该 issue 的归属。\n",
+          "body_sha256": "dc4eab3c0170447d2dfe06b8f3c15f1971ff3670acfccc80a301e7f096b6ee11",
+          "change": "edited",
+          "created_at": "2026-11-02T19:59:12Z",
+          "id": 6587084660,
+          "previous_body_sha256": "26850cfaaf0fbfd4abd42cd2e3f1284f6c8d48d7565a19f784f819f050e76e1f",
+          "updated_at": "2026-12-17T18:37:43Z",
+          "url": "https://github.com/yetone/magpie/issues/3903#issuecomment-6587084660"
+        }
+      ],
+      "fields": {
+        "timeline": {
+          "from": 12,
+          "to": 13
+        },
+        "updated_at": {
+          "from": "2026-12-15T18:02:53Z",
+          "to": "2026-12-17T18:37:43Z"
+        }
+      },
+      "timeline": [
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "body_sha256": "dc4eab3c0170447d2dfe06b8f3c15f1971ff3670acfccc80a301e7f096b6ee11",
+          "change": "edited",
+          "commit_id": null,
+          "commit_url": null,
+          "created_at": "2026-11-02T19:59:12Z",
+          "event": "commented",
+          "id": 6587084660,
+          "label": null,
+          "node_id": "IC_kwDOUns_9M8AAAABiJ7vdA",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": "2026-12-17T18:37:43Z",
+          "url": "https://github.com/yetone/magpie/issues/3903#issuecomment-6587084660"
+        },
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": "81773fa88ec6705b2839bff478f0209008584a79",
+          "commit_url": "https://api.github.com/repos/skygunner/magpie/commits/81773fa88ec6705b2839bff478f0209008584a79",
+          "created_at": "2026-12-17T18:37:03Z",
+          "event": "referenced",
+          "id": 39757134280,
+          "label": null,
+          "node_id": "REFE_lADOUns_9M8AAAABaRjx588AAAAJQbW5yA",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": null,
+          "url": "https://api.github.com/repos/yetone/magpie/issues/events/39757134280"
+        }
+      ]
+    },
+    "5150": {
+      "canonical_endpoint_changes": [
+        "timeline"
+      ],
+      "comments": [],
+      "fields": {
+        "timeline": {
+          "from": 54,
+          "to": 55
+        }
+      },
+      "timeline": [
+        {
+          "actor": "yetone",
+          "actor_id": 1206493,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": "0428f48ff56a9c2bf288bf24a99cfd18f94d4291",
+          "commit_url": "https://api.github.com/repos/yetone/magpie/commits/0428f48ff56a9c2bf288bf24a99cfd18f94d4291",
+          "created_at": "2026-12-17T12:33:45Z",
+          "event": "referenced",
+          "id": 39715292336,
+          "label": null,
+          "node_id": "REFE_lADOUns_9M8AAAABcU04hM8AAAAJPzdEsA",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": null,
+          "url": "https://api.github.com/repos/yetone/magpie/issues/events/39715292336"
+        }
+      ]
+    },
+    "5341": {
+      "canonical_endpoint_changes": [
+        "comments",
+        "issue",
+        "timeline"
+      ],
+      "comments": [
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "association": "CONTRIBUTOR",
+          "body": "Thanks for catching the missing trailer. I added the exact `Co-authored-by` trailer you requested in an attribution commit for `dde2ea351` (#5341). The new commit has `dde2ea351` as its parent and the same source and test tree.\n\n[Attribution commit `9a7c70fc4`](https://github.com/skygunner/magpie/commit/9a7c70fc47eadbec2253562fc8ce1e082d217be5)\n",
+          "body_sha256": "a768f8dbde46f37f16efaca87ade211326d63dd1f443407c7060220532ed8203",
+          "change": "added",
+          "created_at": "2026-12-17T09:01:02Z",
+          "id": 7800768365,
+          "previous_body_sha256": null,
+          "updated_at": "2026-12-17T09:01:02Z",
+          "url": "https://github.com/yetone/magpie/issues/5341#issuecomment-7800768365"
+        }
+      ],
+      "fields": {
+        "comment_ids": {
+          "from": [
+            6728466078,
+            7323340485,
+            7614705782,
+            7642040567,
+            7651451148,
+            7651754623,
+            7683698752,
+            7700106941
+          ],
+          "to": [
+            6728466078,
+            7323340485,
+            7614705782,
+            7642040567,
+            7651451148,
+            7651754623,
+            7683698752,
+            7700106941,
+            7800768365
+          ]
+        },
+        "comments": {
+          "from": 8,
+          "to": 9
+        },
+        "comments_counter": {
+          "from": 8,
+          "to": 9
+        },
+        "latest_comment_id": {
+          "from": 7700106941,
+          "to": 7800768365
+        },
+        "timeline": {
+          "from": 19,
+          "to": 22
+        },
+        "updated_at": {
+          "from": "2026-12-14T13:14:31Z",
+          "to": "2026-12-17T09:01:02Z"
+        }
+      },
+      "timeline": [
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "body_sha256": "a768f8dbde46f37f16efaca87ade211326d63dd1f443407c7060220532ed8203",
+          "change": "added",
+          "commit_id": null,
+          "commit_url": null,
+          "created_at": "2026-12-17T09:01:02Z",
+          "event": "commented",
+          "id": 7800768365,
+          "label": null,
+          "node_id": "IC_kwDOUns_9M8AAAAB0PZHbQ",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": "2026-12-17T09:01:02Z",
+          "url": "https://github.com/yetone/magpie/issues/5341#issuecomment-7800768365"
+        },
+        {
+          "actor": "Bella-rab",
+          "actor_id": 325455175,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": "fce0fa1890fa59a116de9133ded8e1b46f152941",
+          "commit_url": "https://api.github.com/repos/Bella-rab/magpie/commits/fce0fa1890fa59a116de9133ded8e1b46f152941",
+          "created_at": "2026-12-17T13:13:45Z",
+          "event": "referenced",
+          "id": 39719496150,
+          "label": null,
+          "node_id": "REFE_lADOUns_9M8AAAABcqYgDc8AAAAJP3dp1g",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": null,
+          "url": "https://api.github.com/repos/yetone/magpie/issues/events/39719496150"
+        },
+        {
+          "actor": "skygunner",
+          "actor_id": 84759,
+          "body_sha256": null,
+          "change": "added",
+          "commit_id": "9a7c70fc47eadbec2253562fc8ce1e082d217be5",
+          "commit_url": "https://api.github.com/repos/skygunner/magpie/commits/9a7c70fc47eadbec2253562fc8ce1e082d217be5",
+          "created_at": "2026-12-17T09:00:14Z",
+          "event": "referenced",
+          "id": 39693653495,
+          "label": null,
+          "node_id": "REFE_lADOUns_9M8AAAABcqYgDc8AAAAJPe0V9w",
+          "rename": null,
+          "source_number": null,
+          "source_url": null,
+          "updated_at": null,
+          "url": "https://api.github.com/repos/yetone/magpie/issues/events/39693653495"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "comments_added": 2,
+    "comments_edited": 1,
+    "issues_with_embedded_metadata_only": 255,
+    "timeline_added": 10,
+    "timeline_edited": 1
+  },
+  "issues_compared": 389,
+  "notes": "Compare actual raw snapshots by stable issue fields, comment identity/body, and timeline identity and fields. Embedded source issue status and user metadata can change independently and remain preserved in raw. Timestamp the delta inclusively from archive fetch start to retain overlap.",
+  "now_fetch_end": "2026-12-17T18:41:35Z",
+  "now_fetch_start": "2026-12-17T18:30:16Z",
+  "timeline_change_types": {
+    "added:commented": 2,
+    "added:cross-referenced": 3,
+    "added:referenced": 5,
+    "edited:commented": 1
+  },
+  "timestamped_delta_ids": [
+    3191,
+    3358,
+    3417,
+    3598,
+    3656,
+    3903,
+    5150,
+    5341
+  ],
+  "timestamped_timeline_changes": {
+    "added:commented": 2,
+    "added:cross-referenced": 3,
+    "added:referenced": 5,
+    "edited:commented": 1
+  }
+}

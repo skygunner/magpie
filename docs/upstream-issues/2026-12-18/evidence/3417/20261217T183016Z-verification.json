@@ -1,0 +1,11 @@
+{
+  "id": 7308719549,
+  "url": "https://github.com/yetone/magpie/issues/3417#issuecomment-7308719549",
+  "author_id": 84759,
+  "sha256": "af464f7966458164fa758c3d0d0a92f5965658051ef7c3424a716ae16775c7fe",
+  "body_equal": true,
+  "main": "0428f48ff56a9c2bf288bf24a99cfd18f94d4291",
+  "community_commit": "31fa0384b5edbe775f46e92b7553e00286feb30c",
+  "direct_branch": "compile_error",
+  "single_commit_on_main": "three_provider_tests_and_nogui_build_pass"
+}

@@ -1,0 +1,6 @@
+=== RUN   TestLaneLimitRoutesIsolatedFromOwner
+    lane_limit_test.go:141: lanes 200 {"fixture-owner":{"busy":3,"waiting":0,"limit":0}}
+--- FAIL: TestLaneLimitRoutesIsolatedFromOwner (0.27s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gui	0.312s
+FAIL

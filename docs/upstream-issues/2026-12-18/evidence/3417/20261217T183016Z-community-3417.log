@@ -1,0 +1,6 @@
+# github.com/yetone/magpie/internal/provider [github.com/yetone/magpie/internal/provider.test]
+internal/provider/chatgpt_same_plan.go:190:25: not enough arguments in call to keptLoginUsage
+	have ([]Login)
+	want (context.Context, []Login)
+FAIL	github.com/yetone/magpie/internal/provider [build failed]
+FAIL
