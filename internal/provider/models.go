@@ -2348,8 +2348,12 @@ func (p Provider) NoAPI() func(model string) bool {
 	if len(speaks) == 0 {
 		return func(string) bool { return false }
 	}
+	responsesAtChatBase := p.responsesAtChatBase() != ""
 	return func(model string) bool {
 		apis := p.apisAmong(speaks, model)
+		if responsesAtChatBase && slices.Contains(apis, Responses) {
+			return false
+		}
 		return len(apis) > 0 && !slices.ContainsFunc(speaks, func(s Protocol) bool { return slices.Contains(apis, s) })
 	}
 }
