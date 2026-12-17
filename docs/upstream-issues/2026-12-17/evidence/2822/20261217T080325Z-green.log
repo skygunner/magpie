@@ -1,0 +1,77 @@
+=== RUN   TestEndpointAPIs
+--- PASS: TestEndpointAPIs (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/catalog	0.016s
+=== RUN   TestModelAPI
+--- PASS: TestModelAPI (0.01s)
+=== RUN   TestRelayEffortFamilyWithItsOwnID
+--- PASS: TestRelayEffortFamilyWithItsOwnID (0.00s)
+=== RUN   TestRelayEffortFamilyKeepsTheUsersIDs
+--- PASS: TestRelayEffortFamilyKeepsTheUsersIDs (0.00s)
+=== RUN   TestMistralResponsesFilled
+=== RUN   TestMistralResponsesFilled/saved_before
+=== RUN   TestMistralResponsesFilled/saved_with_a_slash
+=== RUN   TestMistralResponsesFilled/another_address
+=== RUN   TestMistralResponsesFilled/another_preset
+=== RUN   TestMistralResponsesFilled/its_own
+--- PASS: TestMistralResponsesFilled (0.00s)
+    --- PASS: TestMistralResponsesFilled/saved_before (0.00s)
+    --- PASS: TestMistralResponsesFilled/saved_with_a_slash (0.00s)
+    --- PASS: TestMistralResponsesFilled/another_address (0.00s)
+    --- PASS: TestMistralResponsesFilled/another_preset (0.00s)
+    --- PASS: TestMistralResponsesFilled/its_own (0.00s)
+=== RUN   TestMistralResponsesBase
+--- PASS: TestMistralResponsesBase (0.00s)
+=== RUN   TestModelAPIListsNoProtocols
+--- PASS: TestModelAPIListsNoProtocols (0.00s)
+=== RUN   TestPageBaseKeptWhenNoAPIUnderV1
+--- PASS: TestPageBaseKeptWhenNoAPIUnderV1 (0.00s)
+=== RUN   TestNoAPIFindsTheProvidersAPIsOnce
+--- PASS: TestNoAPIFindsTheProvidersAPIsOnce (0.00s)
+=== RUN   TestWithResponsesAtChatBase
+--- PASS: TestWithResponsesAtChatBase (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/provider	0.151s
+=== RUN   TestMistralResponsesRelayed
+=== RUN   TestMistralResponsesRelayed/responses_relayed
+=== RUN   TestMistralResponsesRelayed/chat_stays_on_chat
+=== RUN   TestMistralResponsesRelayed/messages_on_chat
+=== RUN   TestMistralResponsesRelayed/vibe_key_on_chat
+=== RUN   TestMistralResponsesRelayed/unplaced_key_on_chat
+--- PASS: TestMistralResponsesRelayed (0.03s)
+    --- PASS: TestMistralResponsesRelayed/responses_relayed (0.01s)
+    --- PASS: TestMistralResponsesRelayed/chat_stays_on_chat (0.00s)
+    --- PASS: TestMistralResponsesRelayed/messages_on_chat (0.00s)
+    --- PASS: TestMistralResponsesRelayed/vibe_key_on_chat (0.00s)
+    --- PASS: TestMistralResponsesRelayed/unplaced_key_on_chat (0.01s)
+=== RUN   TestMistralResponsesFallBack
+=== RUN   TestMistralResponsesFallBack/custom_tool
+=== RUN   TestMistralResponsesFallBack/web_search_tool
+=== RUN   TestMistralResponsesFallBack/namespace_of_functions_relayed
+=== RUN   TestMistralResponsesFallBack/custom_tool_call_item
+=== RUN   TestMistralResponsesFallBack/too_many_images
+=== RUN   TestMistralResponsesFallBack/values_fitted
+--- PASS: TestMistralResponsesFallBack (0.03s)
+    --- PASS: TestMistralResponsesFallBack/custom_tool (0.01s)
+    --- PASS: TestMistralResponsesFallBack/web_search_tool (0.00s)
+    --- PASS: TestMistralResponsesFallBack/namespace_of_functions_relayed (0.00s)
+    --- PASS: TestMistralResponsesFallBack/custom_tool_call_item (0.00s)
+    --- PASS: TestMistralResponsesFallBack/too_many_images (0.00s)
+    --- PASS: TestMistralResponsesFallBack/values_fitted (0.00s)
+=== RUN   TestMistralResponsesCacheKey
+--- PASS: TestMistralResponsesCacheKey (0.01s)
+=== RUN   TestMistralResponsesNoDelta
+--- PASS: TestMistralResponsesNoDelta (0.01s)
+=== RUN   TestModelAPIRoutes
+--- PASS: TestModelAPIRoutes (0.01s)
+=== RUN   TestModelAPIPickHoldsAfterWrongEndpoint
+2026/12/18 04:34:26 gateway: Go-http-client's call to relay/resp on relay failed: 400 after 2ms: Relay: this request is not supported in /v1/responses, use /v1/chat/completions (asked at http://127.0.0.1:35425/v1/responses)
+--- PASS: TestModelAPIPickHoldsAfterWrongEndpoint (0.05s)
+=== RUN   TestModelAPIGemini
+--- PASS: TestModelAPIGemini (0.01s)
+=== RUN   TestRelayEffortFamilySendsTheEffortsID
+--- PASS: TestRelayEffortFamilySendsTheEffortsID (0.04s)
+=== RUN   TestDeclaredResponsesAtTheChatBase
+--- PASS: TestDeclaredResponsesAtTheChatBase (0.01s)
+PASS
+ok  	github.com/yetone/magpie/internal/gateway	0.202s

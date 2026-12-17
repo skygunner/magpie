@@ -1,0 +1,274 @@
+diff --git a/internal/catalog/live.go b/internal/catalog/live.go
+index 0b5a440d8..ec2106823 100644
+--- a/internal/catalog/live.go
++++ b/internal/catalog/live.go
+@@ -1264,6 +1264,11 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
+ 		}
+ 		input := imageInput(ins)
+ 		apis := EndpointAPIs(r.Endpoints)
++		for _, api := range EndpointTypeAPIs(r.Types) {
++			if !slices.Contains(apis, api) {
++				apis = append(apis, api)
++			}
++		}
+ 		if native := EndpointAPIs(r.Native); len(native) > 0 {
+ 			apis = native
+ 		}
+@@ -1400,6 +1405,10 @@ type liveModel struct {
+ 	// Code's Claude models on /messages alone, its open ones on
+ 	// /chat/completions and /responses
+ 	Endpoints []string `json:"supported_endpoints"`
++	// the same APIs in the type names a new-api or one-api relay lists:
++	// "chat", "responses" and "anthropic", where "openai" alone names
++	// none of them (#2822)
++	Types []string `json:"supported_endpoint_types"`
+ 	// the context window, where the list tells it (OpenRouter, Command
+ 	// Code); any, as a vendor's odd value mustn't lose the whole list
+ 	ContextLength any `json:"context_length"`
+@@ -1632,6 +1641,29 @@ func EndpointAPIs(endpoints []string) []string {
+ 	return out
+ }
+ 
++// EndpointTypeAPIs names the APIs of a model list's supported_endpoint_types
++// — "chat", "responses", "anthropic" — the type names new-api and one-api
++// relays list (#2822); nil when it names none of them. "openai" alone is
++// left out: it says nothing of which of OpenAI's two APIs the model is on.
++func EndpointTypeAPIs(types []string) []string {
++	var out []string
++	for _, t := range types {
++		var api string
++		switch strings.ToLower(strings.TrimSpace(t)) {
++		case "chat", "openai-chat":
++			api = "chat"
++		case "responses", "openai-response":
++			api = "responses"
++		case "anthropic":
++			api = "anthropic"
++		}
++		if api != "" && !slices.Contains(out, api) {
++			out = append(out, api)
++		}
++	}
++	return out
++}
++
+ // targetAPIs are the APIs a model is served on by its type_target, as
+ // PipeLLM's list says it: its own /v1/chat/completions and /v1/responses
+ // take the openai family alone, /v1/messages the anthropic one (asked
+diff --git a/internal/catalog/live_test.go b/internal/catalog/live_test.go
+index eff7d2bf1..fe4458b01 100644
+--- a/internal/catalog/live_test.go
++++ b/internal/catalog/live_test.go
+@@ -25,6 +25,22 @@ func TestEndpointAPIs(t *testing.T) {
+ 			t.Errorf("%v: %q", c.in, got)
+ 		}
+ 	}
++	// a relay's supported_endpoint_types, of which "openai" alone names
++	// no API of OpenAI's two (#2822)
++	for _, c := range []struct {
++		in   []string
++		want string
++	}{
++		{[]string{"openai", "chat", "responses"}, "chat,responses"},
++		{[]string{"openai", "openai-chat", "openai-response"}, "chat,responses"},
++		{[]string{"anthropic"}, "anthropic"},
++		{[]string{"openai", "gemini"}, ""},
++		{nil, ""},
++	} {
++		if got := strings.Join(EndpointTypeAPIs(c.in), ","); got != c.want {
++			t.Errorf("%v: %q", c.in, got)
++		}
++	}
+ }
+ 
+ // A list that tells each model's context window (Command Code, OpenRouter)
+diff --git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
+index 27fb8c5c7..decff7ad0 100644
+--- a/internal/gateway/gateway.go
++++ b/internal/gateway/gateway.go
+@@ -7978,6 +7978,10 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
+ 		r, model = r.WithContext(p.Via(provider.WithModel(ctx, p.ID, m))), m
+ 		noteMember(w, r, p, model)
+ 	}
++	// a relay whose model list names the Responses API for the model, and
++	// whose one base URL is the Chat URL the user set, is asked on
++	// Responses there (#2822)
++	p = p.WithResponsesAtChatBase(model)
+ 	// Mistral's Responses API, for a Studio key alone: the key's kind is
+ 	// asked of whoami for a Responses request, as a Chat one asks it, and
+ 	// a request with more images than Mistral takes goes on Chat, where
+diff --git a/internal/gateway/relay_endpoint_types_test.go b/internal/gateway/relay_endpoint_types_test.go
+new file mode 100644
+index 000000000..ee71ae238
+--- /dev/null
++++ b/internal/gateway/relay_endpoint_types_test.go
+@@ -0,0 +1,69 @@
++package gateway
++
++import (
++	"context"
++	"io"
++	"net/http"
++	"net/http/httptest"
++	"strings"
++	"testing"
++
++	"github.com/yetone/magpie/internal/provider"
++)
++
++// A relay that names the Responses API in its model list's
++// supported_endpoint_types while the user set one Chat URL (…/v1) serves
++// Responses at that same base: Codex's tools request goes there as it is,
++// not to Chat, which turns tools with reasoning away (#2822).
++func TestDeclaredResponsesAtTheChatBase(t *testing.T) {
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	t.Setenv("XDG_CACHE_HOME", t.TempDir())
++	models := []string{"gpt-6.1-sol", "gpt-6-astra", "gpt-6.3-astra"}
++	paths := map[string]int{}
++	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		io.ReadAll(r.Body)
++		paths[r.Method+" "+r.URL.Path]++
++		if r.URL.Path == "/v1/models" {
++			w.Header().Set("Content-Type", "application/json")
++			// the relay's own list, as the report has it
++			io.WriteString(w, `{"object":"list","data":[`+
++				`{"id":"gpt-6.1-sol","supported_endpoint_types":["openai","chat","responses"]},`+
++				`{"id":"gpt-6-astra","supported_endpoint_types":["openai","openai-chat","openai-response"]},`+
++				`{"id":"gpt-6.3-astra","supported_endpoint_types":["openai-response-compact","openai-response","openai","anthropic","image-generation"]}]}`)
++			return
++		}
++		w.Header().Set("Content-Type", "text/event-stream")
++		switch r.URL.Path {
++		case "/v1/responses":
++			io.WriteString(w, sse(
++				`event: response.created`+"\n"+`data: {"type":"response.created","response":{"id":"r1","model":"gpt-6.1-sol"}}`,
++				`event: response.completed`+"\n"+`data: {"type":"response.completed","response":{"id":"r1","model":"gpt-6.1-sol","status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}`))
++		case "/v1/chat/completions":
++			w.Header().Set("Content-Type", "application/json")
++			w.WriteHeader(http.StatusBadRequest)
++			io.WriteString(w, `{"error":{"message":"tools with reasoning_effort are not supported with this model, use /v1/responses"}}`)
++		default:
++			w.WriteHeader(http.StatusNotFound)
++		}
++	}))
++	t.Cleanup(up.Close)
++	p := provider.Provider{ID: "fake", Name: "Fake", Key: "k", Chat: up.URL + "/v1", Models: models}
++	if err := provider.Save(p); err != nil {
++		t.Fatal(err)
++	}
++	// what its /v1/models said, read as it reads it
++	if _, err := p.Fetch(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	for _, model := range models {
++		clear(paths)
++		body := `{"model":"fake/` + model + `","stream":true,"reasoning":{"effort":"high"},` +
++			`"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"hi"}]}],` +
++			`"tools":[{"type":"function","name":"sh","parameters":{"type":"object","properties":{}}}]}`
++		rec := httptest.NewRecorder()
++		New().Handler().ServeHTTP(rec, httptest.NewRequest("POST", "/v1/responses", strings.NewReader(body)))
++		if rec.Code != 200 || paths["POST /v1/responses"] != 1 || paths["POST /v1/chat/completions"] != 0 {
++			t.Errorf("%s: status %d, upstream %v: %s", model, rec.Code, paths, rec.Body.String())
++		}
++	}
++}
+diff --git a/internal/provider/models.go b/internal/provider/models.go
+index 394e862b5..057e63bad 100644
+--- a/internal/provider/models.go
++++ b/internal/provider/models.go
+@@ -2348,8 +2348,12 @@ func (p Provider) NoAPI() func(model string) bool {
+ 	if len(speaks) == 0 {
+ 		return func(string) bool { return false }
+ 	}
++	responsesAtChatBase := p.responsesAtChatBase() != ""
+ 	return func(model string) bool {
+ 		apis := p.apisAmong(speaks, model)
++		if responsesAtChatBase && slices.Contains(apis, Responses) {
++			return false
++		}
+ 		return len(apis) > 0 && !slices.ContainsFunc(speaks, func(s Protocol) bool { return slices.Contains(apis, s) })
+ 	}
+ }
+diff --git a/internal/provider/provider.go b/internal/provider/provider.go
+index 7378c0e9f..f202a05c9 100644
+--- a/internal/provider/provider.go
++++ b/internal/provider/provider.go
+@@ -3066,6 +3066,32 @@ func (p Provider) speaking(yield func(Protocol) bool) {
+ 	}
+ }
+ 
++// WithResponsesAtChatBase is p with the Responses API at its Chat base,
++// where model's vendor's list names the Responses API for it and the
++// provider keeps one OpenAI base alone (…/v1, which serves both OpenAI
++// APIs): a new-api or one-api relay says so in supported_endpoint_types
++// (#2822). p comes back as it was in every other case.
++func (p Provider) WithResponsesAtChatBase(model string) Provider {
++	if base := p.responsesAtChatBase(); base != "" && slices.Contains(p.APIs(model), Responses) {
++		p.Responses = base
++	}
++	return p
++}
++
++// responsesAtChatBase is a shared OpenAI base eligible for Responses when
++// the model list names that API.
++func (p Provider) responsesAtChatBase() string {
++	if p.Responses != "" || p.Chat == "" || p.Account != nil {
++		return ""
++	}
++	base := strings.TrimRight(p.Chat, "/")
++	u, err := url.Parse(base)
++	if err != nil || u.Host == "" || u.ForceQuery || u.RawQuery != "" || u.Fragment != "" || !strings.HasSuffix(u.Path, "/v1") {
++		return ""
++	}
++	return base
++}
++
+ // FactoryGemini is Factory's sign-in, whose Gemini models are asked on its
+ // own generate route (…/generate, the model in the body), not at
+ // models/{model}:streamGenerateContent as Google's Gemini API asks them.
+diff --git a/internal/provider/responsesbase_test.go b/internal/provider/responsesbase_test.go
+new file mode 100644
+index 000000000..54a6cee4c
+--- /dev/null
++++ b/internal/provider/responsesbase_test.go
+@@ -0,0 +1,40 @@
++package provider
++
++import (
++	"testing"
++
++	"github.com/yetone/magpie/internal/catalog"
++)
++
++// A model whose list names the Responses API is asked on Responses at the
++// Chat base when that base is the one OpenAI's two APIs are asked under
++// (…/v1), and nowhere else (#2822).
++func TestWithResponsesAtChatBase(t *testing.T) {
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	t.Setenv("XDG_CACHE_HOME", t.TempDir())
++	if err := catalog.SaveLive("respbase", "https://relay.example/v1", []catalog.Model{
++		{ID: "gpt-both", APIs: []string{"chat", "responses"}},
++		{ID: "gpt-chat", APIs: []string{"chat"}},
++	}); err != nil {
++		t.Fatal(err)
++	}
++	for _, c := range []struct {
++		name, chat, responses, model, want string
++	}{
++		{"a base both APIs share", "https://relay.example/v1", "", "gpt-both", "https://relay.example/v1"},
++		{"a trailing slash", "https://relay.example/v1/", "", "gpt-both", "https://relay.example/v1"},
++		{"a base under another path", "https://relay.example/openai/v1", "", "gpt-both", "https://relay.example/openai/v1"},
++		{"an endpoint pasted whole", "https://relay.example/v1/chat/completions", "", "gpt-both", ""},
++		{"a host with no base", "https://relay.example", "", "gpt-both", ""},
++		{"a base with a query", "https://relay.example/v1?route=chat", "", "gpt-both", ""},
++		{"a base with an empty query", "https://relay.example/v1?", "", "gpt-both", ""},
++		{"a base with a fragment", "https://relay.example/v1#chat", "", "gpt-both", ""},
++		{"a list that names Chat alone", "https://relay.example/v1", "", "gpt-chat", ""},
++		{"a Responses URL of its own", "https://relay.example/v1", "https://other.example/v1", "gpt-both", "https://other.example/v1"},
++	} {
++		p := Provider{ID: "respbase", Chat: c.chat, Responses: c.responses}
++		if got := p.WithResponsesAtChatBase(c.model).Responses; got != c.want {
++			t.Errorf("%s: Responses %q, want %q", c.name, got, c.want)
++		}
++	}
++}

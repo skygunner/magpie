@@ -1,0 +1,12 @@
+{
+  "branch": "fix/3903-input-prediction-off",
+  "head": "81773fa88ec6705b2839bff478f0209008584a79",
+  "upstream": "0428f48ff56a9c2bf288bf24a99cfd18f94d4291",
+  "reply": {
+    "id": 6587084660,
+    "url": "https://github.com/yetone/magpie/issues/3903#issuecomment-6587084660",
+    "author_id": 84759,
+    "sha256": "dc4eab3c0170447d2dfe06b8f3c15f1971ff3670acfccc80a301e7f096b6ee11",
+    "body_equal": true
+  }
+}

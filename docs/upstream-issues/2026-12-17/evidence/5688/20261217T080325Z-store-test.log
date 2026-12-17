@@ -1,0 +1,4 @@
+=== RUN   TestOptionsFitMaxOptions
+--- PASS: TestOptionsFitMaxOptions (0.01s)
+PASS
+ok  	github.com/yetone/magpie/internal/plugin	0.097s

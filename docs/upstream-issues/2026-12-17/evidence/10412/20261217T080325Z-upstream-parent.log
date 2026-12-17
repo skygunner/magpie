@@ -1,0 +1,50 @@
+=== RUN   TestLateStreamErrorNotKept
+=== RUN   TestLateStreamErrorNotKept/chat
+2026/12/17 18:07:05 gateway: other's call to group/g on flaky failed: 200 after 14ms: Unable to reach the model provider: We're having trouble connecting to the model provider.
+=== RUN   TestLateStreamErrorNotKept/responses
+--- PASS: TestLateStreamErrorNotKept (0.08s)
+    --- PASS: TestLateStreamErrorNotKept/chat (0.07s)
+    --- PASS: TestLateStreamErrorNotKept/responses (0.02s)
+=== RUN   TestPolicyRefusalShapes
+--- PASS: TestPolicyRefusalShapes (0.00s)
+=== RUN   TestHighRiskErrorSplitAfterContent
+=== RUN   TestHighRiskErrorSplitAfterContent/named_error
+=== RUN   TestHighRiskErrorSplitAfterContent/named_coded_error
+=== RUN   TestHighRiskErrorSplitAfterContent/nested_error
+=== RUN   TestHighRiskErrorSplitAfterContent/quoted_error
+--- PASS: TestHighRiskErrorSplitAfterContent (0.00s)
+    --- PASS: TestHighRiskErrorSplitAfterContent/named_error (0.00s)
+    --- PASS: TestHighRiskErrorSplitAfterContent/named_coded_error (0.00s)
+    --- PASS: TestHighRiskErrorSplitAfterContent/nested_error (0.00s)
+    --- PASS: TestHighRiskErrorSplitAfterContent/quoted_error (0.00s)
+=== RUN   TestLateInvalidPromptKeepsCode
+=== RUN   TestLateInvalidPromptKeepsCode/anthropic
+2026/12/17 18:07:05 gateway: Go-http-client's call to group/g on a failed: 200 after 3ms: Invalid prompt: your prompt was flagged as potentially violating our usage policy.
+    refusal_error_test.go:318: translated error: 200 event: message_start
+        data: {"message":{"content":[],"id":"msg_18f1fc052049e20200000003","model":"group/g","role":"assistant","stop_reason":null,"stop_sequence":null,"type":"message","usage":{"input_tokens":0,"output_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}},"type":"message_start"}
+        
+        event: content_block_start
+        data: {"content_block":{"text":"","type":"text"},"index":0,"type":"content_block_start"}
+        
+        event: content_block_delta
+        data: {"delta":{"text":"partial text","type":"text_delta"},"index":0,"type":"content_block_delta"}
+        
+        event: content_block_stop
+        data: {"index":0,"type":"content_block_stop"}
+        
+        event: error
+        data: {"error":{"code":"content_filter","message":"Invalid prompt: your prompt was flagged as potentially violating our usage policy.","type":"invalid_request_error"},"type":"error"}
+        
+=== RUN   TestLateInvalidPromptKeepsCode/chat
+    refusal_error_test.go:318: translated error: 200 data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0}],"created":1797494825,"id":"chatcmpl-18f1fc0520d185bc00000004","model":"group/g","object":"chat.completion.chunk","usage":null}
+        
+        data: {"choices":[{"delta":{"content":"partial text"},"finish_reason":null,"index":0}],"created":1797494825,"id":"chatcmpl-18f1fc0520d185bc00000004","model":"group/g","object":"chat.completion.chunk","usage":null}
+        
+        data: {"error":{"code":"content_filter","message":"Invalid prompt: your prompt was flagged as potentially violating our usage policy.","type":"invalid_request_error"}}
+        
+--- FAIL: TestLateInvalidPromptKeepsCode (0.02s)
+    --- FAIL: TestLateInvalidPromptKeepsCode/anthropic (0.01s)
+    --- FAIL: TestLateInvalidPromptKeepsCode/chat (0.01s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.292s
+FAIL

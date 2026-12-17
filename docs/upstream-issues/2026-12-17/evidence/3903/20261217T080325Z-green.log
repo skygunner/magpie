@@ -1,0 +1,183 @@
+=== RUN   TestCodexPredictionFollowsTheThreadItForks
+2026/12/18 04:32:25 gateway: other's call to third/gpt-6-astra on third failed: 200 after 1ms: prediction: the model answered with no text, so Codex got no prediction
+--- PASS: TestCodexPredictionFollowsTheThreadItForks (0.02s)
+=== RUN   TestCodexPredictionsSetting
+2026/12/18 04:32:30 gateway: other's call to gpt-6-astra on magpie failed: 200 after 0s: Codex composer predictions are off in Codex's settings on magpie's Agents page: answered with no prediction, sent nowhere
+--- PASS: TestCodexPredictionsSetting (5.01s)
+=== RUN   TestThreadSamplePredictionOff
+2026/12/18 04:32:30 gateway: other's call to gpt-6-luna on magpie failed: 200 after 0s: Codex composer predictions are off in Codex's settings on magpie's Agents page: answered with no prediction, sent nowhere
+--- PASS: TestThreadSamplePredictionOff (0.00s)
+=== RUN   TestThreadSampleOtherTriggerNotPrediction
+--- PASS: TestThreadSampleOtherTriggerNotPrediction (0.00s)
+=== RUN   TestNoPrediction
+2026/12/18 04:32:30 gateway: other's call to fake/m1 on fake failed: 200 after 0s: prediction: no {"suggestion"} in the model's answer, so Codex got none: Sure! The user will probably ask you to run the tests again.
+--- PASS: TestNoPrediction (0.00s)
+=== RUN   TestCodexPredictionOnMagpie
+=== RUN   TestCodexPredictionOnMagpie//v1/responses
+=== RUN   TestCodexPredictionOnMagpie//backend-api/codex/responses
+--- PASS: TestCodexPredictionOnMagpie (5.01s)
+    --- PASS: TestCodexPredictionOnMagpie//v1/responses (5.01s)
+    --- PASS: TestCodexPredictionOnMagpie//backend-api/codex/responses (0.00s)
+=== RUN   TestPredictionJSON
+--- PASS: TestPredictionJSON (0.00s)
+=== RUN   TestOrcaPredictionIsPlainText
+=== RUN   TestOrcaPredictionIsPlainText/算第二组的平均值
+=== RUN   TestOrcaPredictionIsPlainText/<think>they_want_the_second_set</think>___算第二组的平均值__
+=== RUN   TestOrcaPredictionIsPlainText/NO_PREDICTION
+=== RUN   TestOrcaPredictionIsPlainText/`NO_PREDICTION`.
+=== RUN   TestOrcaPredictionIsPlainText/#00
+2026/12/18 04:32:35 gateway: codex's call to fake/m1 on fake failed: 200 after 0s: prediction: the model answered with no text, so Codex got no prediction
+2026/12/18 04:32:35 gateway: codex's call to fake/m1 on magpie failed: 200 after 0s: Codex composer predictions are off in Codex's settings on magpie's Agents page: answered with no prediction, sent nowhere
+--- PASS: TestOrcaPredictionIsPlainText (0.02s)
+    --- PASS: TestOrcaPredictionIsPlainText/算第二组的平均值 (0.00s)
+    --- PASS: TestOrcaPredictionIsPlainText/<think>they_want_the_second_set</think>___算第二组的平均值__ (0.00s)
+    --- PASS: TestOrcaPredictionIsPlainText/NO_PREDICTION (0.00s)
+    --- PASS: TestOrcaPredictionIsPlainText/`NO_PREDICTION`. (0.00s)
+    --- PASS: TestOrcaPredictionIsPlainText/#00 (0.00s)
+=== RUN   TestCodexSamplePredictionStaysJSON
+2026/12/18 04:32:35 gateway: codex's call to fake/m1 on fake failed: 200 after 0s: prediction: no {"suggestion"} in the model's answer, so Codex got none: Sure! The user will probably ask you to run the tests again.
+2026/12/18 04:32:35 gateway: other's call to fake/m1 on fake failed: 200 after 0s: prediction: no {"suggestion"} in the model's answer, so Codex got none: NO_PREDICTION
+2026/12/18 04:32:35 gateway: codex's call to fake/m1 on fake failed: 200 after 0s: prediction: no {"suggestion"} in the model's answer, so Codex got none: NO_PREDICTION
+2026/12/18 04:32:35 gateway: other's call to fake/m1 on fake failed: 200 after 0s: prediction: the model answered with no text, so Codex got no prediction
+2026/12/18 04:32:35 gateway: other's call to fake/m1 on magpie failed: 200 after 0s: Codex composer predictions are off in Codex's settings on magpie's Agents page: answered with no prediction, sent nowhere
+--- PASS: TestCodexSamplePredictionStaysJSON (0.04s)
+=== RUN   TestPredictionWantsObject
+--- PASS: TestPredictionWantsObject (0.00s)
+=== RUN   TestCodexSideKindsNamed
+--- PASS: TestCodexSideKindsNamed (0.00s)
+=== RUN   TestRequestCallKindBody
+--- PASS: TestRequestCallKindBody (0.00s)
+=== RUN   TestThreadSampleTurnTrigger
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/blob_object
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/blob_string
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/flat
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/header
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_object
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_string
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/flat
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/header
+=== RUN   TestThreadSampleTurnTrigger/padded/blob_object
+=== RUN   TestThreadSampleTurnTrigger/padded/blob_string
+=== RUN   TestThreadSampleTurnTrigger/padded/flat
+=== RUN   TestThreadSampleTurnTrigger/padded/header
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/blob_object
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/blob_string
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/flat
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/header
+--- PASS: TestThreadSampleTurnTrigger (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/no_trigger/blob_object (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/no_trigger/blob_string (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/no_trigger/flat (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/no_trigger/header (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_object (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_string (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/flat (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/header (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/padded/blob_object (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/padded/blob_string (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/padded/flat (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/padded/header (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/blob_object (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/blob_string (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/flat (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/header (0.00s)
+=== RUN   TestRequestCallKindFallbacks
+=== RUN   TestRequestCallKindFallbacks/user/body/ordinary
+=== RUN   TestRequestCallKindFallbacks/user/body/reserve
+=== RUN   TestRequestCallKindFallbacks/user/body/search
+=== RUN   TestRequestCallKindFallbacks/user/body/memory
+=== RUN   TestRequestCallKindFallbacks/user/body/subagent
+=== RUN   TestRequestCallKindFallbacks/user/header/ordinary
+=== RUN   TestRequestCallKindFallbacks/user/header/reserve
+=== RUN   TestRequestCallKindFallbacks/user/header/search
+=== RUN   TestRequestCallKindFallbacks/user/header/memory
+=== RUN   TestRequestCallKindFallbacks/user/header/subagent
+=== RUN   TestRequestCallKindFallbacks/subagent/body/ordinary
+=== RUN   TestRequestCallKindFallbacks/subagent/body/reserve
+=== RUN   TestRequestCallKindFallbacks/subagent/body/search
+=== RUN   TestRequestCallKindFallbacks/subagent/body/memory
+=== RUN   TestRequestCallKindFallbacks/subagent/body/subagent
+=== RUN   TestRequestCallKindFallbacks/subagent/header/ordinary
+=== RUN   TestRequestCallKindFallbacks/subagent/header/reserve
+=== RUN   TestRequestCallKindFallbacks/subagent/header/search
+=== RUN   TestRequestCallKindFallbacks/subagent/header/memory
+=== RUN   TestRequestCallKindFallbacks/subagent/header/subagent
+=== RUN   TestRequestCallKindFallbacks//body/ordinary
+=== RUN   TestRequestCallKindFallbacks//body/reserve
+=== RUN   TestRequestCallKindFallbacks//body/search
+=== RUN   TestRequestCallKindFallbacks//body/memory
+=== RUN   TestRequestCallKindFallbacks//body/subagent
+=== RUN   TestRequestCallKindFallbacks//header/ordinary
+=== RUN   TestRequestCallKindFallbacks//header/reserve
+=== RUN   TestRequestCallKindFallbacks//header/search
+=== RUN   TestRequestCallKindFallbacks//header/memory
+=== RUN   TestRequestCallKindFallbacks//header/subagent
+--- PASS: TestRequestCallKindFallbacks (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/body/ordinary (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/body/reserve (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/body/search (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/body/memory (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/body/subagent (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/header/ordinary (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/header/reserve (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/header/search (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/header/memory (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/user/header/subagent (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/body/ordinary (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/body/reserve (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/body/search (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/body/memory (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/body/subagent (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/header/ordinary (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/header/reserve (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/header/search (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/header/memory (0.00s)
+    --- PASS: TestRequestCallKindFallbacks/subagent/header/subagent (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//body/ordinary (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//body/reserve (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//body/search (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//body/memory (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//body/subagent (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//header/ordinary (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//header/reserve (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//header/search (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//header/memory (0.00s)
+    --- PASS: TestRequestCallKindFallbacks//header/subagent (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/gateway	10.144s
+=== RUN   TestInferredKindsShareThePurposeOfTheirKind
+--- PASS: TestInferredKindsShareThePurposeOfTheirKind (0.00s)
+=== RUN   TestPurposeFilter
+=== RUN   TestPurposeFilter/kind:thread_title
+=== RUN   TestPurposeFilter/kind:guardian
+=== RUN   TestPurposeFilter/kind:memory_consolidation
+=== RUN   TestPurposeFilter/kind:collab_spawn
+=== RUN   TestPurposeFilter/kind:ambient_suggestions
+=== RUN   TestPurposeFilter/kind:commit_message
+=== RUN   TestPurposeFilter/kind:future_kind
+=== RUN   TestPurposeFilter/kind:unmarked
+=== RUN   TestPurposeFilter/unmarked
+--- PASS: TestPurposeFilter (0.00s)
+    --- PASS: TestPurposeFilter/kind:thread_title (0.00s)
+    --- PASS: TestPurposeFilter/kind:guardian (0.00s)
+    --- PASS: TestPurposeFilter/kind:memory_consolidation (0.00s)
+    --- PASS: TestPurposeFilter/kind:collab_spawn (0.00s)
+    --- PASS: TestPurposeFilter/kind:ambient_suggestions (0.00s)
+    --- PASS: TestPurposeFilter/kind:commit_message (0.00s)
+    --- PASS: TestPurposeFilter/kind:future_kind (0.00s)
+    --- PASS: TestPurposeFilter/kind:unmarked (0.00s)
+    --- PASS: TestPurposeFilter/unmarked (0.00s)
+=== RUN   TestDescriptionPurposeLabel
+--- PASS: TestDescriptionPurposeLabel (0.00s)
+=== RUN   TestCodexSidePurposeLabels
+--- PASS: TestCodexSidePurposeLabels (0.00s)
+=== RUN   TestGroupReviewPurpose
+--- PASS: TestGroupReviewPurpose (0.00s)
+=== RUN   TestPurposeRequestPages
+--- PASS: TestPurposeRequestPages (0.08s)
+=== RUN   TestRowSourceKeyMovesOnPurpose
+--- PASS: TestRowSourceKeyMovesOnPurpose (0.00s)
+=== RUN   TestSearchRowsListTheirPurpose
+--- PASS: TestSearchRowsListTheirPurpose (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/usage	0.174s

@@ -1,0 +1,748 @@
+ok  	github.com/yetone/magpie/internal/catalog	2.319s
+2026/12/18 04:34:50 codex: new@example.com has used 98% or more of its allowance; signed it in to me@example.com
+2026/12/18 04:34:50 codex: new@example.com has room again; signed it back in to it
+testenv: a test asked models.dev:443, refused: tests stay off the network
+2026/12/18 04:34:52 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:52 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:52 account-reorders.json: unexpected end of JSON input; kept as account-reorders.json.bad
+2026/12/18 04:34:52 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:52 codex: fetched its list again, 4 models
+2026/12/18 04:34:52 codex: fetching its list again failed: ChatGPT models: 502 Bad Gateway (the last list stays)
+2026/12/18 04:34:52 codex: fetched its list again, 2 models
+2026/12/18 04:34:52 codex: fetched its list again, 2 models
+2026/12/18 04:34:52 codex: fetching its list again failed: Get "http://127.0.0.1:42367/backend-api/codex/models?client_version=0.169.1": context canceled (the last list stays)
+2026/12/18 04:34:52 agy: agy's ACP server was refused on a@x.com's individual quota (RESOURCE_EXHAUSTED, 429); looking for an account with room now
+2026/12/18 04:34:52 agy: ended agy's idle ACP server (pid 4100) for the switch to b@x.com; the editor that runs it starts it again on b@x.com for its next message
+2026/12/18 04:34:52 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:52 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:52 agy: agy's ACP server was refused on a@x.com's individual quota (RESOURCE_EXHAUSTED, 429); looking for an account with room now
+2026/12/18 04:34:52 agy: a@x.com has used its allowance; the switch to b@x.com is put off until the turn under way has finished: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:53 agy: agy's ACP server was refused on a@x.com's individual quota (RESOURCE_EXHAUSTED, 429); looking for an account with room now
+2026/12/18 04:34:53 agy: ended agy's idle ACP server (pid 4100) for the switch to b@x.com; the editor that runs it starts it again on b@x.com for its next message
+2026/12/18 04:34:54 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:54 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:54 agy: ended agy's idle ACP server (pid 4100 4200) for the switch to b@x.com; the editor that runs it starts it again on b@x.com for its next message
+2026/12/18 04:34:54 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:54 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until the turn under way has finished: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until agy (pid 4100) has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until agy (pid 4100), agy (pid 4200) has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until agy (pid 4100), agy (pid 20) has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until the Antigravity app, agy (pid 4100) has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until agy (pid 4100) has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: ended agy's idle ACP server (pid 4100) for the switch to b@x.com; the editor that runs it starts it again on b@x.com for its next message
+2026/12/18 04:34:54 agy: a@x.com has used its allowance; the switch to b@x.com is put off until agy (pid 4100) has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:54 agy: ended agy's idle ACP server (pid 4100) for the switch to b@x.com; the editor that runs it starts it again on b@x.com for its next message
+2026/12/18 04:34:54 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:54 agy: the switch to b@x.com waits for the turn under way, agy (pid 4100); magpie makes it then
+2026/12/18 04:34:54 agy: ended agy's idle ACP server (pid 4100) for the switch to b@x.com; the editor that runs it starts it again on b@x.com for its next message
+2026/12/18 04:34:54 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:54 agy: signed in to b@x.com, as picked
+2026/12/18 04:34:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:54 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+testenv: a test asked chatgpt.com:443, refused: tests stay off the network
+testenv: a test asked api.github.com:443, refused: tests stay off the network
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:55 agy: not switched by itself: a@x.com has used its allowance, and no other account has room (b@x.com: spent)
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:55 agy: not switched by itself: a@x.com has used its allowance, and no other account has room (b@x.com: agy didn't answer)
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:55 agy: not switched by itself: a@x.com's usage couldn't be read (agy didn't answer), so whether it is spent is unknown
+2026/12/18 04:34:55 agy: a@x.com has used its allowance; the switch to b@x.com is put off until the Antigravity app has quit: while it runs it keeps a@x.com's sign-in and writes it back over a switch
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com has used 98% or more of its allowance; signed it in to b@x.com
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: a@x.com was listed as agy's own while agy is signed in to b@x.com; it has a home of its own now
+2026/12/18 04:34:55 agy: signed in to a@x.com (was b@x.com)
+2026/12/18 04:34:55 agy: b@x.com has used 98% or more of its allowance; signed it in to a@x.com
+2026/12/18 04:34:55 agy: a@x.com was listed as agy's own while agy is signed in to b@x.com; it has a home of its own now
+2026/12/18 04:34:55 agy: signed in to c@x.com (was b@x.com)
+2026/12/18 04:34:55 agy: a@x.com, listed as agy's own while agy is signed in to b@x.com, has no sign-in kept (agy has no sign-in stored); it is listed with none, to be signed in to again
+2026/12/18 04:34:55 agy: a@x.com was listed as agy's own while agy is signed in to b@x.com; it has a home of its own now
+2026/12/18 04:34:55 agy: signed in to c@x.com (was b@x.com)
+2026/12/18 04:34:55 agy: a@x.com was listed as agy's own while agy is signed in to b@x.com; it has a home of its own now
+2026/12/18 04:34:55 agy: signed in to b@x.com (was b@x.com)
+2026/12/18 04:34:55 agy: the switch to b@x.com waits for agy (pid 20); magpie makes it then
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: signed in to b@x.com, as picked, now that nothing runs on its sign-in
+2026/12/18 04:34:55 agy: the switch to b@x.com waits for the turn under way; magpie makes it then
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: signed in to b@x.com, as picked, now that nothing runs on its sign-in
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: quit the idle Antigravity app, signed agy in to b@x.com and opened the app again
+2026/12/18 04:34:55 agy: the switch to b@x.com waits for the turn under way, the Antigravity app; magpie makes it then
+2026/12/18 04:34:55 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:55 agy: quit the idle Antigravity app, signed agy in to b@x.com and opened the app again
+2026/12/18 04:34:55 agy: the Antigravity app didn't quit for the switch to b@x.com: the Antigravity app is still open
+2026/12/18 04:34:55 agy: the switch to b@x.com waits for the Antigravity app; magpie makes it then
+2026/12/18 04:34:55 agy: the switch to b@x.com waits for the Antigravity app; magpie makes it then
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com, as picked, now that nothing runs on its sign-in
+2026/12/18 04:34:56 agy: the switch to b@x.com waits for agy (pid 20); magpie makes it then
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com, as picked, now that nothing runs on its sign-in
+2026/12/18 04:34:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to a@x.com (was b@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:56 agy: signed in to b@x.com (was a@x.com)
+2026/12/18 04:34:56 agy: signed in to a@x.com (was b@x.com)
+2026/12/18 04:34:56 agy: a@x.com was listed as agy's own while agy is signed in to b@x.com; it has a home of its own now
+2026/12/18 04:34:56 agy: signed in to c@x.com (was b@x.com)
+2026/12/18 04:34:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:56 antigravity new@example.com: loadCodeAssist: unexpected end of JSON input; using the project kept with the sign-in, its tier not known
+2026/12/18 04:34:56 antigravity old@example.com: loadCodeAssist: unexpected end of JSON input; using the project kept with the sign-in, its tier not known
+2026/12/18 04:34:56 antigravity old@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (antigravity/hub/3.1.4 linux/amd64; project "project-old", current tier "", paid tier "", entitlement ""): 3 models, 3 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking]
+2026/12/18 04:34:56 antigravity new@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (antigravity/hub/3.1.4 linux/amd64; project "project-new", current tier "", paid tier "", entitlement ""): 4 models, 4 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-5-5-high claude-opus-5-5-low]
+2026/12/18 04:34:56 antigravity old@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (antigravity/hub/3.1.4 linux/amd64; project "project-old", current tier "", paid tier "", entitlement ""): 3 models, 3 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking]
+2026/12/18 04:34:56 antigravity new@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (project "project-new", no entitlement): Antigravity: unavailable
+2026/12/18 04:34:56 antigravity new@example.com: models not refreshed: Antigravity: unavailable; keeping the 4 it listed before
+2026/12/18 04:34:56 antigravity old@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (project "project-old", no entitlement): Antigravity: unavailable
+2026/12/18 04:34:56 antigravity new@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (project "project-new", no entitlement): Antigravity: unavailable
+2026/12/18 04:34:56 antigravity old@example.com: models not refreshed: Antigravity: unavailable; keeping the 0 it listed before
+2026/12/18 04:34:56 antigravity new@example.com: models not refreshed: Antigravity: unavailable; keeping the 4 it listed before
+2026/12/18 04:34:56 antigravity old@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (project "project-old", no entitlement): Antigravity: unavailable
+2026/12/18 04:34:56 antigravity new@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (project "project-new", no entitlement): Antigravity: unavailable
+2026/12/18 04:34:56 antigravity old@example.com: models not refreshed: Antigravity: unavailable; keeping the 0 it listed before
+2026/12/18 04:34:56 antigravity new@example.com: models not refreshed: Antigravity: unavailable; keeping the 0 it listed before
+2026/12/18 04:34:56 antigravity old@example.com: fetchAvailableModels at http://127.0.0.1:40913/daily (antigravity/hub/3.1.4 linux/amd64; project "project-old", current tier "", paid tier "", entitlement ""): 3 models, 3 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking]
+2026/12/18 04:34:56 antigravity b@example.com: loadCodeAssist: unexpected end of JSON input; using the project kept with the sign-in, its tier not known
+2026/12/18 04:34:56 antigravity b@example.com: fetchAvailableModels at http://127.0.0.1:46393/daily (antigravity/hub/3.1.4 linux/amd64; project "project-b", current tier "", paid tier "", entitlement ""): 1 models, 1 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude []
+2026/12/18 04:34:56 antigravity a@example.com: loadCodeAssist: unexpected end of JSON input; using the project kept with the sign-in, its tier not known
+2026/12/18 04:34:56 antigravity a@example.com: fetchAvailableModels at http://127.0.0.1:46393/daily (antigravity/hub/3.1.4 linux/amd64; project "project-a", current tier "", paid tier "", entitlement ""): 2 models, 1 kept; left out 0 not for chat [], 0 completion-only []; disabled [gemini-4-argon-disabled]; Claude []
+2026/12/18 04:34:56 antigravity a@example.com: fetchAvailableModels at http://127.0.0.1:46393/daily (antigravity/hub/3.1.4 linux/amd64; project "project-a", current tier "", paid tier "", entitlement ""): 2 models, 1 kept; left out 0 not for chat [], 0 completion-only []; disabled [gemini-4-argon-disabled]; Claude []
+2026/12/18 04:34:56 antigravity off@example.com: loadCodeAssist: unexpected end of JSON input; using the project kept with the sign-in, its tier not known
+2026/12/18 04:34:56 antigravity off@example.com: fetchAvailableModels at http://127.0.0.1:46393/daily (antigravity/hub/3.1.4 linux/amd64; project "project-off", current tier "", paid tier "", entitlement ""): 2 models, 2 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude []
+2026/12/18 04:34:56 antigravity b@example.com: fetchAvailableModels at http://127.0.0.1:46393/daily (antigravity/hub/3.1.4 linux/amd64; project "project-b", current tier "", paid tier "", entitlement ""): 2 models, 2 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude []
+2026/12/18 04:34:56 antigravity test@example.com: loadCodeAssist at http://127.0.0.1:33201/prod: current tier -, paid tier -, project "test-project"
+2026/12/18 04:34:56 antigravity test@example.com: fetchAvailableModels at http://127.0.0.1:33201/daily (antigravity/hub/3.1.4 linux/amd64; project "test-project", current tier "", paid tier "", entitlement ""): 4 models, 4 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude []
+2026/12/18 04:34:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:56 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:34:56 relay: fetched its list on schedule, 1 models
+2026/12/18 04:34:56 relay: fetched its list on schedule, 3 models; taken by rule: gpt-7
+2026/12/18 04:34:56 relay: its scheduled list fetch failed: no model list: http://127.0.0.1:34317/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 15m0s)
+2026/12/18 04:34:56 relay: its scheduled list fetch failed: no model list: http://127.0.0.1:34317/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 30m0s)
+2026/12/18 04:34:56 office: fetched its list on schedule, 1 models
+2026/12/18 04:34:56 office: fetched its list on schedule, 3 models
+testenv: a test asked plain.example.com:443, refused: tests stay off the network
+2026/12/18 04:35:02 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:02 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:02 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:03 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAlonecut_short3962381719/001/workbuddy-checkin.json doesn't parse (unexpected end of JSON input): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAlonezeroed3753400181/001/workbuddy-checkin.json doesn't parse (invalid character '\x00' looking for beginning of value): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAloneempty3888531966/001/workbuddy-checkin.json doesn't parse (unexpected end of JSON input): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAlonea_list2010716566/001/workbuddy-checkin.json doesn't parse (json: cannot unmarshal array into Go value of type map[string]provider.WorkBuddyCheckin): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAlonenull949330047/001/workbuddy-checkin.json doesn't parse (it holds null): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAloneunreadable3900109621/001/plugin-checkin.json can't be read (read /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableFileLeftAloneunreadable3900109621/001/plugin-checkin.json: is a directory): magpie leaves it as it is and checks in no account of it until it can
+2026/12/18 04:35:03 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCheckinUnreadableKeepsLastGood232135380/001/workbuddy-checkin.json doesn't parse (unexpected end of JSON input): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:35:03 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:35:03 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:35:03 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:35:03 Claude Code: magpie's download is in place
+2026/12/18 04:35:03 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:35:03 Claude Code: magpie's download failed: downloads.claude.ai: 403 Forbidden
+2026/12/18 04:35:03 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:35:03 Claude Code: magpie's download failed: downloads.claude.ai: 403 Forbidden
+2026/12/18 04:35:03 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:35:03 Claude Code: magpie's download is in place
+2026/12/18 04:35:06 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:35:06 Claude Code: magpie's download is in place
+2026/12/18 04:35:12 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestClaudeSwitchRunHeldAndLeftheld1325993542/001/.config/magpie/claude-accounts/a1c8b206c80c847c.run-99999-1.lock: another magpie held it for 299.999815ms; going on without it
+2026/12/18 04:35:12 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestSavedClaudeRunHoldsItsLock1853439903/001/.config/magpie/claude-accounts/a1c8b206c80c847c.run-2041971-10-eb387c40.lock: another magpie held it for 50ms; going on without it
+2026/12/18 04:35:12 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestClaudeForgetRefusedWhileAnotherMagpieRunsTheFolderheld3690364338/001/.config/magpie/claude-accounts/a1c8b206c80c847c.run-99999-1.lock: another magpie held it for 299.999727ms; going on without it
+2026/12/18 04:35:12 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:12 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: Claude Code sessions started from now on go through b@example.com's proxy http://10.0.0.9:8080
+2026/12/18 04:35:13 claude: settings.json's env has a proxy of the user's own; magpie leaves it, and writes no account's proxy
+2026/12/18 04:35:13 claude: settings.json's env has a proxy of the user's own; magpie leaves it, and writes no account's proxy
+2026/12/18 04:35:13 claude: Claude Code sessions started from now on go through b@example.com's proxy http://10.0.0.9:8080
+2026/12/18 04:35:13 claude: settings.json's env has a proxy of the user's own; magpie leaves it, and writes no account's proxy
+2026/12/18 04:35:13 claude: b@example.com's proxy socks5://127.0.0.1:1080 is SOCKS, which Claude Code can't use; its sessions go the way they did
+2026/12/18 04:35:13 claude: b@example.com's proxy socks5://127.0.0.1:1080 is SOCKS, which Claude Code can't use; its sessions go the way they did
+2026/12/18 04:35:13 claude: writing the account's proxy to settings.json: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestClaudeAccountProxyLeavesABrokenSettings1153823304/001/.claude/settings.json can't be read; its proxy left as it is
+2026/12/18 04:35:13 claude: b@example.com's proxy socks5://127.0.0.1:1080 is SOCKS, which Claude Code can't use; its sessions go the way they did
+2026/12/18 04:35:13 claude: b@example.com's proxy socks5h://127.0.0.1:1080 is SOCKS, which Claude Code can't use; its sessions go the way they did
+2026/12/18 04:35:13 claude: b@example.com's proxy socks5://127.0.0.1:1080 is SOCKS, which Claude Code can't use; its sessions go the way they did
+2026/12/18 04:35:13 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:35:13 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:35:13 claude: b@example.com has room again; signed it back in to it
+2026/12/18 04:35:13 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:13 claude: Claude Code sessions started from now on go through max@x.com's proxy http://127.0.0.1:17902
+2026/12/18 04:35:14 claude: pro@x.com has used 98% or more of its allowance; signed it in to max@x.com
+2026/12/18 04:35:14 claude-test warm-up: started a@x's 5 hours, 7 days window
+testenv: a test asked decide.test:443, refused: tests stay off the network
+2026/12/18 04:35:16 logins.json: invalid character 'c' looking for beginning of object key string; /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexAccessOnlyStandInWithoutLocalLogin1586158980/001/.config/magpie/logins.json can't be read (it doesn't parse) and has no good backup
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; quit it and opened it again
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server, and a Codex turn runs since; left as it is
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server, and has sent since; left as it is
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server, and has sent since; left as it is
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; reopening it: still open
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; quit it and opened it again
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; quit it and opened it again
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; reopening it: left to the user: Restart the Codex app when magpie switches its account is off
+2026/12/18 04:35:16 codex: the Codex app started no app-server in place of the one magpie ended; left for the user to reopen (Restart the Codex app is off)
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; quit it and opened it again
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; reopening it: left to the user: Restart the Codex app when magpie switches its account is off
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: the Codex app showed its error page after magpie restarted its app-server; quit it and opened it again
+2026/12/18 04:35:16 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: Codex's ChatGPT account was switched; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:16 codex: magpie switched Codex's ChatGPT account back; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:16 codex: the Codex app is still signed in to me@example.com, which is used up; its app-server is restarted once no Codex turn runs, for the app to read the account Codex is signed in to
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [7] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:16 codex: Codex's account was switched while its provider takes no ChatGPT account; the Codex app's app-server is left running
+2026/12/18 04:35:16 codex: Codex's account was switched while its provider takes no ChatGPT account; the Codex app's app-server is left running
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: Codex's sign-in is now Always magpie while magpie served it; the Codex app's app-server is left running, on no ChatGPT account as before
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: Codex's sign-in is now Always magpie while magpie served it; the Codex app's app-server is left running, on no ChatGPT account as before
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [101] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: new@example.com has used 98% or more of its allowance; signed it in to me@example.com
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [100] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: listing the Codex app's app-servers: ps failed
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:16 codex: restarting the Codex app's app-server 100 on its provider: not allowed to end it
+2026/12/18 04:35:16 codex: ended the Codex app's app-server [60] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: the Codex app started no app-server in place of the one magpie ended; reopened it
+2026/12/18 04:35:17 codex: the Codex app started no app-server in place of the one magpie ended; reopening it: not here
+2026/12/18 04:35:17 codex: restarting the Codex app's app-server 10: not allowed to end it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [221] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: listing the Codex app's app-servers: ps: deadline exceeded
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [300 301] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: the Codex app started no app-server in place of the one magpie ended; reopened it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [500] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [100] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [100] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: the Codex app started no app-server in place of the one magpie ended; reopened it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [600] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [700] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: the Codex app started no app-server in place of the one magpie ended; reopening it: magpie doesn't reopen it here
+2026/12/18 04:35:17 codex: a Codex turn left open on the used-up account has done nothing for 2m0s; restarting the Codex app's app-server past it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: a Codex turn left open on the used-up account has done nothing for 2m0s; restarting the Codex app's app-server past it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [100] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: magpie switched Codex's ChatGPT account back; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [100] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: Codex's ChatGPT account was switched; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: Codex's ChatGPT account was switched; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: Codex's ChatGPT account was switched; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [101] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [102] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [103] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [104] for the app to start another: Codex's ChatGPT account was switched
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [105] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [106] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: the Codex app's app-server [60] started under magpie's takeover and is left running
+2026/12/18 04:35:17 codex: the Codex app's app-server [60] started under magpie's takeover and is left running
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [61] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [62] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie switched Codex's ChatGPT account back; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [300] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [100] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [101] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [61] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [61] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [62] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: where Codex's config sends it changed
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [60] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [100] for the app to start another: magpie's model list was named for the Codex app after its app-server started
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [101] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: ended the Codex app's app-server [102] for the app to start another: Codex's account is used up, so magpie serves it
+2026/12/18 04:35:17 codex: magpie gave Codex back its ChatGPT account after the reset; the Codex app's app-server is left running (Restart the Codex app to follow is off), and the app follows once it is restarted
+2026/12/18 04:35:17 codex: restarting the Codex app's app-server 100 for the account switched to: not allowed to end it
+2026/12/18 04:35:18 codex: the Codex app started no app-server in place of the one magpie ended; reopening it: not here
+2026/12/18 04:35:18 codex: the Codex app started no app-server in place of the one magpie ended; reopened it
+2026/12/18 04:35:21 codex: the Codex app started no app-server in place of the one magpie ended; reopening it: not here
+2026/12/18 04:35:21 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableKeptAside3972756277/001/.config/magpie/codex-autoreset.json: invalid character '\x00' looking for beginning of value; kept aside as /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableKeptAside3972756277/001/.config/magpie/codex-autoreset.json.bad-20261217T183521.480989266; what was spent is taken from /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableKeptAside3972756277/001/.config/magpie/codex-resets-used.json
+2026/12/18 04:35:21 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedauto-used_an_hour_ago1189665735/001/.config/magpie/codex-autoreset.json: invalid character '\x00' looking for beginning of value; kept aside as /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedauto-used_an_hour_ago1189665735/001/.config/magpie/codex-autoreset.json.bad-20261217T183521.484023257; what was spent is taken from /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedauto-used_an_hour_ago1189665735/001/.config/magpie/codex-resets-used.json
+2026/12/18 04:35:21 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedauto-used_8_days_ago549285080/001/.config/magpie/codex-autoreset.json: invalid character '\x00' looking for beginning of value; kept aside as /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedauto-used_8_days_ago549285080/001/.config/magpie/codex-autoreset.json.bad-20261217T183521.485268935; what was spent is taken from /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedauto-used_8_days_ago549285080/001/.config/magpie/codex-resets-used.json
+2026/12/18 04:35:21 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedused_by_hand687644556/001/.config/magpie/codex-autoreset.json: invalid character '\x00' looking for beginning of value; kept aside as /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedused_by_hand687644556/001/.config/magpie/codex-autoreset.json.bad-20261217T183521.488303473; what was spent is taken from /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedused_by_hand687644556/001/.config/magpie/codex-resets-used.json
+2026/12/18 04:35:21 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedanother_accounts_use3744137366/001/.config/magpie/codex-autoreset.json: invalid character '\x00' looking for beginning of value; kept aside as /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedanother_accounts_use3744137366/001/.config/magpie/codex-autoreset.json.bad-20261217T183521.490704760; what was spent is taken from /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetUnreadableReadsResetsUsedanother_accounts_use3744137366/001/.config/magpie/codex-resets-used.json
+2026/12/18 04:35:21 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetNothingKnownSpendsNone1025744420/001/.config/magpie/codex-autoreset.json: invalid character '\x00' looking for beginning of value; kept aside as /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetNothingKnownSpendsNone1025744420/001/.config/magpie/codex-autoreset.json.bad-20261217T183521.492940913; /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestAutoResetNothingKnownSpendsNone1025744420/001/.config/magpie/codex-resets-used.json: invalid character '\x00' looking for beginning of value too, so no Codex account spends a reset by itself until 2026-12-25T04:35:21+10:00
+2026/12/18 04:35:21 codex: OpenAI refused the sign-in in /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexUsageExpiredOncerefresh_refused3858620039/001/.codex for good; magpie takes Codex as signed out until it is signed in again
+2026/12/18 04:35:21 codex reset about to run out: me@example.com used it: 2 windows started again
+2026/12/18 04:35:21 codex reset about to run out: me@example.com: that reset is no longer on the account, so none was used
+2026/12/18 04:35:21 codex reset about to run out: me@example.com used it: 2 windows started again
+2026/12/18 04:35:21 codex reset about to run out: me@example.com used it: 2 windows started again
+2026/12/18 04:35:21 codex reset about to run out: me@example.com: couldn't read when its resets run out
+2026/12/18 04:35:21 codex reset about to run out: me@example.com used it: 2 windows started again
+2026/12/18 04:35:21 settings.json can't be read (it doesn't parse); what it held at 2026-12-18 04:35:21 is used, from settings.json.bak
+2026/12/18 04:35:21 codex: work@example.com removed, its auto-use resets and own warm-up time kept: could not read settings at /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestForgetCodexDropsWhatWasSetForIt25872905/001/.config/magpie/settings.json (unexpected end of JSON input); magpie left it unchanged and runs on its last good copy: repair or move that file aside before saving
+2026/12/18 04:35:21 codex: OpenAI refused the sign-in in /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexHeldInOtherFolderSignedOutThenSignedInAgain1249892029/001/.codex-db-backup-20260803 for good; magpie takes Codex as signed out until it is signed in again
+2026/12/18 04:35:22 codex-homes-removed.json can't be read (it doesn't parse); it is kept as codex-homes-removed.json.bad-20261218-043522
+2026/12/18 04:35:34 codex: shared the Codex app's projects with 1 of Codex's accounts
+2026/12/18 04:35:34 codex: work@example.com has used 98% or more of its allowance; signed it in to me@example.com
+2026/12/18 04:35:34 codex: the sign-in in /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexRefreshNeverUndoesASwitchcodex3389333232/001/.codex changed while acct-work was being refreshed; the refresh is not written over it
+2026/12/18 04:35:35 settings.json can't be read (it doesn't parse); what it held at 2026-12-18 04:35:35 is used, from settings.json.bak
+2026/12/18 04:35:36 codex reset used for me@example.com, its credits going while its week is used up: 2 windows started again
+2026/12/18 04:35:36 codex reset for me@example.com not used, its credits going while its week is used up: the week renews within the hours set to wait for it, and the reset is still there after, so none was used
+2026/12/18 04:35:36 codex reset used for me@example.com, its credits going while its week is used up: 2 windows started again
+2026/12/18 04:35:36 codex reset about to run out: me@example.com used it: 2 windows started again
+2026/12/18 04:35:36 codex: OpenAI refused the sign-in in /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexUsageRevokedSignedOutTillSignedInAgain3611922821/001/.codex for good; magpie takes Codex as signed out until it is signed in again
+2026/12/18 04:35:36 codex: OpenAI refused the sign-in in /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexSignInGoneWhenRefusedForGood3663351422/001/.codex for good; magpie takes Codex as signed out until it is signed in again
+2026/12/18 04:35:36 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:36 codex: work@example.com has room again; signed it back in to it
+2026/12/18 04:35:36 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:36 codex: signed in to me@example.com, not by magpie's switch: magpie leaves it there while it is spent, and moves it on once it has run out after having room
+2026/12/18 04:35:36 codex: work@example.com has used 100% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:36 codex: work@example.com has room again; signed it back in to it
+2026/12/18 04:35:36 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:36 codex: work@example.com has room again; signed it back in to it
+2026/12/18 04:35:36 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:36 codex: work@example.com has room again; signed it back in to it
+2026/12/18 04:35:36 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:37 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:35:37 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:37 codex: work@example.com has room again; signed it back in to it
+2026/12/18 04:35:37 codex reset used for me@example.com, its credits going while its week is used up: 2 windows started again
+2026/12/18 04:35:37 codex reset used for me@example.com, its credits going while its week is used up: 2 windows started again
+2026/12/18 04:35:37 codex reset used for me@example.com, its credits going while its week is used up: 2 windows started again
+2026/12/18 04:35:39 copilot sign-in on github.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on acme.ghe.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on a.ghe.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on b.ghe.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on a.ghe.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on a.ghe.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on github.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot accounts renamed with their host (#1220): their settings couldn't be moved (/tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCopilotRenameWaitsForSettings3256481081/001/.config/magpie/providers.json can't be read (unexpected end of JSON input); magpie left it unchanged — fix it or move it aside); kept under their old names for now
+2026/12/18 04:35:40 copilot accounts renamed with their host (#1220): their settings couldn't be moved (/tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCopilotRenameWaitsForSettings3256481081/001/.config/magpie/providers.json can't be read (unexpected end of JSON input); magpie left it unchanged — fix it or move it aside); kept under their old names for now
+2026/12/18 04:35:40 copilot sign-in on github.com: asking GitHub for the token failed (1 in a row): GitHub: upstream connect error
+2026/12/18 04:35:40 copilot sign-in on github.com: asking GitHub for the token failed (2 in a row): GitHub: upstream connect error
+2026/12/18 04:35:40 copilot sign-in on github.com failed: couldn't get the token from GitHub: GitHub: upstream connect error
+2026/12/18 04:35:40 copilot sign-in on github.com: asking GitHub for the token failed (1 in a row): GitHub: 502 Bad Gateway: refused with no details (an empty reply, often from a firewall or proxy in front of the API rather than the API itself)
+2026/12/18 04:35:40 copilot sign-in on github.com: asking GitHub for the token failed (1 in a row): GitHub: 502 Bad Gateway: refused with no details (an empty reply, often from a firewall or proxy in front of the API rather than the API itself)
+2026/12/18 04:35:40 copilot sign-in on github.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on github.com: GitHub gave the token; asking whose account it is
+2026/12/18 04:35:40 copilot sign-in on github.com failed: GitHub gave the token, but didn't answer within 300ms whose account it is: GitHub didn't say whose account this is: Get "http://127.0.0.1:33101/user": context deadline exceeded
+2026/12/18 04:35:41 codex: the refreshed sign-in didn't reach /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestCodexRefreshFlushesAuthJSONBeforeReplacingIt428347884/001/.codex/auth.json: the disk went away
+2026/12/18 04:35:41 openrouter: fetched its decision models again, 2 models
+2026/12/18 04:35:41 openrouter: fetching its decision models again failed: OpenRouter: GET https://openrouter.ai/api/v1/models?output_modalities=decisions answered 502 Bad Gateway: refused with no details (an empty reply, often from a firewall or proxy in front of the API rather than the API itself) (the last list stays)
+2026/12/18 04:35:41 openrouter: fetched its decision models again, 1 models
+2026/12/18 04:35:41 openrouter: fetched its decision models again, 1 models
+2026/12/18 04:35:41 openrouter: fetched its decision models again, 1 models
+testenv: a test asked elsewhere.invalid:443, refused: tests stay off the network
+2026/12/18 04:35:41 disabled models: could not read settings at /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestDisabledUnreadSettings3749519927/001/.config/magpie/settings.json: invalid character 'n' looking for beginning of object key string; the list read last stays in force
+2026/12/18 04:35:41 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:41 codex: me@example.com · acct-me@ has used 100% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:41 codex: spare@example.com has used 100% or more of its allowance; signed it in to me@example.com · acct-me@
+2026/12/18 04:35:41 codex: me@example.com · acct-me@ has used 100% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:35:42 codex: me@example.com · acct-me@ has room again; signed it back in to it
+2026/12/18 04:35:42 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:44 codex: ChatGPT models: 502 Bad Gateway
+2026/12/18 04:35:44 codex: ChatGPT models: 502 Bad Gateway
+2026/12/18 04:35:44 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:44 router: fetched its list on schedule, 4 models
+2026/12/18 04:35:44 router: fetched its list on schedule, 5 models
+2026/12/18 04:35:44 router: its scheduled list fetch failed: no model list: http://127.0.0.1:40433/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 15m0s)
+2026/12/18 04:35:44 antigravity c@x.com: loadCodeAssist at http://127.0.0.1:41377/prod: current tier -, paid tier g1-pro-tier (Google AI Pro), project "found-proj"
+2026/12/18 04:35:44 antigravity n@x.com: loadCodeAssist at http://127.0.0.1:41377/prod: current tier -, paid tier g1-pro-tier (Google AI Pro), project "found-proj"
+2026/12/18 04:35:44 antigravity a@x.com: loadCodeAssist at http://127.0.0.1:41377/prod: current tier -, paid tier g1-pro-tier (Google AI Pro), project "found-proj"
+2026/12/18 04:35:44 antigravity a@x.com: loadCodeAssist at http://127.0.0.1:41377/prod: current tier -, paid tier g1-pro-tier (Google AI Pro), project "found-proj"
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:42133/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:39679/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:39679/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 7 models, 6 kept; left out 1 not for chat [tab_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:40367/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:40367/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 4 models, 4 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h, 3p-x (disabled)]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:40367/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 4 models, 4 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:40367/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 4 models, 4 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini Models" [gemini-weekly, gemini-5h (disabled)]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:35663/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:35663/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 6 models, 6 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-opus-5-5]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:35605/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:35605/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 6 models, 5 kept; left out 1 not for chat [gemini-2.5-flash-thinking], 0 completion-only []; disabled []; Claude []
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:35605/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 6 models, 5 kept; left out 1 not for chat [gemini-2.5-flash-thinking], 0 completion-only []; disabled []; Claude []
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:46861/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:46861/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 22 models, 16 kept; left out 6 not for chat [chat_20706 chat_23310 gemini-2.5-flash-thinking gemini-2.5-pro tab_flash_lite_preview tab_jump_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:46861/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 22 models, 16 kept; left out 6 not for chat [chat_20706 chat_23310 gemini-2.5-flash-thinking gemini-2.5-pro tab_flash_lite_preview tab_jump_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:36555/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:36555/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 21 models, 15 kept; left out 6 not for chat [chat_20706 chat_23310 gemini-2.5-flash-thinking gemini-2.5-pro tab_flash_lite_preview tab_jump_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:36555/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 21 models, 15 kept; left out 6 not for chat [chat_20706 chat_23310 gemini-2.5-flash-thinking gemini-2.5-pro tab_flash_lite_preview tab_jump_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:43029/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:43029/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 22 models, 16 kept; left out 6 not for chat [chat_20706 chat_23310 gemini-2.5-flash-thinking gemini-2.5-pro tab_flash_lite_preview tab_jump_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:43029/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 22 models, 16 kept; left out 6 not for chat [chat_20706 chat_23310 gemini-2.5-flash-thinking gemini-2.5-pro tab_flash_lite_preview tab_jump_flash_lite_preview], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:41755/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:41755/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 3 models, 3 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h]; "Gemini 4 Argon" [gemini-argon-wtu-weekly]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:41755/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 3 models, 3 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini 4 Argon" [gemini-argon-wtu-weekly]; "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:41755/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 3 models, 3 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini 4 Argon" [gemini-argon-wtu-weekly, gemini-argon-5h]; "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:37823/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:37823/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 5 models, 5 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:37823/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 5 models, 5 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:37823/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 5 models, 5 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h]; "Gemini 4 Argon" [gemini-argon-wtu-weekly]
+2026/12/18 04:35:44 antigravity ag@example.com: loadCodeAssist at http://127.0.0.1:33353/prod: current tier -, paid tier -, project ""
+2026/12/18 04:35:44 antigravity ag@example.com: fetchAvailableModels at http://127.0.0.1:33353/daily (antigravity/hub/3.1.4 linux/amd64; project "ag-proj", current tier "free-tier", paid tier "", entitlement ""): 7 models, 7 kept; left out 0 not for chat [], 0 completion-only []; disabled []; Claude [claude-opus-4-6-thinking claude-sonnet-4-6]
+2026/12/18 04:35:44 antigravity account e54fc14f: quota summary groups: "Gemini Models" [gemini-weekly, gemini-5h]; "Claude and GPT models" [3p-weekly, 3p-5h]
+2026/12/18 04:35:47 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:35:49 providers.json can't be read (it doesn't parse); what it held at 2026-12-18 04:35:49 is used, from providers.json.bak
+2026/12/18 04:35:49 providers.json can't be read (it is empty); what it held at 2026-12-18 04:35:49 is used, from providers.json.bak
+2026/12/18 04:35:49 providers.json can't be read (it is empty); it is kept as providers.json.bad-20261218-043549
+2026/12/18 04:35:49 providers.json can't be read (300 bytes, every one zero); what it held at 2026-12-18 04:35:49 is used, from providers.json.bak
+2026/12/18 04:35:49 providers.json can't be read (300 bytes, every one zero); it is kept as providers.json.bad-20261218-043549
+2026/12/18 04:35:49 providers.json can't be read (it is empty); what it held at 2026-12-18 04:35:49 is used, from providers.json.bak
+2026/12/18 04:35:49 providers.json can't be read (it is empty); it is kept as providers.json.bad-20261218-043549
+2026/12/18 04:35:49 /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestFollowEditsTellsAgents550426162/001/.config/magpie/providers.json was edited outside magpie and doesn't parse: magpie runs on its last good copy and saves nothing over it until it is fixed
+2026/12/18 04:35:50 jina: fetched its list on schedule, 6 models
+2026/12/18 04:35:50 codex: signed in to spare@example.com, not by magpie's switch: magpie leaves it there while it is spent, and moves it on once it has run out after having room
+2026/12/18 04:35:50 codex: kept signed in to me@example.com; signed it back in to it from spare@example.com
+2026/12/18 04:35:50 codex: ChatGPT models: 502 Bad Gateway
+2026/12/18 04:35:51 codex: Get "http://127.0.0.1:33337/backend-api/codex/models?client_version=0.169.1": context canceled
+2026/12/18 04:35:51 ds: fetched its list on schedule, 1 models; no longer listed: deepseek-v4-flash
+2026/12/18 04:35:51 ds: its scheduled list fetch failed: no model list: http://127.0.0.1:42073/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 15m0s)
+2026/12/18 04:35:51 ds: fetched its list on schedule, 2 models
+2026/12/18 04:35:51 ds: its scheduled list fetch failed: no model list: http://127.0.0.1:42073/v1/models: no models listed — type its model ids in by hand, or give the URL its list is at (tried again in 15m0s)
+2026/12/18 04:35:51 ds: its scheduled list fetch failed: no model list: http://127.0.0.1:35013/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 15m0s)
+2026/12/18 04:35:51 ds: its scheduled list fetch failed: no model list: http://127.0.0.1:35013/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 30m0s)
+2026/12/18 04:35:51 ds: its scheduled list fetch failed: no model list: http://127.0.0.1:35013/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 1h0m0s)
+2026/12/18 04:35:51 ds: fetched its list on schedule, 1 models
+2026/12/18 04:35:57 old: fetched its list on schedule, 1 models
+2026/12/18 04:35:57 strata: fetched its list on schedule, 2 models
+2026/12/18 04:35:57 strata: fetched its list on schedule, 2 models
+2026/12/18 04:35:57 strata: fetched its list on schedule, 2 models
+2026/12/18 04:35:57 strata: its scheduled list fetch failed: no model list: http://127.0.0.1:35811/v1/models: 502 Bad Gateway — type its model ids in by hand, or give the URL its list is at (tried again in 15m0s)
+2000/01/01 10:00:00 logins.json: open /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestUnreadLoginsWriteErrorsKeepCredentialsread1951129673/001/.config/magpie/logins.json: permission denied; the accounts read before are kept
+2000/01/01 10:00:00 logins.json: unexpected end of JSON input; the accounts read before are kept
+2000/01/01 10:00:00 logins.json can't be read and couldn't be kept: open /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestUnreadLoginsWriteErrorsKeepCredentialsbackup4194255616/001/.config/magpie/logins.json.bad-20000101-100000: permission denied
+2026/12/18 04:36:00 logins.json: json: cannot unmarshal string into Go struct field savedLogin.on of type bool; the accounts read before are kept
+2026/12/18 04:36:00 logins.json can't be read (it doesn't parse); it is kept as logins.json.bad-20261218-043600
+2026/12/18 04:36:00 logins.json: parsing time "yesterday" as "2006-01-02T15:04:05Z07:00": cannot parse "yesterday" as "2006"; the accounts read before are kept
+2026/12/18 04:36:00 logins.json can't be read (it doesn't parse); it is kept as logins.json.bad-20261218-043600
+2026/12/18 04:36:00 logins.json: json: cannot unmarshal object into Go value of type []provider.savedLogin; the accounts read before are kept
+2026/12/18 04:36:00 logins.json can't be read (it doesn't parse); it is kept as logins.json.bad-20261218-043600
+2026/12/18 04:36:00 logins.json: unexpected end of JSON input; the accounts read before are kept
+2026/12/18 04:36:00 logins.json: unexpected end of JSON input; the accounts read before are kept
+2026/12/18 04:36:00 logins.json can't be read (it doesn't parse); it is kept as logins.json.bad-20261218-043600
+2026/12/18 04:36:00 logins.json: unexpected end of JSON input; the accounts read before are kept
+2026/12/18 04:36:00 logins.json can't be read (it doesn't parse); it is kept as logins.json.bad-20261218-043600
+2026/12/18 04:36:00 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin [error]: /tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/plugin/testdata/fake/index.js: provider.models: the vendor refused the sign-in
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin [error]: /tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/plugin/testdata/fake/index.js: provider.models: FakeCo's sign-in has expired; run `fake login`
+2026/12/18 04:36:01 moving fakeco's x@fake to its plugin untried: FakeCo's sign-in has expired; run `fake login`
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 the plugin fake's update to 0.2.0 waits until no request has gone through the plugins for 1h0m0s (12h0m0s at most): it would restart the plugin host, and every plugin's sessions with it
+2026/12/18 04:36:01 updating fakeco's plugin: fake 0.1.5 is installed; moving needs 0.2.0 or newer
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin [error]: /tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/plugin/testdata/fake/index.js: provider.models: the vendor refused the sign-in
+2026/12/18 04:36:01 moving fakeco's c@fake to its plugin untried: the vendor refused the sign-in
+2026/12/18 04:36:01 plugin [error]: /tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/plugin/testdata/fake/index.js: provider.models: the vendor refused the sign-in
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:01 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:02 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:02 moving fakeco's z@fake to its plugin untried: couldn't reach FakeCo: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+2026/12/18 04:36:02 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:03 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:03 ollama: Ollama: GET http://127.0.0.1:37461/api/tags answered 404 Not Found: 404 page not found — the System One URL is the API's root that POST …/systemone and GET …/models are asked under (most end in /v1), or the endpoint itself ending in /systemone or /decisions
+2026/12/18 04:36:03 ollama: Ollama: GET http://127.0.0.1:37117/api/tags answered 404 Not Found: 404 page not found — the System One URL is the API's root that POST …/systemone and GET …/models are asked under (most end in /v1), or the endpoint itself ending in /systemone or /decisions
+2026/12/18 04:36:05 go: fetched its list on schedule, 32 models
+2026/12/18 04:36:05 openrouter: OpenRouter: GET https://openrouter.ai/api/v1/models?output_modalities=decisions answered 404 Not Found: 404 page not found — the System One URL is the API's root that POST …/systemone and GET …/models are asked under (most end in /v1), or the endpoint itself ending in /systemone or /decisions; OpenRouter's is https://openrouter.ai/api/v1
+2026/12/18 04:36:05 partners: the list couldn't be fetched from http://127.0.0.1:37603, asked again in 10m0s: partners: invalid character 'o' in literal null (expecting 'u')
+2026/12/18 04:36:06 partners: the list couldn't be fetched from http://127.0.0.1:45653, asked again in 10m0s: partners: EOF
+2026/12/18 04:36:07 partners.json can't be read (it doesn't parse); it is kept as partners.json.bad-20261218-043607
+2026/12/18 04:36:07 partners: the list couldn't be fetched from http://127.0.0.1:36009, asked again in 10m0s: partners: 503 Service Unavailable
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with HTTPS_PROXY=http://127.0.0.1:46581 HTTP_PROXY=http://127.0.0.1:46581 ALL_PROXY=http://127.0.0.1:46581 NO_PROXY=localhost,127.0.0.1,::1 NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 check-in: /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestPluginCheckinCarriesNothingOverAnUnreadableFile1635583653/001/plugin-checkin.json doesn't parse (unexpected end of JSON input): magpie leaves it as it is and checks in no account of it until it does
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:08 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:09 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:09 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:09 our-free-model: [qoder/claude-x kiro/claude-y] left its plugin's list, and its picks until it lists them again
+2026/12/18 04:36:09 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:09 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:09 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:10 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:10 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:10 orcaterm: couldn't renew an idle sign-in ahead of its expiry: no Bun to run the plugins on; the sign-in is kept, tried again in 1m0s
+2026/12/18 04:36:10 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:10 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:10 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:10 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:13 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:13 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:13 plugins: Bun runtime not ready: downloading Bun 1.4.2 to /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestPublicPluginListedWithAccountsOff2322032776/001/.config/magpie/runtimes/bun/1.4.2/magpie-bun
+testenv: a test asked github.com:443, refused: tests stay off the network
+2026/12/18 04:36:13 plugins: downloading Bun 1.4.2 failed after 0s: https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip: Get "https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip": testenv: github.com:443 is not this computer; tests stay off the network
+2026/12/18 04:36:13 plugins: a call for the plugin host ended: Bun runtime not ready: downloading Bun 1.4.2 failed: https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip: Get "https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip": testenv: github.com:443 is not this computer; tests stay off the network
+2026/12/18 04:36:13 opencode-zen-free: [glm-5-free] left its plugin's list, and its picks until it lists them again
+2026/12/18 04:36:13 listing the plugins' models again: context canceled (the last lists stay)
+2026/12/18 04:36:13 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:13 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:14 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:14 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:15 fakeco: [fake-claude fake-gemini] left its plugin's list, and its picks until it lists them again
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: plugin-auth.json can't be read (it doesn't parse) and has no good backup
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:17 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin [error]: /tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/plugin/testdata/fake/index.js: provider.models: the vendor refused the sign-in
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugin: host starts with no proxy NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt NODE_USE_SYSTEM_CA=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+2026/12/18 04:36:18 plugins: Bun runtime not ready: downloading Bun 1.4.2 to /tmp/magpie-recover-2822-3903.Dlsx8nOi/go-tmp/TestPluginEmptyKeyKeyAsked3436871117/001/.config/magpie/runtimes/bun/1.4.2/magpie-bun
+2026/12/18 04:36:18 plugins: downloading Bun 1.4.2 failed after 0s: https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip: Get "https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip": testenv: github.com:443 is not this computer; tests stay off the network
+2026/12/18 04:36:26 quota-history.json can't be read (it doesn't parse); it is kept as quota-history.json.bad-20261218-043626
+2026/12/18 04:36:26 quota-misses.json can't be read (it doesn't parse); it is kept as quota-misses.json.bad-20261218-043626
+2026/12/18 04:36:29 office: its list changed there, fetched again: 1 models
+2026/12/18 04:36:30 office: its magpie doesn't wait for its list to change; fetched on its schedule
+2026/12/18 04:36:30 office: its magpie doesn't wait for its list to change; fetched on its schedule
+2026/12/18 04:36:31 office: its magpie doesn't wait for its list to change; fetched on its schedule
+2026/12/18 04:36:31 office: this Remote magpie is this magpie itself; left out of routing unless kept (Providers › Rem › Use it anyway)
+2026/12/18 04:36:31 office: http://127.0.0.1:1/v1 didn't answer; found at 127.0.0.1:37051, saved there
+2026/12/18 04:36:31 office: http://127.0.0.1:1/v1 didn't answer; found at 127.0.0.1:37465, saved there
+2026/12/18 04:36:34 update 0.1.6300 pushed to remote magpie Office (magpie-cli-linux-amd64): updating
+2026/12/18 04:36:34 update 0.1.6300 pushed to remote magpie Office (magpie-cli-linux-amd64): updating
+2026/12/18 04:36:34 update 0.1.6300 pushed to remote magpie Office: Office: release 0.1.6300: the signature does not match; not installed
+2026/12/18 04:36:36 rem: this Remote magpie is this magpie itself; left out of routing unless kept (Providers › Rem › Use it anyway)
+2026/12/18 04:36:36 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:36:36 codex: signed in to work@example.com, not by magpie's switch: magpie leaves it there while it is spent, and moves it on once it has run out after having room
+2026/12/18 04:36:36 codex: signed in to me@example.com, not by magpie's switch: magpie leaves it there while it is spent, and moves it on once it has run out after having room
+2026/12/18 04:36:37 codex: me@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:36:37 codex: signed in to work@example.com, not by magpie's switch: magpie leaves it there while it is spent, and moves it on once it has run out after having room
+2026/12/18 04:36:37 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:36:37 codex: work@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:36:37 codex: me@example.com has used 98% or more of its allowance; signed it in to spare@example.com
+2026/12/18 04:36:37 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:36:37 claude: signed in to a@example.com, not by magpie's switch: magpie leaves it there while it is spent, and moves it on once it has run out after having room
+2026/12/18 04:36:37 sign-in-seen.json can't be read (it doesn't parse); it is kept as sign-in-seen.json.bad-20261218-043637
+2026/12/18 04:36:37 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:36:37 claude: a@example.com has used 100% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:36:37 claude: a@example.com has used 98% or more of its allowance; signed it in to b@example.com
+2026/12/18 04:36:37 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:36:37 Claude Code: magpie's download is in place
+2026/12/18 04:36:40 Claude Code: magpie is downloading Anthropic's build for a Claude account
+2026/12/18 04:36:40 Claude Code: magpie's download failed: downloads.claude.ai: 403 Forbidden
+--- FAIL: TestClaudeSignInRunsTheNewestClaudeCode (3.70s)
+    signin_claude_newest_test.go:76: Couldn't log in: That code wasn't accepted. It may be incomplete, expired, already used, or from an earlier sign-in attempt. Sign in again to get a new code.
+panic: test timed out after 1m55s
+	running tests:
+		TestClaudeSignInSaysClaudeCodeIsTooOld (1s)
+
+goroutine 26555 [running]:
+testing.(*M).startAlarm.func1()
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x2458ffaecb48, {0x25fcd97?, 0x0?}, 0x2784558)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x2458ffaecb48)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x2458ffaecb48, 0x2458ffdf5b60)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2036 +0xea
+testing.runTests({0x25a9397, 0x18}, {0x2612962, 0x2a}, 0x2458fff258a8, {0x4250820, 0xbeb, 0xbeb}, {0xc2c128cf5bfc9cca, 0x1ac77d5f10, ...})
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x2458ffc5a820)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2443 +0x6ac
+github.com/yetone/magpie/internal/testenv.RunIn(0x2458ffc5a820, 0x278aef8)
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/testenv/testenv.go:125 +0x237
+github.com/yetone/magpie/internal/provider.TestMain(0x2458ffc5a820)
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/kiro_main_test.go:26 +0x29
+main.main()
+	_testmain.go:6186 +0xa5
+
+goroutine 26742 [IO wait]:
+internal/poll.runtime_pollWait(0x7f855c42fc00, 0x72)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x245904b62f00?, 0x2335c00?, 0x0)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*pollDesc).waitRead(...)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Accept(0x245904b62f00)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_unix.go:613 +0x28c
+net.(*netFD).accept(0x245904b62f00)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/fd_unix.go:150 +0x29
+net.(*TCPListener).accept(0x2459042a9240)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x2459042a9240)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x2459044ab100, {0x27c0980, 0x2459042a9240})
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/http/server.go:3434 +0x30c
+net/http/httptest.(*Server).goServe.func1()
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/http/httptest/server.go:341 +0x55
+created by net/http/httptest.(*Server).goServe in goroutine 26740
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/http/httptest/server.go:339 +0x65
+
+goroutine 26544 [select]:
+os/exec.(*Cmd).watchCtx(0x245902a62d00, 0x245901d8e0e0)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/os/exec/exec.go:797 +0xb1
+created by os/exec.(*Cmd).Start in goroutine 26740
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/os/exec/exec.go:783 +0x8f5
+
+goroutine 26545 [IO wait]:
+internal/poll.runtime_pollWait(0x7f855c55e400, 0x72)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x245903edc120?, 0x2459000260af?, 0x1)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*pollDesc).waitRead(...)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x245903edc120, {0x2459000260af, 0xf51, 0xf51})
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_unix.go:165 +0x2ae
+os.(*File).read(...)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/os/file_posix.go:30
+os.(*File).Read(0x245900ca0048, {0x2459000260af?, 0xf6f?, 0x2459028f8300?})
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/os/file.go:144 +0x4f
+bufio.(*Scanner).Scan(0x245902738d80)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/bufio/scan.go:219 +0x47b
+github.com/yetone/magpie/internal/provider.startClaudeSignIn.func2()
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/claude_signin.go:226 +0x1e5
+created by github.com/yetone/magpie/internal/provider.startClaudeSignIn in goroutine 26740
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/claude_signin.go:221 +0x8da
+
+goroutine 26741 [IO wait]:
+internal/poll.runtime_pollWait(0x7f85a5ebc400, 0x72)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x245904b62e80?, 0x2335c00?, 0x0)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*pollDesc).waitRead(...)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Accept(0x245904b62e80)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/internal/poll/fd_unix.go:613 +0x28c
+net.(*netFD).accept(0x245904b62e80)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/fd_unix.go:150 +0x29
+net.(*TCPListener).accept(0x2459042a9200)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x2459042a9200)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x2459044ab000, {0x27c0980, 0x2459042a9200})
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/http/server.go:3434 +0x30c
+net/http/httptest.(*Server).goServe.func1()
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/http/httptest/server.go:341 +0x55
+created by net/http/httptest.(*Server).goServe in goroutine 26740
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/net/http/httptest/server.go:339 +0x65
+
+goroutine 26740 [select]:
+github.com/yetone/magpie/internal/provider.startClaudeSignIn(0x2458ffeb4d88)
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/claude_signin.go:329 +0x1014
+github.com/yetone/magpie/internal/provider.(*signInFlow).begin(0x2458ffeb4d88)
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/signin.go:358 +0x939
+github.com/yetone/magpie/internal/provider.StartSignInWith({_, _}, {{_, _}, _, {_, _}, _})
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/signin.go:280 +0x64f
+github.com/yetone/magpie/internal/provider.StartSignInAt(...)
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/signin.go:254
+github.com/yetone/magpie/internal/provider.StartSignIn({_, _})
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/signin.go:248 +0xee
+github.com/yetone/magpie/internal/provider.TestClaudeSignInSaysClaudeCodeIsTooOld(0x2458ffeb4908)
+	/tmp/magpie-recover-2822-3903.Dlsx8nOi/2822/internal/provider/signin_claude_newest_test.go:95 +0x157
+testing.tRunner(0x2458ffeb4908, 0x2784558)
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/home/vincenty/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.8.linux-amd64/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/yetone/magpie/internal/provider	115.027s
+FAIL

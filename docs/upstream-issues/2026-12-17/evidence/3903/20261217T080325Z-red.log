@@ -1,0 +1,54 @@
+=== RUN   TestThreadSamplePredictionOff
+    codex_predictions_test.go:154: no trigger off: 200 "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"r1\",\"output\":[{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"{\\\"suggestion\\\":\\\"From ChatGPT\\\"}\"}]}]}}\n\n", 1 items, chatgpt 1, magpie model 0
+--- FAIL: TestThreadSamplePredictionOff (0.01s)
+=== RUN   TestThreadSampleOtherTriggerNotPrediction
+--- PASS: TestThreadSampleOtherTriggerNotPrediction (0.00s)
+=== RUN   TestThreadSampleTurnTrigger
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/blob_object
+    session_parent_test.go:83: blob object: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/blob_string
+    session_parent_test.go:83: blob string: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/flat
+    session_parent_test.go:83: flat: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/no_trigger/header
+    session_parent_test.go:83: header: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_object
+    session_parent_test.go:83: blob object: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_string
+    session_parent_test.go:83: blob string: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/flat
+    session_parent_test.go:83: flat: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/the_prediction's_own_trigger/header
+    session_parent_test.go:83: header: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/padded/blob_object
+    session_parent_test.go:83: blob object: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/padded/blob_string
+    session_parent_test.go:83: blob string: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/padded/flat
+    session_parent_test.go:83: flat: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/padded/header
+    session_parent_test.go:83: header: kind="thread_sample", want "composer_predictions"
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/blob_object
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/blob_string
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/flat
+=== RUN   TestThreadSampleTurnTrigger/another_trigger/header
+--- FAIL: TestThreadSampleTurnTrigger (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/no_trigger/blob_object (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/no_trigger/blob_string (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/no_trigger/flat (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/no_trigger/header (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_object (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/blob_string (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/flat (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/the_prediction's_own_trigger/header (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/padded/blob_object (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/padded/blob_string (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/padded/flat (0.00s)
+    --- FAIL: TestThreadSampleTurnTrigger/padded/header (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/blob_object (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/blob_string (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/flat (0.00s)
+    --- PASS: TestThreadSampleTurnTrigger/another_trigger/header (0.00s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.030s
+FAIL

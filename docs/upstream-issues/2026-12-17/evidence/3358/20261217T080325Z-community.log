@@ -1,0 +1,22 @@
+go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+go: downloading github.com/MoeForge/moejs v0.1.0-alpha.11
+=== RUN   TestChatEmptyReplyIsAnError
+2026/12/18 04:31:30 gateway: other's call to m1 on fake failed: 200 after 10ms: Fake: an empty reply (the model answered nothing; try again)
+2026/12/18 04:31:30 gateway: other's call to m1 on fake failed: 502 after 287ms: Fake: an empty reply (the model answered nothing; try again)
+2026/12/18 04:31:30 gateway: other's call to m1 on fake failed: 502 after 308ms: Fake: {"message":"Fake: an empty reply (the model answered nothing; try again)","type":"api_error"}
+2026/12/18 04:31:30 gateway: other's call to m1 on fake failed: 502 after 314ms: Fake: {"code":"server_error","message":"Fake: an empty reply (the model answered nothing; try again)"}
+--- PASS: TestChatEmptyReplyIsAnError (1.24s)
+=== RUN   TestChatEmptyReplyIsHandedToTheNext
+=== RUN   TestChatEmptyReplyIsHandedToTheNext/messages
+=== RUN   TestChatEmptyReplyIsHandedToTheNext/responses
+--- PASS: TestChatEmptyReplyIsHandedToTheNext (0.02s)
+    --- PASS: TestChatEmptyReplyIsHandedToTheNext/messages (0.01s)
+    --- PASS: TestChatEmptyReplyIsHandedToTheNext/responses (0.01s)
+=== RUN   TestChatEmptyReplyAfterHeldThinkingAsksTheNext
+=== RUN   TestChatEmptyReplyAfterHeldThinkingAsksTheNext/messages
+=== RUN   TestChatEmptyReplyAfterHeldThinkingAsksTheNext/responses
+--- PASS: TestChatEmptyReplyAfterHeldThinkingAsksTheNext (0.02s)
+    --- PASS: TestChatEmptyReplyAfterHeldThinkingAsksTheNext/messages (0.01s)
+    --- PASS: TestChatEmptyReplyAfterHeldThinkingAsksTheNext/responses (0.01s)
+PASS
+ok  	github.com/yetone/magpie/internal/gateway	1.289s

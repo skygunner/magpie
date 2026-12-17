@@ -1,0 +1,11 @@
+=== RUN   TestDeclaredResponsesAtTheChatBase
+2026/12/18 04:31:04 gateway: other's call to fake/gpt-6.1-sol on fake failed: 400 after 3ms: Fake: tools with reasoning_effort are not supported with this model, use /v1/responses (asked at http://127.0.0.1:41831/v1/chat/completions; gpt-6.1-sol is served on /v1/responses, which Fake has no URL for)
+    relay_endpoint_types_test.go:66: gpt-6.1-sol: status 400, upstream map[POST /v1/chat/completions:1]: {"error":{"message":"Fake: tools with reasoning_effort are not supported with this model, use /v1/responses (HTTP 400)\nmagpie: (asked at http://127.0.0.1:41831/v1/chat/completions; gpt-6.1-sol is served on /v1/responses, which Fake has no URL for)"}}
+2026/12/18 04:31:04 gateway: other's call to fake/gpt-6-astra on fake failed: 400 after 1ms: Fake: tools with reasoning_effort are not supported with this model, use /v1/responses (asked at http://127.0.0.1:41831/v1/chat/completions; gpt-6-astra is served on /v1/responses, which Fake has no URL for)
+    relay_endpoint_types_test.go:66: gpt-6-astra: status 400, upstream map[POST /v1/chat/completions:1]: {"error":{"message":"Fake: tools with reasoning_effort are not supported with this model, use /v1/responses (HTTP 400)\nmagpie: (asked at http://127.0.0.1:41831/v1/chat/completions; gpt-6-astra is served on /v1/responses, which Fake has no URL for)"}}
+2026/12/18 04:31:04 gateway: other's call to fake/gpt-6.3-astra on fake failed: 400 after 1ms: Fake: tools with reasoning_effort are not supported with this model, use /v1/responses (asked at http://127.0.0.1:41831/v1/chat/completions; gpt-6.3-astra is served on /v1/responses, which Fake has no URL for)
+    relay_endpoint_types_test.go:66: gpt-6.3-astra: status 400, upstream map[POST /v1/chat/completions:1]: {"error":{"message":"Fake: tools with reasoning_effort are not supported with this model, use /v1/responses (HTTP 400)\nmagpie: (asked at http://127.0.0.1:41831/v1/chat/completions; gpt-6.3-astra is served on /v1/responses, which Fake has no URL for)"}}
+--- FAIL: TestDeclaredResponsesAtTheChatBase (0.09s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.105s
+FAIL

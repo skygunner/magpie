@@ -1,0 +1,13 @@
+{
+  "previous_head": "dde2ea3513d6d5cbd1032f9862985afec7a4da77",
+  "current_head": "9a7c70fc47eadbec2253562fc8ce1e082d217be5",
+  "same_tree": "f284d3c1e01b5e75855d8058e787188ba54c07e4",
+  "attribution_verified": true,
+  "reply": {
+    "id": 7800768365,
+    "url": "https://github.com/yetone/magpie/issues/5341#issuecomment-7800768365",
+    "author_id": 84759,
+    "body_bytes_match": true,
+    "sha256": "a768f8dbde46f37f16efaca87ade211326d63dd1f443407c7060220532ed8203"
+  }
+}

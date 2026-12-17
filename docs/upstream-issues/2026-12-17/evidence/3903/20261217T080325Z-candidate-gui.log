@@ -1,0 +1,8 @@
+=== RUN   TestCodexPredictionsSetting
+--- PASS: TestCodexPredictionsSetting (0.04s)
+=== RUN   TestPurposeAssetMatchesUsage
+--- PASS: TestPurposeAssetMatchesUsage (0.00s)
+=== RUN   TestUsagePurposeRoutes
+--- PASS: TestUsagePurposeRoutes (0.01s)
+PASS
+ok  	github.com/yetone/magpie/internal/gui	0.101s

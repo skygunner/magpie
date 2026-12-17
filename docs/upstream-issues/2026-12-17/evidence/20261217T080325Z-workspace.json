@@ -1,0 +1,53 @@
+{
+  "before": {
+    "head": "19b4614e44593de543f1e792757bea3b0ea78d7290f25d9ead247c33e8354551",
+    "status": "e85caf8cd1978e1e4e0c4b988c66f6d3ae69f19c207a6787ae4d9d5d01ef2feb",
+    "worktrees": "b91fe46ba1f758a71e3a109a0c1b6dd302d382610e801045bc08b16e0afb0483",
+    "staged_diff": "e57e95ae27440b7c5c27b61aacea39246da636235a3c21016baa35e764b7ed2e",
+    "unstaged_diff": "097731f6dd19d8eb4a370c266f2e091c0ccf40c0b247594a261c18a28074d42d"
+  },
+  "after": {
+    "head": "19b4614e44593de543f1e792757bea3b0ea78d7290f25d9ead247c33e8354551",
+    "status": "e85caf8cd1978e1e4e0c4b988c66f6d3ae69f19c207a6787ae4d9d5d01ef2feb",
+    "worktrees": "b91fe46ba1f758a71e3a109a0c1b6dd302d382610e801045bc08b16e0afb0483",
+    "staged_diff": "e57e95ae27440b7c5c27b61aacea39246da636235a3c21016baa35e764b7ed2e",
+    "unstaged_diff": "097731f6dd19d8eb4a370c266f2e091c0ccf40c0b247594a261c18a28074d42d"
+  },
+  "checks": {
+    "status": {
+      "git_args": [
+        "status",
+        "--porcelain=v1"
+      ],
+      "matches_initial": true
+    },
+    "worktrees": {
+      "git_args": [
+        "worktree",
+        "list",
+        "--porcelain"
+      ],
+      "matches_initial": true
+    },
+    "staged_diff": {
+      "git_args": [
+        "diff",
+        "--cached"
+      ],
+      "matches_initial": true
+    },
+    "unstaged_diff": {
+      "git_args": [
+        "diff"
+      ],
+      "matches_initial": true
+    },
+    "head": {
+      "git_args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "matches_initial": true
+    }
+  }
+}

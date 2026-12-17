@@ -1,0 +1,12 @@
+{
+  "url": "https://github.com/yetone/magpie/issues/3358#issuecomment-7816588591",
+  "id": 7816588591,
+  "author_id": 84759,
+  "sha256": "a01f7214a796ca188c00e7d0e039b710f3c177864bb1bf5cab8db450a16a4f1f",
+  "body_equal": true,
+  "disposition": "explicit_stop_reproduced_on_main_community_candidate_preferred",
+  "same_fixture": {
+    "explicit_stop": "community pass, current main fail",
+    "length_only_reasoning_control": "community and main return Chat error, older delivered preserves length"
+  }
+}

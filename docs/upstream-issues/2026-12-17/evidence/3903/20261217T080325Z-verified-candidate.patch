@@ -1,0 +1,194 @@
+diff --git a/internal/gateway/codex_predictions_test.go b/internal/gateway/codex_predictions_test.go
+index a1bc86e39..213518bf2 100644
+--- a/internal/gateway/codex_predictions_test.go
++++ b/internal/gateway/codex_predictions_test.go
+@@ -23,6 +23,11 @@ const predictionSchema = `{"$schema":"https://json-schema.org/draft/2020-12/sche
+ // fork of the thread, on the thread's own model, its thread_source
+ // composer_predictions, its prompt ending in the schema.
+ func codexPredictionRequest(t *testing.T, s *Server, path, model string) *httptest.ResponseRecorder {
++	return codexPredictionRequestMeta(t, s, path, model, `{"thread_source":"composer_predictions","forked_from_thread_id":"main-chat"}`)
++}
++
++// codexPredictionRequestMeta sends a prediction request with custom turn metadata.
++func codexPredictionRequestMeta(t *testing.T, s *Server, path, model, meta string) *httptest.ResponseRecorder {
+ 	t.Helper()
+ 	prompt := "Predict the user's next message.\n\nReturn only JSON matching this schema: " + predictionSchema + "."
+ 	in, _ := json.Marshal(prompt)
+@@ -35,7 +40,7 @@ func codexPredictionRequest(t *testing.T, s *Server, path, model string) *httpte
+ 	req := httptest.NewRequest("POST", path, strings.NewReader(body))
+ 	req.Header.Set("Authorization", "Bearer chatgpt-token")
+ 	req.Header.Set("session_id", "prediction-thread")
+-	req.Header.Set("x-codex-turn-metadata", `{"thread_source":"composer_predictions","forked_from_thread_id":"main-chat"}`)
++	req.Header.Set("x-codex-turn-metadata", meta)
+ 	s.Handler().ServeHTTP(rec, req)
+ 	return rec
+ }
+@@ -125,6 +130,67 @@ func TestCodexPredictionsSetting(t *testing.T) {
+ 	}
+ }
+ 
++// With predictions off, handle thread_sample requests with either an
++// absent or a composer_predictions trigger locally and log them as
++// predictions (#3903).
++func TestThreadSamplePredictionOff(t *testing.T) {
++	f := &fake{t: t, reply: predictionReply(`{"suggestion":"From the model"}`)}
++	setup(t, provider.Chat, f)
++	chatgptCalls := 0
++	chatgpt(t, func(w http.ResponseWriter, r *http.Request) {
++		io.ReadAll(r.Body)
++		chatgptCalls++
++		w.Header().Set("Content-Type", "text/event-stream")
++		io.WriteString(w, sse(`data: {"type":"response.completed","response":{"id":"r1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"{\"suggestion\":\"From ChatGPT\"}"}]}]}}`))
++	})
++	saveCodexPredictions(t, "off")
++	s := New()
++	for name, meta := range map[string]string{
++		"no trigger":                   `{"thread_source":"thread_sample","forked_from_thread_id":"main-chat"}`,
++		"the prediction's own trigger": `{"thread_source":"thread_sample","turn_trigger":"composer_predictions","forked_from_thread_id":"main-chat"}`,
++	} {
++		rec := codexPredictionRequestMeta(t, s, CodexPath+"/responses", "gpt-6-luna", meta)
++		if text, n := outputText(t, rec.Body.String()); rec.Code != 200 || n != 1 || text != `{"suggestion":null}` || chatgptCalls != 0 || f.calls != 0 {
++			t.Fatalf("%s off: %d %q, %d items, chatgpt %d, magpie model %d", name, rec.Code, rec.Body.String(), n, chatgptCalls, f.calls)
++		}
++	}
++	var last usage.Record
++	for _, u := range usage.Load(time.Time{}) {
++		last = u
++	}
++	if last.Kind != "composer_predictions" || usage.PurposeOf(last.Kind) != "kind:composer_predictions" || !last.IsRejected() || !strings.Contains(last.Error, "predictions are off") {
++		t.Fatalf("ledger: %+v", last)
++	}
++}
++
++// A thread_sample under another trigger is some other sample, not a
++// prediction (zhouhaochengZz): predictions off leaves it as the client
++// sent it, and it goes to Codex's own sign-in as a plain turn does.
++func TestThreadSampleOtherTriggerNotPrediction(t *testing.T) {
++	f := &fake{t: t, reply: predictionReply(`{"suggestion":"From the model"}`)}
++	setup(t, provider.Chat, f)
++	chatgptCalls := 0
++	chatgpt(t, func(w http.ResponseWriter, r *http.Request) {
++		io.ReadAll(r.Body)
++		chatgptCalls++
++		w.Header().Set("Content-Type", "text/event-stream")
++		io.WriteString(w, sse(`data: {"type":"response.completed","response":{"id":"r1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"{\"suggestion\":\"From ChatGPT\"}"}]}],"usage":{"input_tokens":9,"output_tokens":2}}}`))
++	})
++	saveCodexPredictions(t, "off")
++	s := New()
++	rec := codexPredictionRequestMeta(t, s, CodexPath+"/responses", "gpt-6-luna", `{"thread_source":"thread_sample","turn_trigger":"user_submit","forked_from_thread_id":"main-chat"}`)
++	if text, n := outputText(t, rec.Body.String()); rec.Code != 200 || n != 1 || text != `{"suggestion":"From ChatGPT"}` || chatgptCalls != 1 || f.calls != 0 {
++		t.Fatalf("thread_sample under another trigger: %d %q, %d items, chatgpt %d, magpie model %d", rec.Code, rec.Body.String(), n, chatgptCalls, f.calls)
++	}
++	var last usage.Record
++	for _, u := range usage.Load(time.Time{}) {
++		last = u
++	}
++	if last.Kind != "thread_sample" || last.IsRejected() {
++		t.Fatalf("ledger: %+v", last)
++	}
++}
++
+ // A model that talks instead of answering with the object gives Codex no
+ // prediction, never its words as the user's next message, and the call
+ // is in the Usage view as the failure it is.
+diff --git a/internal/gateway/session_parent.go b/internal/gateway/session_parent.go
+index 312e0721d..cb64f3b22 100644
+--- a/internal/gateway/session_parent.go
++++ b/internal/gateway/session_parent.go
+@@ -40,6 +40,7 @@ type sessionMetadata struct {
+ 	Turn         string `json:"turn_id"`
+ 	Thread       string `json:"thread_id"`
+ 	Source       string `json:"thread_source"`
++	Trigger      string `json:"turn_trigger"`
+ 	Parent       string `json:"parent_thread_id"`
+ 	Forked       string `json:"forked_from_thread_id"`
+ 	Installation string `json:"installation_id"`
+@@ -67,6 +68,7 @@ func requestSessionMetadata(h http.Header, body []byte) sessionMetadata {
+ 			_ = json.Unmarshal(metadata["thread_id"], &m.Thread)
+ 			// Compatibility projections used by clients without the full blob.
+ 			_ = json.Unmarshal(metadata["thread_source"], &m.Source)
++			_ = json.Unmarshal(metadata["turn_trigger"], &m.Trigger)
+ 			_ = json.Unmarshal(metadata["parent_thread_id"], &m.Parent)
+ 			if m.Parent == "" {
+ 				_ = json.Unmarshal(metadata["x-codex-parent-thread-id"], &m.Parent)
+@@ -104,7 +106,16 @@ func requestCallKind(h http.Header, m sessionMetadata) string {
+ 	if h.Get("X-Openai-Subagent") != "" || h.Get("X-Openai-Memgen-Request") != "" {
+ 		return callKind(h)
+ 	}
+-	switch source := strings.TrimSpace(m.Source); source {
++	source := strings.TrimSpace(m.Source)
++	// #3903 reports predictions labeled thread_sample. zhouhaochengZz's
++	// example names the composer_predictions trigger. Also accept an empty
++	// trigger for compatibility because the original report didn't capture it.
++	if source == "thread_sample" {
++		if trigger := strings.TrimSpace(m.Trigger); trigger == "" || trigger == "composer_predictions" {
++			return "composer_predictions"
++		}
++	}
++	switch source {
+ 	case "", "user", "subagent":
+ 		return callKind(h)
+ 	default:
+diff --git a/internal/gateway/session_parent_test.go b/internal/gateway/session_parent_test.go
+index d6adec870..df70677db 100644
+--- a/internal/gateway/session_parent_test.go
++++ b/internal/gateway/session_parent_test.go
+@@ -3,6 +3,7 @@ package gateway
+ import (
+ 	"encoding/json"
+ 	"net/http"
++	"strconv"
+ 	"strings"
+ 	"testing"
+ )
+@@ -48,6 +49,50 @@ func TestRequestCallKindBody(t *testing.T) {
+ 	}
+ }
+ 
++// Check the trigger in each metadata format and preserve subagent
++// precedence and samples with other triggers (#3903, zhouhaochengZz).
++func TestThreadSampleTurnTrigger(t *testing.T) {
++	for _, tc := range []struct{ name, trigger, want string }{
++		{"no trigger", "", "composer_predictions"},
++		{"the prediction's own trigger", "composer_predictions", "composer_predictions"},
++		{"padded", " composer_predictions ", "composer_predictions"},
++		{"another trigger", "user_submit", "thread_sample"},
++	} {
++		for _, transport := range []string{"blob object", "blob string", "flat", "header"} {
++			t.Run(tc.name+"/"+transport, func(t *testing.T) {
++				blob := `{"thread_source":"thread_sample"`
++				flat := ""
++				if tc.trigger != "" {
++					blob += `,"turn_trigger":` + strconv.Quote(tc.trigger)
++					flat = `,"turn_trigger":` + strconv.Quote(tc.trigger)
++				}
++				blob += `,"forked_from_thread_id":"main"}`
++				h := http.Header{}
++				var body []byte
++				switch transport {
++				case "blob object":
++					body, _ = json.Marshal(map[string]any{"client_metadata": map[string]json.RawMessage{"x-codex-turn-metadata": json.RawMessage(blob)}})
++				case "blob string":
++					body, _ = json.Marshal(map[string]any{"client_metadata": map[string]string{"x-codex-turn-metadata": blob}})
++				case "flat":
++					body = []byte(`{"client_metadata":{"thread_source":"thread_sample"` + flat + `}}`)
++				case "header":
++					h.Set("x-codex-turn-metadata", blob)
++				}
++				if got := requestCallKind(h, requestSessionMetadata(h, body)); got != tc.want {
++					t.Fatalf("%s: kind=%q, want %q", transport, got, tc.want)
++				}
++			})
++		}
++	}
++	h := http.Header{}
++	h.Set("x-codex-turn-metadata", `{"thread_source":"thread_sample","turn_trigger":"composer_predictions"}`)
++	h.Set("x-openai-subagent", "review")
++	if got := requestCallKind(h, requestSessionMetadata(h, nil)); got != "review" {
++		t.Fatalf("a subagent turn under a prediction's names: kind=%q", got)
++	}
++}
++
+ // Ordinary thread metadata must still allow the header-based helper labels.
+ func TestRequestCallKindFallbacks(t *testing.T) {
+ 	for _, source := range []string{"user", "subagent", ""} {

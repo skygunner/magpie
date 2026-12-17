@@ -1,0 +1,6 @@
+=== RUN   TestKiroCrewSessionAPI
+--- PASS: TestKiroCrewSessionAPI (0.01s)
+=== RUN   TestSessionReadsRoutes
+--- PASS: TestSessionReadsRoutes (0.02s)
+PASS
+ok  	github.com/yetone/magpie/internal/gui	0.135s

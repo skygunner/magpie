@@ -1,0 +1,20 @@
+=== RUN   TestPluginPageLargeOptions
+=== RUN   TestPluginPageLargeOptions/71680
+=== RUN   TestPluginPageLargeOptions/1048565
+--- PASS: TestPluginPageLargeOptions (0.11s)
+    --- PASS: TestPluginPageLargeOptions/71680 (0.06s)
+    --- PASS: TestPluginPageLargeOptions/1048565 (0.05s)
+=== RUN   TestPluginPageOptionsOverTheLimit
+=== RUN   TestPluginPageOptionsOverTheLimit/options
+=== RUN   TestPluginPageOptionsOverTheLimit/request
+--- PASS: TestPluginPageOptionsOverTheLimit (0.02s)
+    --- PASS: TestPluginPageOptionsOverTheLimit/options (0.01s)
+    --- PASS: TestPluginPageOptionsOverTheLimit/request (0.01s)
+=== RUN   TestPluginOptionsEditorTakesWhatAPageCan
+--- PASS: TestPluginOptionsEditorTakesWhatAPageCan (0.02s)
+=== RUN   TestPluginPageReadTooLargeSaid
+--- PASS: TestPluginPageReadTooLargeSaid (0.00s)
+=== RUN   TestTooLargeSaidIsTranslated
+--- PASS: TestTooLargeSaidIsTranslated (0.02s)
+PASS
+ok  	github.com/yetone/magpie/internal/gui	0.534s

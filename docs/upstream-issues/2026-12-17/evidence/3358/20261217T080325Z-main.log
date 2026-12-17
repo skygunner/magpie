@@ -1,0 +1,24 @@
+=== RUN   TestChatEmptyReplyIsAnError
+    chat_empty_reply_patrol_test.go:26: non-streaming: an empty 200 answered as done: 200 {"created_at":1797532248,"error":null,"id":"resp_c1","incomplete_details":null,"model":"fake/m1","object":"response","output":[],"parallel_tool_calls":true,"status":"completed","tool_choice":"auto","tools":[],"usage":{"input_tokens":31871,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":31871}}
+    chat_empty_reply_patrol_test.go:33: streaming: an empty 200 answered as done: 200 event: response.created
+        data: {"response":{"created_at":1797532248,"id":"resp_c1","model":"fake/m1","object":"response","output":[],"parallel_tool_calls":true,"status":"in_progress","tool_choice":"auto","tools":[]},"sequence_number":0,"type":"response.created"}
+        
+        event: response.in_progress
+        data: {"response":{"created_at":1797532248,"id":"resp_c1","model":"fake/m1","object":"response","output":[],"parallel_tool_calls":true,"status":"in_progress","tool_choice":"auto","tools":[]},"sequence_number":1,"type":"response.in_progress"}
+        
+        event: response.completed
+        data: {"response":{"created_at":1797532248,"id":"resp_c1","incomplete_details":null,"model":"fake/m1","object":"response","output":[],"parallel_tool_calls":true,"status":"completed","tool_choice":"auto","tools":[],"usage":{"input_tokens":31871,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":31871}},"sequence_number":2,"type":"response.completed"}
+        
+    chat_empty_reply_patrol_test.go:36: asked 1 times, not again
+--- FAIL: TestChatEmptyReplyIsAnError (0.01s)
+=== RUN   TestChatEmptyReplyKeepsRealAnswers
+2026/12/18 04:30:48 gateway: other's call to fake/m1 on fake failed: 502 after 2ms: {"message":"Fake: an empty reply (the model answered nothing; try again) — cut at its length, the whole output spent on reasoning (the request's limit was 32768 tokens: raise max_tokens in the agent, or ask for less reasoning)","type":"api_error"}
+    chat_empty_reply_patrol_test.go:57: a length end of reasoning: 200 
+        data: {"error":{"message":"Fake: an empty reply (the model answered nothing; try again) — cut at its length, the whole output spent on reasoning (the request's limit was 32768 tokens: raise max_tokens in the agent, or ask for less reasoning)","type":"api_error"}}
+        
+        data: [DONE]
+        
+--- FAIL: TestChatEmptyReplyKeepsRealAnswers (0.01s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.041s
+FAIL

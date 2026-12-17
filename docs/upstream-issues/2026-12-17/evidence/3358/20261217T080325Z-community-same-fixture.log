@@ -1,0 +1,15 @@
+=== RUN   TestPatrolOriginalCountedStopIsAnError
+2026/12/18 04:35:04 gateway: other's call to fake/m1 on fake failed: 502 after 285ms: Fake: an empty reply (the model answered nothing; try again)
+2026/12/18 04:35:04 gateway: other's call to fake/m1 on fake failed: 502 after 316ms: Fake: {"code":"server_error","message":"Fake: an empty reply (the model answered nothing; try again)"}
+--- PASS: TestPatrolOriginalCountedStopIsAnError (0.61s)
+=== RUN   TestPatrolOriginalTextAndLengthControls
+2026/12/18 04:35:04 gateway: other's call to fake/m1 on fake failed: 502 after 0s: Fake: {"message":"Fake: an empty reply (the model answered nothing; try again) — cut at its length, the whole output spent on reasoning","type":"api_error"}
+    chat_empty_reply_patrol_test.go:57: a length end of reasoning: 200 
+        data: {"error":{"message":"Fake: an empty reply (the model answered nothing; try again) — cut at its length, the whole output spent on reasoning","type":"api_error"}}
+        
+        data: [DONE]
+        
+--- FAIL: TestPatrolOriginalTextAndLengthControls (0.01s)
+FAIL
+FAIL	github.com/yetone/magpie/internal/gateway	0.638s
+FAIL
