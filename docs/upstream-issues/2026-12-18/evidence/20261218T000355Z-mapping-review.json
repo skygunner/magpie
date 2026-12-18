@@ -1,0 +1,94 @@
+{
+  "fix_ref_count": 429,
+  "new_links": [
+    {
+      "branch": "fix/tool-call-whole-numbers",
+      "comment_ids": [
+        6351033700
+      ],
+      "comment_urls": [
+        "https://github.com/yetone/magpie/issues/3152#issuecomment-6351033700"
+      ],
+      "evidence": "Exact head linked in the fork owner reply and identical to the already mapped batch-i head",
+      "issue": 3152,
+      "sha": "deefacd28c807b3e66e4183605ef44ecd1eada7b"
+    },
+    {
+      "branch": "fix/grok-plugin-allowed-tools",
+      "comment_ids": [
+        6351033261,
+        6357173089
+      ],
+      "comment_urls": [
+        "https://github.com/yetone/magpie/issues/3153#issuecomment-6351033261",
+        "https://github.com/yetone/magpie/issues/3153#issuecomment-6357173089"
+      ],
+      "evidence": "Exact issue-specific head linked in the fork owner and original reporter replies",
+      "issue": 3153,
+      "sha": "852182f67446210d53f51ea776bdf87e20eb622c"
+    },
+    {
+      "branch": "fix/deepseek-reasoning-aliases",
+      "comment_ids": [
+        6351032820
+      ],
+      "comment_urls": [
+        "https://github.com/yetone/magpie/issues/3165#issuecomment-6351032820"
+      ],
+      "evidence": "Exact issue-specific head linked in the fork owner reply",
+      "issue": 3165,
+      "sha": "d5b46244abb5da4572fc759688281296caab3c8d"
+    },
+    {
+      "branch": "fix/issue-batch-20261023-d",
+      "comment_ids": [
+        6349585359
+      ],
+      "comment_urls": [
+        "https://github.com/yetone/magpie/issues/3260#issuecomment-6349585359"
+      ],
+      "evidence": "Fork owner reply directly links exact batch head and its issue-specific first parent, which says Fixes #3260",
+      "issue": 3260,
+      "sha": "348fb7567a74e605e535f07a208fe966b633b45b"
+    },
+    {
+      "branch": "fix/reasonix-library-complete-20261024",
+      "comment_ids": [],
+      "comment_urls": [],
+      "evidence": "Direct parent a2966233a88ede1443c852ee08f32762170c3d19 explicitly addresses #3401. Head preserves later draft hook work. Existing public delivery lists a different standalone branch.",
+      "issue": 3401,
+      "sha": "62f4042b7db4c2d741aceb83cd7a8899fc00b438"
+    }
+  ],
+  "unmapped_nonnumbered_refs": {
+    "fix/hardlink-test-mode": {
+      "evidence": "Fork commit records a test-only follow-up to PR #328 and says no existing issue was found for its umask failure. The inherited #3298 subjects cover different changes.",
+      "sha": "dda612bc054d9e7a65c0df8eebe7a31de50bb3f5"
+    },
+    "fix/settings-served-models": {
+      "evidence": "Issue number in the topical commit resolves to upstream PR #1073.",
+      "sha": "3acb51e62694f2f580720c684cb44b1851b6f7b9"
+    },
+    "fix/skill-desktop-metadata": {
+      "evidence": "Issue number in the topical commit resolves to upstream PR #1072.",
+      "sha": "0a1ab9f76af0d5c61a29b846a05a68c58d4ac74c"
+    },
+    "fix/slow-start-hour": {
+      "evidence": "Standalone one-hour slow-start change and deployment note carry no matching issue evidence.",
+      "sha": "7084b25f25bc9d10b0e19f0f5ed00dceee755a7f"
+    },
+    "fix/test-suite-umask-fish": {
+      "evidence": "Test portability and JSON changes have no verified upstream issue reference.",
+      "sha": "b0893f371ed3eeebd34a89bf04f518325bd3cd13"
+    },
+    "fix/tui-agent-fields": {
+      "evidence": "TUI readability change has no issue evidence. Shared ancestry with #3260 predates the #3260 commit.",
+      "sha": "cebfc28361b5b4a29b71d3ddfbdfd039e69c2b96"
+    },
+    "fix/web-signal-shutdown": {
+      "evidence": "Topical commit refers to PR #1258. Prior #3285 change is a prerequisite.",
+      "sha": "c5334b59a5782b93cca263c28959da735dc69819"
+    }
+  },
+  "new_issue_ids": []
+}

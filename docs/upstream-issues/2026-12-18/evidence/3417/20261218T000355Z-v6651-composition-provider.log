@@ -1,0 +1,26 @@
+=== RUN   TestResetSpentAsLateAsSafe
+=== RUN   TestResetSpentAsLateAsSafe/week_used_up_past_it
+=== RUN   TestResetSpentAsLateAsSafe/not_held_up
+=== RUN   TestResetSpentAsLateAsSafe/nothing_used
+=== RUN   TestResetSpentAsLateAsSafe/the_report:_five_hours_free_at_17:09
+=== RUN   TestResetSpentAsLateAsSafe/five_hours_free_at_17:40
+=== RUN   TestResetSpentAsLateAsSafe/five_hours_free_at_17:50
+=== RUN   TestResetSpentAsLateAsSafe/five_hours_free_after_it_runs_out
+=== RUN   TestResetSpentAsLateAsSafe/five_hours_used_up,_not_saying_when
+--- PASS: TestResetSpentAsLateAsSafe (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/week_used_up_past_it (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/not_held_up (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/nothing_used (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/the_report:_five_hours_free_at_17:09 (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/five_hours_free_at_17:40 (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/five_hours_free_at_17:50 (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/five_hours_free_after_it_runs_out (0.00s)
+    --- PASS: TestResetSpentAsLateAsSafe/five_hours_used_up,_not_saying_when (0.00s)
+=== RUN   TestExpiringSpendReadAgain
+--- PASS: TestExpiringSpendReadAgain (0.00s)
+=== RUN   TestRestartsKeepsExpiryWindow
+--- PASS: TestRestartsKeepsExpiryWindow (0.00s)
+=== RUN   TestResetLeadFollowsSetting
+--- PASS: TestResetLeadFollowsSetting (0.00s)
+PASS
+ok  	github.com/yetone/magpie/internal/provider	0.173s
