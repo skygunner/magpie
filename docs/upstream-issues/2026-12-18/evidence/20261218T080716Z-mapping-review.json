@@ -1,0 +1,108 @@
+{
+  "baseline_count": 357,
+  "baseline_ids_count": 357,
+  "cross_reference_10562": {
+    "action": "recorded only; no mapping added, no fix work, no reply",
+    "classification": "new undelivered upstream issue, not in inventory",
+    "reason": "references #5344 but has no confirmed delivered fork mapping"
+  },
+  "fix_ref_count": 429,
+  "historical_supplement_ids": [
+    2824,
+    3037,
+    3305,
+    3476,
+    3479,
+    3501,
+    3512,
+    3540,
+    3579,
+    3847,
+    3852,
+    3858,
+    3860,
+    3867,
+    3868,
+    3871,
+    3883,
+    3884,
+    3887,
+    3894,
+    3897,
+    3902,
+    3948,
+    4715,
+    5332,
+    5426,
+    5482,
+    7668,
+    7864,
+    7867,
+    8028
+  ],
+  "inventory_total": 389,
+  "known_baseline_leak_check": {
+    "3512": true,
+    "3847": true,
+    "3852": true,
+    "3858": true,
+    "3860": true,
+    "3867": true,
+    "3868": true,
+    "3871": true,
+    "3883": true,
+    "3884": true,
+    "3887": true,
+    "3894": true,
+    "3897": true,
+    "3902": true
+  },
+  "new_confirmed_issue_mappings": [],
+  "nonnumbered_ref_count": 170,
+  "numbered_ref_count": 259,
+  "prior_confirmed_mapping_ids": [
+    10412
+  ],
+  "prior_inventory_total": 389,
+  "ref_changes_since_prior_publication": {
+    "added": [],
+    "changed": [],
+    "removed": []
+  },
+  "unmapped_nonnumbered_refs": {
+    "fix/hardlink-test-mode": {
+      "evidence": "Fork commit records a test-only follow-up to PR #328 and says no existing issue was found for its umask failure. The inherited #3298 subjects cover different changes.",
+      "sha": "dda612bc054d9e7a65c0df8eebe7a31de50bb3f5"
+    },
+    "fix/settings-served-models": {
+      "evidence": "Issue number in the topical commit resolves to upstream PR #1073.",
+      "sha": "3acb51e62694f2f580720c684cb44b1851b6f7b9"
+    },
+    "fix/skill-desktop-metadata": {
+      "evidence": "Issue number in the topical commit resolves to upstream PR #1072.",
+      "sha": "0a1ab9f76af0d5c61a29b846a05a68c58d4ac74c"
+    },
+    "fix/slow-start-hour": {
+      "evidence": "Standalone one-hour slow-start change and deployment note carry no matching issue evidence.",
+      "sha": "7084b25f25bc9d10b0e19f0f5ed00dceee755a7f"
+    },
+    "fix/test-suite-umask-fish": {
+      "evidence": "Test portability and JSON changes have no verified upstream issue reference.",
+      "sha": "b0893f371ed3eeebd34a89bf04f518325bd3cd13"
+    },
+    "fix/tui-agent-fields": {
+      "evidence": "TUI readability change has no issue evidence. Shared ancestry with #3260 predates the #3260 commit.",
+      "sha": "cebfc28361b5b4a29b71d3ddfbdfd039e69c2b96"
+    },
+    "fix/web-signal-shutdown": {
+      "evidence": "Topical commit refers to PR #1258. Prior #3285 change is a prerequisite.",
+      "sha": "c5334b59a5782b93cca263c28959da735dc69819"
+    }
+  },
+  "unmapped_numbered_classification": {
+    "action": "excluded from issue inventory per PR-numbers-not-counted rule",
+    "classification": "upstream pull request, not an issue",
+    "evidence": "gh api repos/yetone/magpie/issues/1258 returns pull_request URL and title fix(web): exit cleanly on SIGTERM and SIGINT; state closed",
+    "number": 1258
+  }
+}
