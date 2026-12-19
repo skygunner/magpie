@@ -13,9 +13,9 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- The last recorded rollout here was 0.1.6631-p2 (image `93154fc4f31d`,
-  `--accept-only`). Check the live binary and the deployment receipt on
-  docker1 before assuming a version is running.
+- The last recorded rollout here was [0.1.6803-p1](docs/fork/evidence/2026-12-20-6803/README.md)
+  (image `8393ba956bcf`, `--accept-only` `ACCEPTED`). Check the live binary and
+  the deployment receipt on docker1 before assuming a version is running.
 
 ## Changes in v0.1.6803-p1 (candidate)
 
@@ -52,7 +52,12 @@ resolved upstream-first:
   absorbed entries (#3417, #7864, #7867) remain unchanged.
 - **Deployment.** Continue the 6631-p2 transaction tooling and use
   `--accept-only`; post-switch small-scope tests report findings without
-  rolling back the deployed container.
+  rolling back the deployed container. Built `magpie:0.1.6803-p1`
+  (`sha256:8393ba95...`), isolated smoke matched 231 models / 39 providers /
+  52 groups after recording catalog removals, and the switch finished
+  `ACCEPTED` (200:3, 429:3, 0 5xx, 0 protocol errors, healthy, 0 restarts).
+  Post-switch Chat/Responses/Anthropic small-scope tests all returned HTTP
+  200. Evidence in [2026-12-20-6803](docs/fork/evidence/2026-12-20-6803/README.md).
 
 ## Changes in v0.1.6631-p2
 
