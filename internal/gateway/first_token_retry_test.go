@@ -173,7 +173,7 @@ func TestLastOneSlowDoesNotRest(t *testing.T) {
 	v.refuse = func(n int) int { return map[bool]int{true: http.StatusBadRequest}[n%2 == 1] }
 	stalledOn(t, "a", 1, v)
 	s := New()
-	for i := range slowRests + 1 {
+	for i := range 3 {
 		code, body := postAs(t, s, "", `{"model":"a/m",`+streamHi)
 		if want := fmt.Sprintf("refused try%d", 2*i+1); code != http.StatusBadRequest || !strings.Contains(body, want) {
 			t.Fatalf("request %d: %d %s; want %q", i, code, body, want)

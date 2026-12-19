@@ -48,13 +48,13 @@ func (c *countedOK) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	io.WriteString(w, chatStreamOK)
 }
 
-// slowRested puts a/m where restSlow leaves a model slow to start again
-// and again: resting for it, its rest ending at until.
+// slowRested puts a/m where restSlow leaves a model after its first timeout
+// with its rest ending at until.
 func slowRested(until time.Time) {
 	id := "a/m" // provider a's one key, model m (restID)
 	restingUntil.Lock()
 	restingUntil.m[id] = until
-	restingUntil.note[id] = Rest{Why: failSlow, Status: http.StatusGatewayTimeout, By: "cooldown", Failures: slowRests, Key: id, Model: "m", Until: until}
+	restingUntil.note[id] = Rest{Why: failSlow, Status: http.StatusGatewayTimeout, By: "cooldown", Failures: 1, Key: id, Model: "m", Until: until}
 	restingUntil.Unlock()
 }
 
