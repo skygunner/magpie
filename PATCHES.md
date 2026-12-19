@@ -13,9 +13,46 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- The last recorded rollout here was [0.1.5828-p1](docs/fork/evidence/2026-12-06-5828/README.md).
-  Check the live binary and the deployment receipt on docker1 before assuming
-  a version is running. On Dec 15 the starting binary was 0.1.6054-p3.
+- The last recorded rollout here was 0.1.6631-p2 (image `93154fc4f31d`,
+  `--accept-only`). Check the live binary and the deployment receipt on
+  docker1 before assuming a version is running.
+
+## Changes in v0.1.6803-p1 (candidate)
+
+Pinned v0.1.6803 at `ccdca4f8e`, 331 upstream commits after v0.1.6631.
+The integration merges `candidate/0.1.6631-p2` (`2670bfe84`) with the
+production patch set carried from the prior round. Four textual conflicts
+resolved upstream-first:
+
+- **#10412 — absorbed, removed.** Upstream `1fb7b5db4` ("hosted codex=as-sent,
+  invalid_prompt code, and incomplete custom tool drops") now preserves the
+  flagged `invalid_prompt` code when the streamed message carries the
+  policy-refusal words and adds `TestLateInvalidPromptKeepsCode`. The fork's
+  duplicate comment and documentation bullet are dropped. Deployment gate
+  tests `TestLateInvalidPromptKeepsCode` and `TestPolicyRefusalShapes` pass on
+  tag v0.1.6803 and on this candidate.
+- **#4385 — retained.** Upstream `app.js` still has the older wheel
+  put-back/give-back logic without grouping erased steps per view or
+  restoring the full interrupted pixel-step from its origin. Keep
+  `forkPixelWheelBudget` and the complete-step restore.
+- **#3623, #3624 — retained.** Usage details still show recorded attempt
+  history and keep the narrowed refresh rule (only canceled/499 requests
+  force a fresh route read). Upstream Routing/Usage cleanup is carried
+  alongside the fork navigation reveal.
+- **#3948 — retained and adapted.** Upstream `prev_response.go` now uses
+  `newReplyEvents`; the fork's `conversationWriter` removal keeps the
+  `captureResponseWriter` status/header tracking and attaches `events`
+  directly to the capture writer. Protocol diagnostics and error-source
+  display stay.
+- **#3035, #3635, #3636, #3794, #7668, #8028, slow first token, build
+  `-pN` — retained.** Upstream 0.1.6803 still lacks each behavior; focused
+  regressions pass. Upstream #10287 user-configurable retry rules were
+  reviewed against #3636/#3794 failover behavior.
+- Prior suspensions (#3487 remainder, #3788, #3791, cooldown settings) and
+  absorbed entries (#3417, #7864, #7867) remain unchanged.
+- **Deployment.** Continue the 6631-p2 transaction tooling and use
+  `--accept-only`; post-switch small-scope tests report findings without
+  rolling back the deployed container.
 
 ## Changes in v0.1.6631-p2
 
@@ -255,7 +292,7 @@ and relevant inputs are unchanged. State the actual tested scope in the evidence
 | [#7864](https://github.com/yetone/magpie/issues/7864) | absorbed | Upstream [f4c71833a](https://github.com/yetone/magpie/commit/f4c71833a2ee34291decd4f3c0dcd7c4173b4a2c) removes Magpie call-ID marks across native relays. The original Chat regression still passes. |
 | [#7867](https://github.com/yetone/magpie/issues/7867) | absorbed | Upstream `reasoning_sampling.go` (`openAIReasoningSampling`, #6388/#7867) now omits temperature and top_p for OpenAI reasoning models at effort other than none, on OpenAI/Azure/Copilot rules — broader than the fork's Luna/Terra temperature-only fit, which was removed in the 6343 round. Upstream `TestOpenAIReasoningSamplingScope` covers it. |
 | [#8028](https://github.com/yetone/magpie/issues/8028) | retain | Skip Raccoon GLM Flash for group JSON schema output; preserve the schema for other members. Check `TestRaccoonSchemaGroup`. |
-| [#10412](https://github.com/yetone/magpie/issues/10412) | retain for production | Preserve the flagged `invalid_prompt` code, message and partial output in translated Messages and Chat streams. [Source patch](https://github.com/skygunner/magpie/commit/27e2240d7f2c3860e748b1fe24372a3c0341c5b7) · `fix/late-policy-error`. |
+| [#10412](https://github.com/yetone/magpie/issues/10412) | absorbed | Upstream `1fb7b5db4` preserves the flagged `invalid_prompt` code when the streamed message carries the policy-refusal words (`TestLateInvalidPromptKeepsCode`); the fork's `27e2240d7` patch was removed in the 6803 round. |
 | Slow first token | retain | On the same model and account/key, start at one minute, double after each expired rest, and cap at one hour. Preserve provider opt-outs and lower caps. |
 | build -pN | retain | Update checks and release notes compare the base version. |
 | plugins PR #366 | separate | Keep production Cloudflare Workers AI package 0.0.5. No package downgrade or test-only rebuild. |
