@@ -1,0 +1,7 @@
+baseline: {'models': 213, 'providers': 40, 'groups': 53, 'cooldown': None}
+Copying into isolated volume magpie7060-pVRgrN-smoke
+smoke version: magpie 0.1.7060-p1
+candidate: {'models': 213, 'providers': 40, 'groups': 53, 'cooldown': None}
+target_image_id: sha256:b13998196bb214abc561d4e4e57fd9ae47ce89033b3156dc688fb831ea7a3192
+delta: NONE
+review written: /home/hermes/magpie7060-pVRgrN/review.json

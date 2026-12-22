@@ -13,9 +13,51 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- The last recorded rollout here was [0.1.6803-p1](docs/fork/evidence/2026-12-20-6803/README.md)
-  (image `8393ba956bcf`, `--accept-only` `ACCEPTED`). Check the live binary and
+- The last recorded rollout here was [0.1.7060-p1](docs/fork/evidence/2026-12-22-7060/README.md)
+  (image `b13998196bb2`, `--accept-only` `ACCEPTED`). Check the live binary and
   the deployment receipt on docker1 before assuming a version is running.
+
+## Changes in v0.1.7060-p1 (candidate)
+
+Pinned v0.1.7060 at `8537d4985`, 439 upstream commits after v0.1.6803. The
+integration merges `candidate/0.1.6803-p1` (`e86b542a1`) with the production
+patch set carried from the prior round. Build source commit `d89ccab41`.
+
+- **#3035 — suspended this round (new semantic conflict).** Upstream `0e78cae4c`
+  (#10991) reworked `refusesFormat` to require `formatUnsupported` and exclude
+  `formatSchemaInvalid` (which matches `grammar`). The fork's
+  `guided_grammar|compile_grammar` addition to `formatRefusal` (SenseNova
+  guided-decoding downgrade to json_object) is neutralized by that policy, and
+  the fork's grammar tests contradict upstream
+  `TestRefusesFormatDistinguishesCapabilityFromSchemaError`. Per the upstream-first
+  policy the fork regex increment and its two tests were removed; `format.go`
+  and `format_refused_test.go` taken from upstream. Behavior change: SenseNova
+  grammar compile errors now return the 400 to the client rather than downgrading
+  to json_object (may affect Codex title/description requests routed to SenseNova).
+  Suspension does not mean upstream implements the former fork guarantee.
+- **#3635, #3636, #3794, #3623, #3624, #3948, #4385, #7668, #8028, slow first
+  token, build -pN — retained.** Upstream 0.1.7060 still lacks each behavior;
+  focused regressions pass. #3948 adapted to upstream's reworked
+  `prev_response.go` (fork `captureResponseWriter` carries status/header and
+  `events`; `conversationWriter` removed).
+- Prior suspensions (#3487 remainder, #3788, #3791, cooldown settings) and
+  absorbed entries (#3417, #7864, #7867, #10412) remain unchanged.
+- Four textual conflicts resolved upstream-first: `fallback.go` (`shapeRefused`
+  keeps both fork `refusedParameterList` and upstream `provider.StreamRequired`),
+  `format_refused_test.go` (#3035 suspended, upstream #10991 adopted),
+  `chat_tool_reasoning_test.go` (both upstream and fork reasoning tests kept),
+  `docs/subsystems/gui-shell.md` (upstream bullet + fork sections).
+- **Verification.** Build/vet pass; deployment gate `TestLateInvalidPromptKeepsCode`
+  (anthropic+chat) and `TestPolicyRefusalShapes` pass; upstream #10991 tests pass;
+  19+ focused gateway regressions, 6 update/GUI budget tests, 85 deploy-script
+  tests pass. Full short-test failures all reproduce on clean v0.1.7060 (baseline
+  noise / test-ordering pollution); no merge-introduced regression. UI Chromium
+  30 pass / 0 fail; WebKit not verified (host `libicudata.so.74` missing).
+- **Deployment.** `--accept-only`; isolated smoke matched 213 models / 40
+  providers / 53 groups (delta NONE). Switch finished `ACCEPTED` (200:1, 0 5xx,
+  0 protocol errors, healthy, 0 restarts, acceptance-diff `{}`). Post-switch
+  Chat/Responses/Anthropic small-scope tests all HTTP 200, non-empty. Evidence in
+  [2026-12-22-7060](docs/fork/evidence/2026-12-22-7060/README.md).
 
 ## Changes in v0.1.6803-p1 (candidate)
 
@@ -280,7 +322,7 @@ and relevant inputs are unchanged. State the actual tested scope in the evidence
 
 | Patch | Decision | Behavior / reason |
 | --- | --- | --- |
-| #3035 | retain | Keep the explicit guided-grammar format downgrade. The bare Invalid request extension is suspended; opaque errors follow upstream. |
+| #3035 | suspend (7060) | Upstream #10991 (`0e78cae4c`) reworked `refusesFormat` to exclude per-request schema/grammar errors (`formatSchemaInvalid` matches `grammar`), neutralizing the fork's `guided_grammar\|compile_grammar` downgrade and contradicting the fork grammar tests. Suspended per upstream-first policy; upstream #10991 adopted. SenseNova grammar errors now return the 400 to the client. |
 | #3487 | suspend remainder | Upstream changed the amount model and zero-count rules; do not carry competing unknown/zero interpretations or its associated old fixtures. |
 | #3635 | retain | Upstream #6132 recognizes NVIDIA’s named optional fields. Keep the fork’s safe removal and synchronization of equivalent reasoning settings. |
 | #3636 | retain | Unresolved explicit parameter lists fail over without resting accounts. |
