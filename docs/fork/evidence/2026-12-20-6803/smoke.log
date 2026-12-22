@@ -1,0 +1,8 @@
+baseline: {'models': 234, 'providers': 39, 'groups': 53, 'cooldown': None}
+Copying into isolated volume magpie6803-Tr4S3H-smoke
+smoke version: magpie 0.1.6803-p1
+candidate: {'models': 231, 'providers': 39, 'groups': 52, 'cooldown': None}
+target_image_id: sha256:8393ba956bcf9f51daea8ae9dc7fcbced46cb42478f181ec8de5f5b95d73832f
+delta: {"groups": {"added": [], "removed": ["auto-kimi-k3"]}, "models": {"added": [], "removed": ["auto/kimi-k3", "volcengine/deepseek-v4.1-flash", "volcengine/kimi-k3"]}}
+review written: /home/hermes/magpie6803-Tr4S3H/review.json
+EXIT=0

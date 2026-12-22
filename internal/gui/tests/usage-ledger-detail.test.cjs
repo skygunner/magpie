@@ -31,7 +31,7 @@ const ROWS = [
   { t: new Date(now - 240e3).toISOString(), agent: "claude-desktop", agentName: "Claude Desktop", icon: "claude-color", provider: "claude", providerName: "Claude", model: "", in: 0, out: 0, status: 0, err: "You've hit your limit · resets 3am", err_type: "rate_limit", rid: "req_lim", session: "s3", source: "log", cost: 0, priced: false },
   // the gateway's, answered on its second try (#1532): the vendor held the
   // first ~103 s before its 503, which isn't magpie's time
-  { t: new Date(now - 300e3).toISOString(), agent: "codex", agentName: "Codex", icon: "codex-color", provider: "opencode-go", providerName: "OpenCode Go", host: "opencode.ai", req: "opencode-go/deepseek-flash", model: "deepseek-flash", served: "deepseek-flash", effort: "max", in: 7064, out: 5373, cache_read: 314624, reasoning: 4946, ms: 160000, ttft_ms: 141000, sent_ms: 104000, own_ms: 180, masking_ms: 150, retried_ms: 103000, tries: 2, status: 200, ep: "/backend-api/codex/responses", session: "01a12671", cost: 0.005, priced: true },
+  { t: new Date(now - 300e3).toISOString(), agent: "codex", agentName: "Codex", icon: "codex-color", provider: "opencode-go", providerName: "OpenCode Go", host: "opencode.ai", req: "opencode-go/deepseek-flash", model: "deepseek-flash", served: "deepseek-flash", effort: "max", in: 7064, out: 5373, cache_read: 314624, reasoning: 4946, ms: 160000, ttft_ms: 141000, sent_ms: 104000, own_ms: 180, masking_ms: 150, retried_ms: 103000, tries: 2, route_id: 123, status: 200, ep: "/backend-api/codex/responses", session: "01a12671", cost: 0.005, priced: true },
 ];
 
 function page(q) {
@@ -44,13 +44,18 @@ function page(q) {
   };
 }
 
-function server(lang, refreshed) {
+function server(lang, refreshed, mount = "") {
   return async (route) => {
     const req = route.request(), url = new URL(req.url());
+    if (mount) {
+      if (!url.pathname.startsWith(mount + "/")) return route.fulfill({ status: 404, body: "outside mount" });
+      url.pathname = url.pathname.slice(mount.length);
+    }
     const json = (data) => route.fulfill({ json: data });
     if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:false};` });
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings: { lang, theme: "light" }, fx: { rate: 7.2, at: new Date().toISOString() } });
+    if (url.pathname === "/api/gateway/route") return json({ tries: [{ id: "codex", model: "gpt-6.1-sol", done: true, status: 504, ms: 25023, error: "first-token timeout" }, { id: "nvidia", model: "stepfun/step-5", done: true, status: 429, ms: 1577 }] });
     if (url.pathname === "/api/usage/requests") { refreshed.n++; return json(page(url.searchParams)); }
     if (url.pathname === "/api/usage/quotas") return json([]);
     if (url.pathname === "/api/usage") return json({ calls: 4, errors: 2, input: 1300, output: 240, cache_read: 4000, cache_write: 500, reasoning: 0, unpriced: 0, cost: 0.03, bucket: "day", series: [], agents: [], models: [], path: "~/.config/magpie/usage.jsonl" });
@@ -69,7 +74,7 @@ const L = {
     statuses: ["429 · rate_limit_error", "200", "Succeeded", "rate_limit", "200 · 2 tries"], badge: "Local session",
     split: [["Masking", "150 ms"], ["In magpie", "30 ms"], ["Tries that failed first", "103 s"], ["Connecting and sending", "820 ms"], ["Vendor's first token", "37 s"]],
     summary: ["Time", "Agent", "Source IP", "Requested", "Provider", "Account", "Sent", "Served", "Effort", "Cache hit rate", "Cost"], notRecorded: "Not recorded", back: "Requests",
-    speed: "24 tok/s", tokens: "300 in · 40 out · 0 cache read · 0 cache creation", labels: { fail: ["Status", "Error type", "Upstream said", "Duration", "Request ID", "Endpoint", "Protocol", "Session ID"], ok: ["Status", "Duration", "Tokens", "Speed", "Request ID", "Endpoint", "Protocol", "Called for", "First token", "In magpie", "Vendor's first token"], log: ["Request ID", "Session ID", "Data source"], logFail: ["Status", "Error type", "Error", "Request ID", "Session ID", "Data source"] },
+    speed: "24 tok/s · 17 tok/s counting the wait for the first token", tokens: "300 in · 40 out · 0 cache read · 0 cache creation", labels: { fail: ["Status", "Error type", "Upstream said", "Duration", "Request ID", "Endpoint", "Protocol", "Session ID", "Client processing"], ok: ["Status", "Duration", "Tokens", "Speed", "Request ID", "Endpoint", "Protocol", "Called for", "First token", "In magpie", "Vendor's first token", "Client processing"], log: ["Request ID", "Session ID", "Data source"], logFail: ["Status", "Error type", "Error", "Request ID", "Session ID", "Data source"] },
     subagent: "Subagent",
     noStatus: "Read from the agent's session file. The account is shown only when local metadata identifies it; no service provider is inferred.",
   },
@@ -77,7 +82,7 @@ const L = {
     statuses: ["429 · rate_limit_error", "200", "成功", "rate_limit", "200 · 2 次尝试"], badge: "本地会话",
     split: [["脱敏", "150 毫秒"], ["magpie 内耗时", "30 毫秒"], ["之前失败的尝试", "103 秒"], ["连接并发送请求", "820 毫秒"], ["厂商首字等待", "37 秒"]],
     summary: ["时间", "Agent", "来源 IP", "请求模型", "供应商", "账号", "发送模型", "实际模型", "推理强度", "缓存命中率", "费用"], notRecorded: "未记录", back: "请求",
-    speed: "24 token/秒", tokens: "输入 300 · 输出 40 · 缓存读取 0 · 缓存创建 0", labels: { fail: ["状态", "错误类型", "上游返回", "耗时", "请求 ID", "接口地址", "协议", "会话 ID"], ok: ["状态", "耗时", "Token", "速度", "请求 ID", "接口地址", "协议", "用途", "首字耗时", "magpie 内耗时", "厂商首字等待"], log: ["请求 ID", "会话 ID", "数据来源"], logFail: ["状态", "错误类型", "错误", "请求 ID", "会话 ID", "数据来源"] },
+    speed: "24 token/秒 · 算上等首字的时间 17 token/秒", tokens: "输入 300 · 输出 40 · 缓存读取 0 · 缓存创建 0", labels: { fail: ["状态", "错误类型", "上游返回", "耗时", "请求 ID", "接口地址", "协议", "会话 ID", "客户端处理"], ok: ["状态", "耗时", "Token", "速度", "请求 ID", "接口地址", "协议", "用途", "首字耗时", "magpie 内耗时", "厂商首字等待", "客户端处理"], log: ["请求 ID", "会话 ID", "数据来源"], logFail: ["状态", "错误类型", "错误", "请求 ID", "会话 ID", "数据来源"] },
     subagent: "子代理",
     noStatus: "读自 Agent 的会话文件；仅在本地元数据能够明确识别时显示账号，不推断供应商。",
   },
@@ -247,5 +252,64 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.deepEqual(errors, []);
       });
     }
+  });
+}
+
+for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
+  test(engine + ": attempt history fallback stays under the proxy mount", async (t) => {
+    const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
+    t.after(() => browser.close());
+    const p = await (await browser.newContext()).newPage();
+    p.setDefaultTimeout(5000);
+    const serve = server("en", { n: 0 }, "/nested/magpie");
+    const requests = [];
+    await p.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith("/api/gateway/route")) requests.push(url);
+      return serve(route);
+    });
+    await p.goto("http://magpie.test/nested/magpie/");
+    await p.locator('[data-view="usage"]').first().click();
+    await p.locator(":is(#usageTab .opt, .nav-s):visible").nth(1).click();
+    await p.locator(".led-row").nth(4).waitFor();
+    await p.evaluate(() => { delete window.routeOf; });
+    await p.locator(".led-row").nth(4).click();
+    const attempts = p.locator("#ledReqPane .led-attempts div");
+    await attempts.first().waitFor();
+    assert.deepEqual(await attempts.allTextContents(), ["1. codex/gpt-6.1-sol — 504 · 25 s · first-token timeout", "2. nvidia/stepfun/step-5 — 429 · 1.6 s"]);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].pathname, "/nested/magpie/api/gateway/route");
+    assert.equal(requests[0].searchParams.get("id"), "123");
+    assert.equal(requests[0].searchParams.get("day"), ROWS[4].t.slice(0, 10));
+  });
+
+  test(engine + ": canceled request shows its actual attempt chain", async (t) => {
+    const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
+    t.after(() => browser.close());
+    const p = await (await browser.newContext()).newPage();
+    const fallback = server("en", { n: 0 });
+    let missing = false;
+    await p.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/api/gateway/route" && missing) return route.fulfill({ status: 404, body: "gone" });
+      if (url.pathname === "/api/usage/requests") {
+        const data = page(url.searchParams);
+        data.rows = [{ ...ROWS[0], route_id: 123, tries: 2, canceled: true, status: 499, err: "the agent canceled the request" }];
+        return route.fulfill({ json: data });
+      }
+      return fallback(route);
+    });
+    await p.goto("http://magpie.test/");
+    await p.locator('[data-view="usage"]').first().click();
+    await p.locator(":is(#usageTab .opt, .nav-s):visible").nth(1).click();
+    assert.match(await p.locator(".led-row").first().innerText(), /499.*canceled/);
+    await p.locator(".led-row").first().click();
+    const attempts = p.locator(".led-detail .led-attempts div");
+    await attempts.first().waitFor();
+    assert.deepEqual(await attempts.allTextContents(), ["1. codex/gpt-6.1-sol — 504 · 25 s · first-token timeout", "2. nvidia/stepfun/step-5 — 429 · 1.6 s"]);
+    await reader.closeRequest(p);
+    missing = true;
+    await p.locator(".led-row").first().click();
+    await p.getByText("Attempt history unavailable", { exact: true }).waitFor();
   });
 }

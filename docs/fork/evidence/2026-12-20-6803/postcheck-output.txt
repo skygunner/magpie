@@ -1,0 +1,7 @@
+{"check": "tls_ca", "status": 200, "ms": 5, "bytes": 635}
+{"check": "models", "status": 200, "ms": 102, "count": 216, "has_fast_cheap": true}
+{"check": "chat_nonstream", "status": 200, "ms": 2025, "nonempty": true, "bytes": 2}
+{"check": "chat_stream", "status": 200, "ms": 1511, "chunks": 34, "nonempty": true, "bytes": 2}
+{"check": "responses_nonstream", "status": 200, "ms": 2125, "status_field": "completed", "nonempty": true, "bytes": 2}
+{"check": "anthropic_nonstream", "status": 200, "ms": 1360, "nonempty": true, "bytes": 2}
+SUMMARY {"ok": true, "failed": []}
