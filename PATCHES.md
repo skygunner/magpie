@@ -13,9 +13,9 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- The last recorded rollout here was [0.1.7060-p1](docs/fork/evidence/2026-12-22-7060/README.md)
-  (image `b13998196bb2`, `--accept-only` `ACCEPTED`). Check the live binary and
-  the deployment receipt on docker1 before assuming a version is running.
+- Latest [0.1.7744-p1 rollout](docs/fork/evidence/2026-12-26-7744/README.md)
+  (image `b0942b7521a8`) received ACCEPTED. Separate 10-minute health
+  observation passed. Check the live binary and receipt before each upgrade.
 
 ## v0.1.7744-p1 integration ledger · 2026-12-26
 
@@ -29,7 +29,7 @@ against the target tag and the issue/PR scan. No unresolved policy conflict.
 | #3635 / #3636 / #3794 | Keep equivalent NVIDIA aliases, explicit unsupported lists and tool-count fallback. Merge with upstream OpenRouter invalid Messages matching. | Separate narrow vendor examples for upstream. No broad 400 fallback. |
 | #7668 / #8028 | Keep Raccoon identical reasoning alias removal and schema-incompatible member skip using upstream size-aware planGroupFor. | Prefer plugin capability support once available. #11334 concerns auth, not these payloads. |
 | #3623 / #3624 / #3948 | Keep ordered attempts, canceled refresh, reveal on navigation and bounded diagnostic checks. Keep upstream translations and speed wording. | PR #1351 addresses Context navigation. Recheck historical Usage trace reveal separately. Offer small UI cases separately. |
-| #4385 | Keep pixel-step restore pending verified upstream parity. | Remove fork header-centre workaround. Upstream now handles ResizeObserver noise. WebKit unavailable locally. |
+| #4385 | Keep pixel-step restore pending verified upstream parity. | Remove fork header-centre workaround. Upstream now handles ResizeObserver noise. WebKit scroll restoration fails identically on both builds (179 vs 210). |
 | SOCKS test | Drop fork plugin_socks_test.go delta. | Upstream checks both Bun CONNECT forms more precisely. |
 | Slow first token | Keep first miss and capped doubling. Upstream still waits for two. Keep warm-up in retry test. | Local policy until upstream settings cover it. |
 | #3035 / #3487 / #3788 / #3791 / cooldown editor | Keep suspended. No competing grammar downgrade, accounting, budget or cancellation rules. | #10991 distinction remains authoritative. Reopen only with new evidence. |
