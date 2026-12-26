@@ -2,8 +2,8 @@
 
 ## Integrating this production fork
 
-For docker1 upgrades read the workstation skill `magpie-production-upgrade`
-(`~/.agents/skills/magpie-production-upgrade/SKILL.md`) and [PATCHES.md](PATCHES.md).
+For docker1 upgrades read the workstation skill `upgrade-magpie`
+(`~/.agents/skills/upgrade-magpie/SKILL.md`) and [PATCHES.md](PATCHES.md).
 Match live image and receipt to the actual build commit. Start a separate
 worktree at the requested upstream tag. Check upstream issues, PRs, source,
 tests and contribution policy. For each real failure, prefer upstream behavior
