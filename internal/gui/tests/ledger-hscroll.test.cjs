@@ -103,8 +103,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await reader.click(p, p.locator(".led tbody tr.led-row").nth(2).locator("td").nth(2));
         const d = p.locator("#ledReqPane .led-detail");
         await d.waitFor();
-        // the details read the row's route once, for its quota model
-        // (usage-quota-model), and stay on the request: not Routing's click
+        // the details read the row's route once, for its quota model and attempt history
+        // (usage-quota-model, #3623), and stay on the request: not Routing's click
         for (let i = 0; i < 40 && !asked.length; i++) await p.waitForTimeout(25);
         await p.waitForTimeout(100);
         assert.deepEqual(asked, ["502"], "the details' one read of the row's route");

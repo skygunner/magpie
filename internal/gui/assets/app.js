@@ -21777,17 +21777,13 @@ function keyboardFocus(e) {
     if (cutOff(focused, v) && scrollOnPurpose(e, 400)) focused.scrollIntoView({ block: "nearest" });
   }));
 }
-// A wheel or touch may scroll before the page hears of it: what was put back
-// is kept a moment, and a wheel or touch before it, the same way, gives it
-// back. macOS 13's WebKit may never tell of one (issenn): three put back the
-// same way in a second, not by a click's hold (h), are the reader's, and so
-// is each after it within a second.
-let putBack = [], run = null; // { v, by: px put back, at, h: held }, the last second's
+// Keep erased motion: late input restores it; three unheard steps form a run.
+let putBack = [], run = null; // { v, by: px put back, top: restored position, at, h: held }, the last second's
 function puttingBack(v, from, h) {
   const by = from - v.scrollTop, at = performance.now(), d = Math.sign(by);
   putBack = putBack.filter((p) => at - p.at < 1000);
   if (Math.abs(by) < 1) return;
-  putBack.push({ v, by, at, h });
+  putBack.push({ v, by, at, h, top: v.scrollTop });
   if (h) return;
   const mine = putBack.filter((p) => p.v === v && !p.h && Math.sign(p.by) === d);
   if (mine.length < 3 && !(run?.v === v && run.d === d && at - run.at < 1000)) return;
@@ -21795,10 +21791,7 @@ function puttingBack(v, from, h) {
   for (const p of mine) v.scrollTop += p.by;
   if (!deaf) { deaf = true; try { localStorage.setItem("magpie.unheardWheels", "1"); } catch {} }
 }
-// Seen once (kept), a scroll at rest waits before it is put back; a second
-// the same way within 80ms, nothing laid out anew, or one down to the end is
-// the reader's. A wheel heard late gives back what was put back (issennknight,
-// macOS 13)
+// After unheard wheels, wait before restoring a scroll; a continuing run stays.
 let deaf = false;
 try { deaf = localStorage.getItem("magpie.unheardWheels") === "1"; } catch {}
 const waits = new WeakMap();
@@ -21811,15 +21804,24 @@ function waitsBack(v) {
   waits.set(v, { d, h, at: performance.now(), t: setTimeout(() => { waits.delete(v); if (d > 0 && h === v.scrollHeight && v.scrollTop + v.clientHeight >= h - 1) { readerWay.set(v, d); readerLeaves(v); } else if (!readerTurn() && held?.v !== v) { const from = v.scrollTop; backToReader(v); puttingBack(v, from, false); } }, 120) });
   return true;
 }
-// Given back is what was put back after the reader's input was made (its
-// timeStamp is when it was made, not when the page was told) and went the
-// way it goes: not a scroll by code from before it.
+// Late input restores motion after its timestamp, not earlier code.
 function givesBack(e, dir) {
   if (!e.isTrusted || !dir) return;
   const now = performance.now(), mine = (p) => p.at >= e.timeStamp - 50 && now - p.at < 1000 && Math.sign(p.by) === dir && !p.v.hidden;
   const back = putBack.filter(mine);
   putBack = putBack.filter((p) => !mine(p));
-  for (const p of back) p.v.scrollTop += p.by;
+  const steps = new Map();
+  for (const p of back) {
+    const prev = steps.get(p.v);
+    steps.set(p.v, { top: prev?.top ?? p.top, by: (prev?.by || 0) + p.by });
+  }
+  for (const [v, step] of steps) {
+    if (e.deltaMode !== 0) { v.scrollTop += step.by; continue; }
+    // Writing scrollTop cancels WebKit's remaining wheel animation. Count
+    // the full pixel step from its old position, including any part kept.
+    const to = step.top + dir * Math.max(Math.abs(step.by), Math.abs(e.deltaY));
+    v.scrollTop = dir > 0 ? Math.max(v.scrollTop, to) : Math.min(v.scrollTop, to);
+  }
 }
 // marks a box that scrolls in a page while it overflows (.holds, app.css)
 const holds = (e) => { for (let b = e.target; b instanceof Element && !b.matches(".view,body"); b = b.parentNode) b.classList.toggle("holds", b.scrollHeight > b.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(b).overflowY)); };

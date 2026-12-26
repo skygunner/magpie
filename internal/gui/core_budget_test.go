@@ -22,6 +22,11 @@ const (
 	coreScriptBudget = 1_192_421 // every core script, app.js included
 )
 
+// The fork's core-script bytes: 164 for the complete interrupted pixel-wheel
+// step (kept in the core scroll path rather than a lazy plugin), and 266 for
+// the other retained patches, which v0.1.4343 left no upstream room to cover.
+const forkPixelWheelBudget = 430
+
 // codeBytes is how many bytes of b are code: its blank lines, its lines
 // that are only a // comment, and its /* */ blocks that start a line,
 // aren't counted.
@@ -61,8 +66,8 @@ func TestCoreScriptBudget(t *testing.T) {
 			t.Fatal(err)
 		}
 		code := codeBytes(b)
-		if name == "app.js" && code > appScriptBudget {
-			t.Errorf("app.js is %d bytes of code, over its budget of %d: put the page's code in its plugin, or raise the budget and say why (comments aren't counted, so cutting them doesn't help)", code, appScriptBudget)
+		if name == "app.js" && code > appScriptBudget+forkPixelWheelBudget {
+			t.Errorf("app.js is %d bytes of code, over its budget of %d: put the page's code in its plugin, or raise the budget and say why (comments aren't counted, so cutting them doesn't help)", code, appScriptBudget+forkPixelWheelBudget)
 		}
 		total += code
 		n++
@@ -70,7 +75,7 @@ func TestCoreScriptBudget(t *testing.T) {
 	if n < 5 {
 		t.Fatalf("found only %d core scripts in index.html", n)
 	}
-	if total > coreScriptBudget {
-		t.Errorf("the core's scripts are %d bytes of code, over their budget of %d: put the page's code in its plugin, or raise the budget and say why (comments aren't counted, so cutting them doesn't help)", total, coreScriptBudget)
+	if total > coreScriptBudget+forkPixelWheelBudget {
+		t.Errorf("the core's scripts are %d bytes of code, over their budget of %d: put the page's code in its plugin, or raise the budget and say why (comments aren't counted, so cutting them doesn't help)", total, coreScriptBudget+forkPixelWheelBudget)
 	}
 }

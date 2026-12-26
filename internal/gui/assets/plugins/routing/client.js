@@ -5840,10 +5840,10 @@ function routingPage(part) {
   // has it): what a group's classifiers took, and the model its usage said
   // it was counted against (counted), are kept there and not in the ledger
   const read = new Map();
-  window.routeOf = (id, time) => {
+  window.routeOf = (id, time, refresh = false) => {
     const r = routes.get(id);
     if (r) return Promise.resolve(r);
-    if (!read.has(id)) {
+    if (refresh || !read.has(id)) {
       read.set(id, fetch("api/gateway/route?id=" + encodeURIComponent(id) + "&day=" + encodeURIComponent(String(time).slice(0, 10)))
         .then((res) => res.ok ? res.json() : null).catch(() => null));
     }
@@ -5851,6 +5851,7 @@ function routingPage(part) {
   };
   window.routeDeciding = (id, time) => window.routeOf(id, time).then((x) => x ? deciding(x) : 0);
   window.openRoute = async (id, time, o = {}) => {
+    const go = o.event && window.scrollOnPurpose?.(o.event, 3000);
     let r = routes.get(id);
     if (!r) {
       const res = await fetch("api/gateway/route?id=" + encodeURIComponent(id) + "&day=" + encodeURIComponent(time.slice(0, 10)));
@@ -5866,9 +5867,14 @@ function routingPage(part) {
     }
     if (!matchesPurpose(r)) purpose = [];
     offline("");
-    window.show("routing");
+    if (!await window.show("routing")) return;
     if (o.context) ctxFor = r.id;
     pick(r);
+    // Usage navigation asks to see this story; selecting within Routing stays put.
+    if (go) {
+      log.scrollIntoView({ block: "start", behavior: "instant" });
+      window.arrived?.(document.getElementById("view-routing"));
+    }
   };
 
   // what a call was for when it isn't a turn of the conversation, as

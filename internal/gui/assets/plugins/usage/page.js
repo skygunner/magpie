@@ -3243,9 +3243,13 @@ function ledDetail(r) {
   // usage.quota.model), which only its route keeps: told when another
   // than the one that answered (suspen on Discord: Flash served, counted
   // as deepseek-v4.1-flash-economy)
-  if (r.route_id && !r.computer && window.routeOf) {
+  // Only a canceled request's route can still grow after it was first read
+  // (its last try ends when the client goes away), so only it is refreshed;
+  // a finished request reuses the one read on the first open.
+  const routeDetail = r.route_id && !r.computer ? window.routeOf?.(r.route_id, r.t, r.canceled || r.status === 499) : null;
+  if (routeDetail) {
     const after = dl.lastElementChild;
-    window.routeOf(r.route_id, r.t).then((route) => {
+    routeDetail.then((route) => {
       const counted = typeof route?.counted === "string" ? route.counted : "";
       if (!counted || counted.toLowerCase() === String(r.served || r.wire || r.model || "").toLowerCase() || after.parentNode !== dl) return;
       after.after(el("dt", "", t("Quota model")), el("dd", "led-counted", counted));
@@ -3256,7 +3260,10 @@ function ledDetail(r) {
   if (ledFailed_(r)) {
     add("Status", r.status ? String(r.status) : "—", "bad");
     add("Error type", r.err_type, "bad");
-    add(r.source === "log" ? "Error" : "Upstream said", r.err, "said");
+    if (r.source === "reported" || r.err_type === "protocol_error") {
+      add("Error source", t(r.source === "reported" ? "Client report" : "Gateway protocol check"));
+      add("Error", r.err, "said");
+    } else add(r.source === "log" ? "Error" : "Upstream said", r.err, "said");
   } else {
     // how it went, here as well as in the row's last column, which a narrow
     // window leaves out of sight (#799)
@@ -3267,10 +3274,25 @@ function ledDetail(r) {
   // (with the Routing page switched off there is nowhere to see it)
   if (r.route_id && !featuresOff.has("routing")) {
     const go = el("button", "text led-route-link", t("View routing"));
-    go.onclick = (e) => { e.stopPropagation(); window.openRoute(r.route_id, r.t).catch((err) => status(err.message, "err")); };
+    go.onclick = (e) => { e.stopPropagation(); window.openRoute(r.route_id, r.t, { event: e }).catch((err) => status(err.message, "err")); };
     const dd = el("dd");
     dd.append(go);
     dl.append(el("dt", "", t("Routing")), dd);
+  }
+  if (r.route_id && !r.computer) {
+    const attempts = el("dd", "led-attempts", t("Loading…"));
+    dl.append(el("dt", "", t("Attempt history")), attempts);
+    const q = new URLSearchParams({ id: r.route_id, day: r.t.slice(0, 10) });
+    const detail = routeDetail ?? fetch("api/gateway/route?" + q).then((res) => res.ok ? res.json() : null);
+    detail.then((route) => {
+      if (!route) { attempts.textContent = t("Attempt history unavailable"); return; }
+      const tries = route.tries || [];
+      if (!tries.length) { attempts.textContent = t("No attempts recorded"); return; }
+      attempts.replaceChildren(...tries.map((tr, i) => {
+        const result = [tr.status || (tr.done ? "—" : t("In progress")), tr.ms > 0 ? ledTook(tr.ms) : "", tr.error || tr.fail || ""].filter(Boolean).join(" · ");
+        return el("div", "", `${i + 1}. ${tr.id}${tr.model ? "/" + tr.model : ""} — ${result}`);
+      }));
+    }).catch(() => { attempts.textContent = t("Attempt history unavailable"); });
   }
   if (r.computerName) add("Computer", r.computerName);
   // the client's own name, for one the user counts as an agent (#1958)
@@ -3368,6 +3390,7 @@ function ledDetail(r) {
   // it was on, or not through the gateway
   if (!r.archive && !r.computer && (providers?.gateway?.archive?.on ?? state.settings?.requestArchive)) add("Request archive", t("Not archived"), "muted");
   if (r.source === "log") add("Data source", t(r.signed_in ? "Read from the agent's session file. The account is the one magpie had signed agy in to when the call was made; the call went straight to Google, not through magpie." : "Read from the agent's session file. The account is shown only when local metadata identifies it; no service provider is inferred."), "muted");
+  if (r.source !== "log" && r.source !== "reported") add("Client processing", t("Not observed by the gateway. HTTP status does not confirm that the client parsed or used the response."));
   const detail = el("div", "led-detail");
   const box = el("div", "led-box");
   box.append(dl.childElementCount ? dl : el("span", "faint", t("Nothing more was kept of this request")));
@@ -5270,8 +5293,8 @@ function renderLedger() {
     const st = el("span", "st");
     // a status when the gateway logged the call; a session file has none,
     // and says only whether it went well
-    let word = r.status ? String(r.status) : r.source === "log" || mcp || search ? (bad ? r.err_type || t("Failed") : t("Succeeded")) : "—";
-    if (r.status && bad && r.err_type) word += " · " + r.err_type;
+    let word = r.status ? String(r.status) : r.source === "log" || mcp || search ? (bad ? r.err_type || t("Failed") : t("Succeeded")) : bad ? (r.source === "reported" ? t("Client-reported error") : r.err_type === "protocol_error" ? t("Protocol error") : r.err_type || t("Failed")) : "—";
+    if (r.status && bad && (r.err_type || r.source === "reported")) word += " · " + (r.source === "reported" ? t("Client-reported error") : r.err_type === "protocol_error" ? t("Protocol error") : r.err_type);
     if (r.canceled) word += " · " + t("canceled");
     if (r.handed_on) word += " · " + t("handed on");
     else if (r.tries > 1) word += " · " + t("{n} tries", { n: r.tries });

@@ -567,7 +567,7 @@ func previousResponse(w http.ResponseWriter, r *http.Request, from provider.Prot
 		// the answer note is wanted for a request naming none too
 		r = r.WithContext(context.WithValue(r.Context(), prevAskKey{}, ask))
 	}
-	sink := &conversationWriter{captureResponseWriter: &captureResponseWriter{ResponseWriter: w}}
+	sink := &captureResponseWriter{ResponseWriter: w}
 	sink.events = newReplyEvents(&spool{limit: prevReplyMax, pattern: "magpie-prevresp-*"}, func() string { return sink.Header().Get("Content-Type") })
 	return sink, r, body, func() {
 		defer sink.events.sp.discard()

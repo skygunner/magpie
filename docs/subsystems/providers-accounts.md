@@ -1207,6 +1207,20 @@ finishes before Save. The Built-in icons list beyond the presets' is
 `providericons.js`, loaded the first time the button is pressed.
 See [icon-url.test.cjs](../../internal/gui/tests/icon-url.test.cjs).
 
+Codex automatic reset spending has two independent permissions (#2078,
+#3417): `week` allows a reset when the week is exhausted and no account can
+answer, at most once a week; `expiring` allows the earliest expiring card
+when its windows have been used. The card is normally spent before expiry
+by the configured `CodexResetLead` (30 minutes by default). If the account
+is held up and its recovery is unknown or no earlier than that spend time,
+the card is spent on the next check instead. The background check uses
+`expiringResetSpent` in [`codex_expiring.go`](../../internal/provider/codex_expiring.go);
+routing uses the same time through `Allowance.Restarts`. Expired cards and
+unused windows spend nothing. Manual use remains an explicit user action.
+`TestResetSpentAsLateAsSafe`, `TestSpendExpiringCodexResets`,
+`TestRestartsWhenHeldUp` and `TestCodexAutoResetCases` exercise this with
+fixed times, fake callbacks and a local fake vendor; no real cards are needed.
+
 An allowance deliberately not requested (a saved Claude account outside
 its card refresh, or allowances set to *When I ask*) can use the last
 reading with `readDeferred: true`. `AsOf` and `ReadAt` still date that
@@ -1805,3 +1819,10 @@ real `~/.codex`, `~/.claude`, `~/.config/gcloud` or `~/.config/magpie` files.
 Vertex AI's tests send Vertex AI, Google's token endpoint and IAM Credentials
 to a server of their own (`VertexForTest`). Check a change
 against real accounts in a sandbox HOME, as [Code standards](../code-standards.md#acceptance-criteria) describes.
+
+### Suspended fork cooldown settings
+
+Current production follows upstream account/key rest rules. The trial's
+`cooldown` / `accountCooldown` layered overrides and editor are not active.
+Their earlier precedence and persistence contract is retained in the
+[historical trial](../fork/archive/cooldown-settings.md), not this current API.

@@ -1,5 +1,25 @@
 # Notes for coding agents
 
+## Integrating this production fork
+
+For docker1 upgrades read the workstation skill `magpie-production-upgrade`
+(`~/.agents/skills/magpie-production-upgrade/SKILL.md`) and [PATCHES.md](PATCHES.md).
+Match live image and receipt to the actual build commit. Start a separate
+worktree at the requested upstream tag. Check upstream issues, PRs, source,
+tests and contribution policy. For each real failure, prefer upstream behavior
+when sufficient. Record retained, narrowed, retired and conflicting patches,
+decision needed, upstream submission prospects and regression evidence in
+PATCHES.md on every integration. Record each deployment attempt and outcome
+in docs/fork/evidence and link it here through the ledger. Never publish
+externally without authorization.
+
+Use the tested scripts/deploy-docker1.sh on docker1. Respect the owner's
+failure policy. For forward-only deployments use --accept-only --no-rollback,
+keep the backup and old container, then observe health externally for ten
+minutes. Notify the owner first on failure, preserve evidence and test a new
+patch build before switching again. Never reuse a claimed round or label
+immediate acceptance as full PASSED.
+
 ## Subsystem design and review
 
 Before changing a documented subsystem, read its
