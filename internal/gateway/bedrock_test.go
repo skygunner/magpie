@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -246,7 +247,8 @@ func TestBedrockBetas(t *testing.T) {
 // effort is "none".
 type gptBedrock struct {
 	bedrock
-	responses bool
+	responses   bool
+	chatRefusal string
 }
 
 const toolsEffortRefusal = `{"error":{"code":null,"message":"Amazon Bedrock: Function tools with reasoning_effort are not supported for global.openai.gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.","param":null,"type":"invalid_request_error"}}`
@@ -264,7 +266,7 @@ func (b *gptBedrock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if _, tools := m["tools"]; tools && m["reasoning_effort"] != "none" {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
-			io.WriteString(w, toolsEffortRefusal)
+			io.WriteString(w, cmp.Or(b.chatRefusal, toolsEffortRefusal))
 			return
 		}
 		w.Header().Set("Content-Type", "text/event-stream")

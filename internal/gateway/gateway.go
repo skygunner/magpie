@@ -9239,9 +9239,15 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 		if from == provider.Responses && !keep {
 			body = customCallsAsFunctions(p, model, body)
 		}
-		status, msg, done := s.passthrough(w, r, p, from, model, body, &call.Usage)
+		status, msg, done := s.passthrough(w, r, p, model, body, call)
 		if done {
 			return status, msg
+		}
+		if call.To != from {
+			// Chat already refused this turn. Don't route it back there
+			// if Responses also refuses it.
+			p = p.WithModelAPIs(map[string]provider.Protocol{model: call.To})
+			return s.translate(w, r, p, from, call.To, model, body, &call.Usage)
 		}
 		// the model isn't served on the client's own API: speak another;
 		// or it turned the custom tools away just now: speak it translated,
@@ -10326,10 +10332,10 @@ func biliProxied(path string) bool {
 
 // passthrough relays a request the provider understands as-is, with the
 // model name swapped for the provider's own. The token counts the reply
-// carries are read on the way past into u. done is false, with nothing
-// written, when the provider serves the model on another of its endpoints
-// but not this one.
-func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.Provider, proto provider.Protocol, model string, body []byte, u *Usage) (status int, msg string, done bool) {
+// carries are read on the way past into call. When done is false nothing
+// was written: translate on call.To if changed, else try the next API.
+func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.Provider, model string, body []byte, call *Call) (status int, msg string, done bool) {
+	proto, u := call.To, &call.Usage
 	if a := asSentFor(r.Context(), p, proto); a != nil {
 		// a plugin that wants the agent's request as it came
 		// (plugin_as_sent.go)
@@ -11380,11 +11386,17 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 		}
 	}
 	if proto == provider.Chat && res.StatusCode == http.StatusBadRequest && bodyEffort(proto, body) != "none" {
-		// tools with reasoning refused on chat, and no Responses API to
-		// take them to: asked again without reasoning (#176)
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 		res.Body.Close()
 		res.Body = io.NopCloser(bytes.NewReader(b))
+		if s.responsesForChatTools(p, model, b) && hasTools(body) {
+			// Only this turn needs Responses. A plain Chat turn still works.
+			u.RequestID = ""
+			call.To = provider.Responses
+			return res.StatusCode, explained(p, model, res, b), false
+		}
+		// tools with reasoning refused on chat, and no Responses API to
+		// take them to: asked again without reasoning (#176)
 		if toolsWithoutEffort.Match(b) && !s.servesElsewhere(p, model, proto) && !s.turnedAway(p, model, "none", proto) {
 			off, err := s.forward(r.Context(), p, proto, model, path, p.Prepare(withBodyEffort(proto, body, "none")), r.Header)
 			if err != nil {
@@ -13215,6 +13227,12 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 			continue
 		}
 		if to == provider.Chat && res.StatusCode == http.StatusBadRequest && req.Effort != "none" &&
+			len(req.Tools) > 0 && s.responsesForChatTools(p, model, b) {
+			to = provider.Responses
+			p = p.WithModelAPIs(map[string]provider.Protocol{model: to})
+			continue
+		}
+		if to == provider.Chat && res.StatusCode == http.StatusBadRequest && req.Effort != "none" &&
 			toolsWithoutEffort.Match(b) && !s.servesElsewhere(p, model, to) && !offAsked && !s.turnedAway(p, model, "none", to) {
 			// tools with reasoning refused on chat, and no Responses API
 			// to take them to: asked again without reasoning (#176). Once
@@ -13302,6 +13320,14 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 // /v1/chat/completions. To use function tools, use /v1/responses or set
 // reasoning_effort to 'none'.").
 var toolsWithoutEffort = lazyre.New(`(?is)tools with reasoning_effort are not supported.*reasoning_effort to .?none`)
+
+func (s *Server) responsesForChatTools(p provider.Provider, model string, b []byte) bool {
+	return toolsNeedResponses.Match(wordsOf(b)) && slices.Contains(s.usable(p, model), provider.Responses)
+}
+
+// OpenAI refuses the combination even when the client left effort at the
+// model's default. This is not a refusal of Chat for the model as a whole.
+var toolsNeedResponses = lazyre.New(`(?i)function tools conflict with the (?:requested|default) ['"]?reasoning_effort['"]? in chat completions\b`)
 
 // effortRequired is an upstream turning a request away for asking no
 // reasoning effort, or none, from a model that needs one: "reasoning
