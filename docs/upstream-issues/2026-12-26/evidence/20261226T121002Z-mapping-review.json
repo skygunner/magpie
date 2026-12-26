@@ -1,0 +1,17 @@
+{
+  "baseline_count": 429,
+  "fix_ref_count": 430,
+  "added_since_20261218": [
+    {
+      "ref": "fix/chat-tools-reasoning-responses",
+      "sha": "e6b80acf083b33dc2ae33c1bb41666c784d89771",
+      "issue": 2670,
+      "note": "fix/chat-tools-reasoning-responses; #2670 outside the 389-issue tracked inventory; reply comment 8080098935 posted 2026-12-26T00:26:10Z"
+    }
+  ],
+  "removed_since_20261218": [],
+  "head_changes_since_20261218": {},
+  "inventory_total": 389,
+  "inventory_fetched": 388,
+  "note": "inventory is the prior ledger's 389 (388 fetched in this sweep + #10412 checked separately via API: closed 2026-12-17T01:35:31Z, unchanged since prior ledger)"
+}
