@@ -2626,7 +2626,24 @@ group time. *Slow to start* (`firstToken`) continues to time streams only.
 For a client that waits **150 seconds**, start with **50 seconds**. One
 stalled attempt leaves about 100 seconds for the rest of the request,
 less queueing and other overhead. Allow more time for models that normally
-take longer to finish. The gateway cannot infer a client's private timeout.
+take longer to finish.
+
+**Client time budget (optional).** On each HTTP request send a single
+`X-Magpie-Timeout-Ms` header with the positive decimal number of milliseconds
+left. For a 150-second call, 20 seconds already spent leaves `130000`,
+including any retries. Keep the original client deadline. The header
+cannot grant access or extend a limit. Magpie consumes it locally.
+Missing, duplicate or malformed values leave the usual timeouts in force.
+
+With a budget, a group can shorten an enabled wait to give another
+member time to answer safely. `firstToken: -1` disables the group's
+stream wait. A provider's own positive first-token limit still takes
+precedence. Whole replies still need a positive `nonStreamTimeout` on
+the group or an enclosing group. The overall deadline applies even with
+both waits off. In Smart groups repeated slow replies can break a tie
+until speed recovers or the evidence fades. Omit the header to keep the
+old behavior.
+See [how time is shared and recorded](subsystems/gateway-routing.md#client-request-budget).
 
 To change only this setting on an existing `group/general`, send the
 following body to `POST /v1/magpie/admin/routing-groups/update` using

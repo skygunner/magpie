@@ -17,6 +17,20 @@ mean upstream implements every former fork guarantee.
   (image `5561a5ca9ccf`) received ACCEPTED. Separate 10-minute health
   observation passed. Check the live binary and receipt before each upgrade.
 
+## MAGPIE-1227-ADAPTIVE · local candidate on 0.1.7744-p2 · 2026-12-27
+
+Base `56dfb9af3` retains p2's independent whole-reply clock. An optional
+[client budget](docs/reference.md#routing-groups) can shorten enabled
+member waits and the request as a whole. A short share expiring hands
+over a replayable, uncommitted request without a cooldown. On budgeted
+calls only, Smart can break an otherwise equal choice on repeated slow
+answers. Keep #3791 suspended. Cancellation and an isolated 499 do not
+teach the preference.
+
+See the [routing contract](docs/subsystems/gateway-routing.md#client-request-budget)
+and [local checks](docs/fork/evidence/2026-12-27-adaptive/README.md).
+No upstream integration, submission, deployment or settings change.
+
 ## MAGPIE-1227-RESILIENCE · 0.1.7744-p2 · 2026-12-27
 
 Base `44418cb5d` includes the 7744 rollout evidence. The control session
