@@ -1,8 +1,10 @@
 package gateway
 
 import (
+	"bufio"
 	"context"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -78,6 +80,52 @@ func TestRequestBudgetIncludesUploadAndQueue(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestRequestBudgetSocketUpload(t *testing.T) {
+	fresh(t)
+	gw := httptest.NewServer(New().Handler())
+	defer gw.Close()
+	conn, err := net.Dial("tcp", strings.TrimPrefix(gw.URL, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	conn.SetDeadline(time.Now().Add(2 * time.Second))
+	io.WriteString(conn, "POST /v1/chat/completions HTTP/1.1\r\nHost: localhost\r\nX-Magpie-Timeout-Ms: 60\r\nContent-Length: 20\r\n\r\n{")
+	res, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 504 {
+		t.Fatalf("budget expired during upload: %d", res.StatusCode)
+	}
+}
+
+func TestRequestBudgetQueue(t *testing.T) {
+	fresh(t)
+	v := &countedOK{}
+	up := httptest.NewServer(v)
+	defer up.Close()
+	one := 1
+	p := provider.Provider{ID: "a", Name: "A", Key: "k", Chat: up.URL + "/v1", Models: []string{"m"}, MaxConcurrency: &one, QueueWait: 3}
+	if err := provider.Save(p); err != nil {
+		t.Fatal(err)
+	}
+	s := New()
+	key := "a#" + provider.KeyID("k")
+	release, ok := s.lanes.acquire(t.Context(), key, 1)
+	if !ok {
+		t.Fatal("lane unavailable")
+	}
+	defer release()
+	w := budgetedChat(t, s, streamReq("a/m"), "300")
+	tries := lastRoute(s).Tries
+	if w.Code != 504 || v.asks.Load() != 0 || s.Lanes()[key].Waiting != 0 || len(tries) != 1 ||
+		tries[0].Phase != "admission" || tries[0].Fail != "request_budget" || tries[0].Rest != nil {
+		t.Fatalf("status %d, calls %d, tries %+v", w.Code, v.asks.Load(), tries)
+	}
 }
 
 func TestRequestBudgetPassErrors(t *testing.T) {
