@@ -439,6 +439,8 @@ type Weighed struct {
 	// UseFirst: its provider is set to be used first, which Smart puts
 	// ahead of the other providers' (provider.Provider.UseFirst)
 	UseFirst bool `json:"useFirst,omitempty"`
+	// RecentSlow records the Smart tie break for a budgeted group.
+	RecentSlow bool `json:"recentSlow,omitempty"`
 	// Window: left out as the request is longer than this, its model's
 	// context window (roomy), unless every one with room is out of its
 	// allowance (#3749)
@@ -799,6 +801,8 @@ type planned struct {
 	// dry: planned for a preview (PlanGroup), every pool's state left as
 	// it was
 	dry bool
+	// adaptive lets the group asked for break Smart ties on recent replies.
+	adaptive bool
 	// media, decides, size: what the request is, as each candidate has it
 	media, decides bool
 	size           int
@@ -817,6 +821,7 @@ func (w Weighed) shown() string {
 func weighed(c candidate, p provider.Provider, wg weighing, fallback bool, from provider.Protocol) Weighed {
 	w := Weighed{ID: c.rest, Provider: p.ID, Name: p.Name, Icon: p.Icon, Preset: p.Preset, Model: c.model, Fixed: c.effort, Fast: c.fast, Ultra: c.fast && c.ultra,
 		Routing: p.Routing, Fallback: fallback, Shared: c.rest != p.ID, Rank: c.rank, NoURL: c.noURL, Reserve: c.reserve, UseFirst: c.p.UseFirst, PastCap: c.pastCap}
+	w.RecentSlow = c.recentSlow
 	switch {
 	case c.p.Account != nil:
 		w.Kind, w.Who, w.Agent, w.Plan = "account", c.p.Account.User, c.p.Account.Agent, c.p.Account.Plan

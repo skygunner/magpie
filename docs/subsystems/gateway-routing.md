@@ -7709,6 +7709,39 @@ fields. The existing [live counters](../../internal/gateway/live.go) show
 content progress while a stream runs. See the
 [candidate tests](../../internal/gateway/candidate_budget_test.go).
 
+### Smart ties on budgeted calls
+
+Only a budgeted request to a Smart group can use this preference. A
+manual first choice, an account pin or a matching routing rule bypasses
+it. The group's [existing plan](../../internal/gateway/fallback.go) still
+weighs each nested group as one unit. [Smart](../../internal/routes/strategies.go)
+consults `recentSlow` only for members with room that tie after learning,
+renewals, expiry and wallet ordering. A provider set to lead keeps that
+priority. Explicit routing strategies, model fit, rests, lane limits and
+session affinity keep their decisions.
+
+[The speed records](../../internal/gateway/speed.go) share their existing
+account or key and model identity, lock and 4,096-entry limit. No histories
+or bodies are read. A configured member timeout, a stalled stream, or a
+missed share of at least 10 seconds adds one point. A completed reply
+adds one point for any of the following, otherwise it removes one.
+
+- First content took at least 10 seconds after queueing, local preparation
+  and sending.
+- Measurable generation ran for at least 10 seconds below 10 tokens/s.
+- A whole reply took at least 30 seconds after those deductions and had
+  no output count or averaged below 10 tokens/s.
+
+Points range from 0 to 3 and halve every 20 minutes. Only a score above
+1.5 loses a tie. A single miss leaves the order alone. After at most
+20 minutes without another observation, even the worst score is neutral.
+No probe request is generated. A user reorder invalidates older evidence.
+Failure rest disabled on the provider also disables the preference.
+Client disconnects, an exhausted request or walk, a 499, a quota error
+and a short share expiring contribute no points. See the
+[gateway tests](../../internal/gateway/speed_test.go) and
+[priority tests](../../internal/routes/routes_test.go).
+
 ## Non-streaming group replies
 
 `Group.NonStreamTimeout` (`nonStreamTimeout`, 0–540 whole seconds) limits

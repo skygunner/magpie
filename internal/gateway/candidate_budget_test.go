@@ -176,6 +176,8 @@ func TestAdaptiveCandidateStoredRefusal(t *testing.T) {
 
 func TestAdaptiveCandidateCanceledDuringGeneration(t *testing.T) {
 	fresh(t)
+	forgetSpeeds()
+	t.Cleanup(forgetSpeeds)
 	var asks atomic.Int32
 	serveOn(t, "a", "k", []string{"m"}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.Copy(io.Discard, r.Body)
@@ -206,6 +208,9 @@ func TestAdaptiveCandidateCanceledDuringGeneration(t *testing.T) {
 	}
 	if asks.Load() != 3 || b.asks.Load() != 0 {
 		t.Fatalf("calls %d/%d", asks.Load(), b.asks.Load())
+	}
+	if recentlySlow(candidate{rest: "a", model: "m"}, time.Now()) {
+		t.Fatal("client cancellation taught the router a slow answer")
 	}
 }
 

@@ -4604,6 +4604,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	var cands []candidate
 	var pl planned
 	var group *GroupRef
+	deadline := requestEnd(r.Context())
+	budgeted := !deadline.IsZero() && isAgentTurn(r)
+	adaptive := budgeted && isGroup && g.Routing == "" && g.First == "" && hit == nil && r.Header.Get(AccountHeader) == ""
 	// a conversation's affinity is to one model: another's cache is its
 	// own, and an agent's side requests (a title, a summary) to a smaller
 	// model leave the conversation where it is
@@ -4612,7 +4615,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	leadScope := scope // where the lead of a subagent is kept
 	if isGroup {
 		// a routing group: every member's keys or accounts weighed together
-		cands, pl = planGroupFor(g, ms, from, planned{size: len(body)})
+		cands, pl = planGroupFor(g, ms, from, planned{size: len(body), adaptive: adaptive})
 		var compatible bool
 		if cands, pl, compatible = raccoonSchemaGroup(from, body, cands, pl); !compatible {
 			call.Status, call.Error = 400, "no group member supports the requested JSON schema"
@@ -5247,8 +5250,6 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// Codex's own sign-in waited for first, with Codex kept alive
 		kept = k
 	}
-	deadline := requestEnd(r.Context())
-	budgeted := !deadline.IsZero() && isAgentTurn(r)
 	kept.deferHeaders = budgeted
 	if !deadline.IsZero() && (kept.clientEnd.IsZero() || deadline.Before(kept.clientEnd)) {
 		kept.clientEnd = deadline
@@ -5340,6 +5341,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// way to Codex, and who sealed it remembered once it has answered
 	// (#1099)
 	var sealedBy *candidate
+	var slowReply bool
 	wantWhole := wantsWhole(r.Context())
 	if from == provider.Responses && (compactionTriggerIn(body) || unaryCompact(r)) {
 		watch := &compactionWatch{w: w}
@@ -7153,6 +7155,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			// agent was kept alive (keepQuiet): it is told so, and nobody
 			// else is asked after it has waited that long
 			call.Status, call.Error = http.StatusGatewayTimeout, hw.stuck
+			if adaptive {
+				noteMemberPace(c, true, ended)
+			}
 			try.Status, try.Error = call.Status, call.Error
 			watched.attempt(call, try, c.p.ID, sent, hw, capture)
 			s.trace.update(tr, func(t *Route) { t.Tries[len(t.Tries)-1] = try })
@@ -7202,6 +7207,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				call.Error = fmt.Sprintf("%s: no %s within the group's %ds budget", c.p.Name, waitingFor, int(groupBudget.Seconds()))
 			} else if rest, ok := restSlow(c, time.Now()); ok {
 				try.Rest = &rest
+			}
+			// Tiny client-chosen shares say little about the vendor.
+			if adaptive && (try.Rest != nil || shared && hw.firstWait >= clientRoom) {
+				noteMemberPace(c, true, ended)
 			}
 			try.Status, try.Error = call.Status, call.Error
 			call.TTFT, call.FirstText, call.Flow, call.FirstReasoning = 0, 0, 0, 0
@@ -8845,7 +8854,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				s.thoughtAnswered(c)
 			}
 			// how fast it answered, for Speed first (speed.go)
-			noteTrySpeed(c, try, call.Usage.Output, call.Usage.Reasoning, ended)
+			slowReply = noteTrySpeed(c, try, call.Usage.Output, call.Usage.Reasoning, ended)
 			// a compaction a rule sent to a model of its own leaves the
 			// conversation, and the turn's size, where they were
 			if hit == nil || !hit.Compact {
@@ -8936,6 +8945,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// and Usage views with why
 	if check := replyCheck(r.Context()); check != nil && call.Status < 400 && call.Error == "" && !call.ResponseTruncated {
 		call.Error = check(call.ResponseBody)
+	}
+	if adaptive && sealedBy != nil && call.Status >= 200 && call.Status < 300 && call.Error == "" && r.Context().Err() == nil {
+		noteMemberPace(*sealedBy, slowReply, ended)
 	}
 	replyDigest := ""
 	if link != nil && isTitleKind(call.Kind) && call.Status < 400 && call.Error == "" && !call.ResponseTruncated {

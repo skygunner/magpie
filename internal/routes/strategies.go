@@ -147,7 +147,8 @@ func identity(n int) []int {
 // credits left lapse first (Seat.Lapse) goes first: WorkBuddy's free
 // accounts all renew at the month's end, but the credits each was given
 // end on their own days (zhaocai_83020 on Discord). Then, of prepaid
-// wallets (Seat.Left), the one with more left (#3950). Those alike stay in their order, keeping the
+// wallets (Seat.Left), the one with more left (#3950). A budgeted group's
+// repeated slow answers lose ties. Those alike stay in their order, keeping the
 // vendor's prompt cache warm. Past that, whichever has the most left, and
 // one all but used up only when nothing else can take it: of those, one
 // under 100% first, then one that goes on on its credits (spentBefore).
@@ -199,7 +200,12 @@ var Smart = Strategy{Order: func(_ string, seats []Seat) []int {
 		x, y := a.Lapse.Truncate(time.Hour), b.Lapse.Truncate(time.Hour)
 		if x.Equal(y) {
 			// then a wallet with more left (#3950)
-			return left != nil && left(fine[i], fine[j]) < 0
+			if left != nil {
+				if d := left(fine[i], fine[j]); d != 0 {
+					return d < 0
+				}
+			}
+			return !a.RecentSlow && b.RecentSlow
 		}
 		if x.IsZero() || y.IsZero() {
 			return y.IsZero()

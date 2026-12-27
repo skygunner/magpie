@@ -58,6 +58,7 @@ type candidate struct {
 	// an image, a video, speech, a transcription, an embedding or a rerank,
 	// or a decision (weighRouted)
 	media, decides bool
+	recentSlow     bool
 	// size is the request's body as the agent sent it, in bytes, for Speed
 	// first to count its upload (speed.go); 0 for one it doesn't
 	size int
@@ -1227,6 +1228,12 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 		if routing == provider.Manual {
 			routing = "" // the member picked, its keys or accounts weighed smartly
 		}
+		if pl.adaptive && depth == 0 && g.Routing == "" && len(heads) > 1 {
+			now := time.Now()
+			for i, c := range heads {
+				heads[i].recentSlow = recentlySlow(c, now)
+			}
+		}
 		weighedHeads, wg := weighAs(provider.Provider{ID: provider.GroupPrefix + g.ID, Routing: routing}, heads, "", from, pl.dry)
 		var out []candidate
 		var priceSet settings.Settings
@@ -1236,6 +1243,9 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 			at[c.seat()] = at[c.seat()][1:]
 			u := units[k]
 			if u.cs != nil {
+				if c.recentSlow && len(u.order) > 0 {
+					u.order[0].RecentSlow = true
+				}
 				// what the group's order counted, its head carries: each
 				// of the unit's carries it too, for affinity (speedKept),
 				// and under a price-routed group each row keeps the price

@@ -8,12 +8,170 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/routes"
 )
+
+func TestSmartBudgetedGroupMisses(t *testing.T) {
+	fresh(t)
+	forgetSpeeds()
+	t.Cleanup(forgetSpeeds)
+	var stalled atomic.Bool
+	serveOn(t, "a", "ka", []string{"m"}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.Copy(io.Discard, r.Body)
+		if stalled.Load() {
+			<-r.Context().Done()
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, chatOK)
+	}))
+	serveOn(t, "b", "kb", []string{"m"}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, nonStreamOK)
+	}))
+	g := provider.Group{Name: "general", Members: []string{"a/m", "b/m"}, NonStreamTimeout: 1, Affinity: provider.AffinityOff}
+	if err := provider.SaveGroup(g); err != nil {
+		t.Fatal(err)
+	}
+	s := New()
+	ask := func(session string, budget bool, first, answer string) {
+		t.Helper()
+		r := httptest.NewRequestWithContext(t.Context(), "POST", "/v1/chat/completions", strings.NewReader(nonStreamAsk))
+		r.Header.Set("x-session-id", session)
+		if budget {
+			r.Header.Set("X-Magpie-Timeout-Ms", "4000")
+		}
+		w := httptest.NewRecorder()
+		s.Handler().ServeHTTP(w, r)
+		tries := lastRoute(s).Tries
+		if w.Code != 200 || w.Body.String() != answer || len(tries) == 0 || tries[0].ID != first {
+			t.Fatalf("%s: %d %s, tries %+v", session, w.Code, w.Body, tries)
+		}
+	}
+	stalled.Store(true)
+	for _, session := range []string{"one", "two"} {
+		ask(session, true, "a", nonStreamOK)
+		noRests() // isolate the tie break from the existing cooldown
+	}
+	stalled.Store(false)
+	ask("new", true, "b", nonStreamOK)
+	if order := lastRoute(s).Order; len(order) != 2 || order[0].RecentSlow || !order[1].RecentSlow {
+		t.Fatalf("missing tie break in route: %+v", order)
+	}
+	ask("ordinary", false, "a", chatOK)
+	g.Routing = provider.Ordered
+	if err := provider.SaveGroup(g); err != nil {
+		t.Fatal(err)
+	}
+	ask("ordered", true, "a", chatOK)
+}
+
+func TestSmartBudgetedGroupKeepsSession(t *testing.T) {
+	fresh(t)
+	forgetSpeeds()
+	t.Cleanup(forgetSpeeds)
+	a, b := &countedOK{}, &countedOK{}
+	serveOn(t, "a", "ka", []string{"m"}, a)
+	serveOn(t, "b", "kb", []string{"m"}, b)
+	g := provider.Group{Name: "general", Members: []string{"a/m", "b/m"}, Affinity: provider.AffinitySession}
+	if err := provider.SaveGroup(g); err != nil {
+		t.Fatal(err)
+	}
+	s := New()
+	body := streamReq("group/general")
+	if code, _ := postAs(t, s, "kept", body); code != 200 || a.asks.Load() != 1 {
+		t.Fatal("session did not start on a")
+	}
+	c := candidate{rest: "a", model: "m"}
+	for range 2 {
+		noteMemberPace(c, true, time.Now())
+	}
+	r := httptest.NewRequestWithContext(t.Context(), "POST", "/v1/chat/completions", strings.NewReader(body))
+	r.Header.Set("x-session-id", "kept")
+	r.Header.Set("X-Magpie-Timeout-Ms", "150000")
+	w := httptest.NewRecorder()
+	s.Handler().ServeHTTP(w, r)
+	route := lastRoute(s)
+	if w.Code != 200 || a.asks.Load() != 2 || b.asks.Load() != 0 || route.Affinity == nil || !route.Affinity.Kept {
+		t.Fatalf("calls %d/%d, affinity %+v", a.asks.Load(), b.asks.Load(), route.Affinity)
+	}
+	if recentlySlow(c, time.Now()) {
+		t.Fatal("a successful answer did not restore the member")
+	}
+}
+
+func TestSmartBudgetedGroupSignals(t *testing.T) {
+	forgetSpeeds()
+	t.Cleanup(forgetSpeeds)
+	c := candidate{rest: "a", model: "m"}
+	now := time.Date(2026, 12, 27, 0, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name string
+		try  Try
+		out  int
+		slow bool
+	}{
+		{"slow start", Try{TTFT: 12000, Millis: 12500}, 20, true},
+		{"queue and send", Try{Queued: 8000, Net: &TryNet{Send: 3600}, TTFT: 12000, Millis: 12500}, 20, false},
+		{"sustained trickle", Try{TTFT: 500, Millis: 15500, Flow: 14000}, 60, true},
+		{"brief gap", Try{TTFT: 500, Millis: 1400}, 1, false},
+		{"long answer", Try{TTFT: 500, Millis: 40500, Flow: 37000}, 1200, false},
+		{"slow whole reply", Try{Millis: 40000}, 80, true},
+		{"large whole reply", Try{Millis: 40000}, 1200, false},
+	} {
+		if got := noteTrySpeed(c, tc.try, tc.out, 0, now); got != tc.slow {
+			t.Errorf("%s: slow = %t", tc.name, got)
+		}
+	}
+	noteMemberPace(c, true, now)
+	if recentlySlow(c, now) {
+		t.Fatal("one observation reordered a group")
+	}
+	for range 10 {
+		noteMemberPace(c, true, now)
+	}
+	if !recentlySlow(c, now) || recentlySlow(c, now.Add(speedHalfLife)) ||
+		recentlySlow(candidate{rest: "a", model: "other"}, now) {
+		t.Fatal("preference failed to decay or crossed models")
+	}
+	c.rerouted = now.Add(time.Second)
+	if recentlySlow(c, now.Add(time.Second)) {
+		t.Fatal("preference survived an explicit reorder")
+	}
+	c.rerouted, c.p.RestCap = time.Time{}, provider.RestCapOff
+	if recentlySlow(c, now) {
+		t.Fatal("preference ignored opt-out")
+	}
+}
+
+func TestSmartBudgetedGroupIgnores499(t *testing.T) {
+	fresh(t)
+	forgetSpeeds()
+	t.Cleanup(forgetSpeeds)
+	a := &scripted{replies: []reply{{499, "", `{"error":{"message":"canceled"}}`}, {200, "", chatOK}}}
+	scriptedOn(t, "a", provider.Chat, a)
+	b := &countedOK{}
+	serveOn(t, "b", "kb", []string{"m"}, b)
+	if err := provider.SaveGroup(provider.Group{Name: "general", Members: []string{"a/m", "b/m"}, NonStreamTimeout: 10}); err != nil {
+		t.Fatal(err)
+	}
+	s := New()
+	c := candidate{rest: "a", model: "m"}
+	noteMemberPace(c, true, time.Now()) // one prior miss, insufficient on its own
+	w := budgetedChat(t, s, nonStreamAsk, "4000")
+	tries := lastRoute(s).Tries
+	if w.Code != 499 || len(tries) != 1 || tries[0].Rest != nil || recentlySlow(c, time.Now()) {
+		t.Fatalf("499: %d, tries %+v", w.Code, tries)
+	}
+	if w := budgetedChat(t, s, nonStreamAsk, "4000"); w.Code != 200 || a.n != 2 || b.asks.Load() != 0 {
+		t.Fatalf("after 499: %d, calls %d/%d", w.Code, a.n, b.asks.Load())
+	}
+}
 
 // Speed lately is a decayed average: a sample counts half after
 // speedHalfLife against those since, and a seat not measured for
