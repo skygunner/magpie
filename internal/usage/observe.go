@@ -44,6 +44,7 @@ type Watch interface {
 const (
 	NonStreamTimeoutErrType = "nonstream_timeout"
 	GroupBudgetErrType      = "group_budget"
+	RequestBudgetErrType    = "request_budget"
 )
 
 // Request is what an Observer is told of a request as it starts.

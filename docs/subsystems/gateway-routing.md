@@ -7656,6 +7656,23 @@ envelope, not client parsing or business completion, and cannot retrospectively
 validate historical records. `protocol_reply_test.go` covers these boundaries.
 
 
+## Client request budget
+
+An HTTP client may send `X-Magpie-Timeout-Ms` once with the remaining
+milliseconds of this call. [`takeRequestBudget`](../../internal/gateway/request_budget.go)
+consumes the header at entry, before header logging or forwarding. Only
+a positive base-ten integer that fits a Go duration is used. Empty, signed,
+duplicate, comma-separated, zero and overflowing values are ignored. The
+hint grants no access. A WebSocket handshake does not set a turn budget.
+
+The deadline includes upload, queueing, routing, pauses, all attempts and
+the answer. It can only shorten an existing deadline. `X-Magpie-Wait`
+still limits retry pauses. An exhausted request stops work without a
+model rest. Before commitment the gateway returns 504. After commitment
+it leaves the response alone. Routing, usage and the bounded OTLP timeout
+reason distinguish `request_budget` from a client disconnect (499).
+See [the request tests](../../internal/gateway/request_budget_test.go).
+
 ## Non-streaming group replies
 
 `Group.NonStreamTimeout` (`nonStreamTimeout`, 0–540 whole seconds) limits

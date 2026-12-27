@@ -70,6 +70,9 @@ func sideTimeout(ctx context.Context) (sideTimedOut, bool) {
 // told apart (#2318). The first is no failure either, as the usage log and
 // the pages count it (usage.CanceledBy); the second is.
 func canceled(ctx context.Context) (int, string) {
+	if context.Cause(ctx) == errRequestBudget {
+		return http.StatusGatewayTimeout, errRequestBudget.Error()
+	}
 	if t, ok := sideTimeout(ctx); ok {
 		return usage.StatusCanceled, "magpie stopped waiting: its " + t.what + " had " + t.Error()
 	}

@@ -5247,6 +5247,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// Codex's own sign-in waited for first, with Codex kept alive
 		kept = k
 	}
+	deadline := requestEnd(r.Context())
+	if !deadline.IsZero() && (kept.clientEnd.IsZero() || deadline.Before(kept.clientEnd)) {
+		kept.clientEnd = deadline
+	}
 	var sentMs int64 // ms from the request to its answering try going to the vendor
 	// of it, magpie's own, the tries that failed first and the wait for a
 	// slot (usage.Record.Own, Retried, Queued: #1532)
@@ -5452,6 +5456,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		}
 	}()
 	for i := 0; i < len(cands); i++ {
+		if r.Context().Err() != nil {
+			call.Status, call.Error = canceled(r.Context())
+			break
+		}
 		if failedRow != nil {
 			failedRow()
 			failedRow = nil
@@ -6830,6 +6838,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					// the slot is the vendor's until the reply is read to
 					// its end or the agent has gone: attempt returns then
 					defer release()
+					if ctx.Err() != nil {
+						return
+					}
 					if !streams && isGroup && nonStreamTimeout > 0 && len(cands) > 1 &&
 						!pass && hw.hold && !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout) &&
 						canRetryNonStream(r, from, c.p, attemptBody) {
@@ -6899,7 +6910,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			logged()
 			break
 		}
-		if !streams && hw.slow {
+		if !streams && hw.slow || !hw.passing && context.Cause(r.Context()) == errRequestBudget {
 			// A partial reply is neither an answer nor a vendor error.
 			// Keep it out of the reviewer, attempt log and observers.
 			hw.held.Reset()
@@ -7091,10 +7102,13 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			sentMs = min(sentMs, call.TTFT)
 			ownMs, retriedMs, queuedMs = splitSent(sentMs, start, firstBegan, began, asked.Load(), queued, try.Net)
 		}
-		if r.Context().Err() != nil && !hw.ended {
+		if r.Context().Err() != nil && (!hw.ended || context.Cause(r.Context()) == errRequestBudget) {
 			// the agent went away: nobody failed, and nobody else is asked
 			call.Status, call.Error = canceled(r.Context())
 			try.Status, try.Error, try.Fail = call.Status, call.Error, failCanceled
+			if call.Status == http.StatusGatewayTimeout {
+				try.Fail, call.Usage.ErrType = failRequestBudget, failRequestBudget
+			}
 			watched.attempt(call, try, c.p.ID, sent, hw, capture)
 			s.trace.update(tr, func(t *Route) { t.Tries[len(t.Tries)-1] = try })
 			break
@@ -8861,6 +8875,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	}
 	if len(skipped) > 0 {
 		call.Fallback = strings.Join(skipped, "; ")
+	}
+	if call.Status == http.StatusGatewayTimeout && context.Cause(r.Context()) == errRequestBudget {
+		call.Usage.ErrType = failRequestBudget
 	}
 	call.Millis = time.Since(start).Milliseconds()
 	if !ended.IsZero() {

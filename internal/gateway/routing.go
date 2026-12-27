@@ -684,8 +684,9 @@ const (
 	// shared by both kinds of slow replies (restSlow).
 	failSlow = "slow"
 	// A whole reply missed its own deadline or ran out of group time.
-	failNonStream   = usage.NonStreamTimeoutErrType
-	failGroupBudget = usage.GroupBudgetErrType
+	failNonStream     = usage.NonStreamTimeoutErrType
+	failGroupBudget   = usage.GroupBudgetErrType
+	failRequestBudget = usage.RequestBudgetErrType
 	// failLoop: the reply was ended stuck in a loop (#1359) — the agent
 	// is told, and nobody rests, as the model, not the account, looped
 	failLoop = "loop"
