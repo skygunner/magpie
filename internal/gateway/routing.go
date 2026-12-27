@@ -169,7 +169,28 @@ func plainUnavailable(c candidate, status int, body []byte) bool {
 	_, refused := policyRefusal(body)
 	return failureOf(c, status, body) == failOther && !vendorOverloaded(status, body) &&
 		!modelRefused(status, body) && !codexReset(status, body) && !protectionRefused(status, body) && !refused &&
-		!bodyHas(body, didNotStream) && !unansweredWords.Match(body) && refusalWords(status, body) != ""
+		!bodyHas(body, didNotStream) && !unansweredWords.Match(body) &&
+		!c.queuedForModel(provider.Unechoed(body)) && refusalWords(status, body) != ""
+}
+
+// A queue named for this model is its own congestion (#3213), even when
+// two accounts give the same reply. The broader queued check in patience.go
+// ends the rounds without having to know whose queue it is. Here the
+// vendor's message must name the model actually sent. "Busy" alone says
+// nothing about a queue.
+var modelQueue = lazyre.New(`(?i)^(?:[\w.-]+:\s+)?(?:([\w.-]+)\s+)?` +
+	`(?:queued the request for\s+([^\s(),;]+)(?:$|[;,]|\s+\()|` +
+	`is busy for\s+([^\s(),;]+)\s+\(this plan's queue:\s*[^)\s])`)
+
+func (c *candidate) queuedForModel(body []byte) bool {
+	if c.model == "" {
+		return false
+	}
+	m := modelQueue.FindStringSubmatch(strings.TrimSpace(provider.VendorWords(errScanBytes(body))))
+	if m == nil || strings.EqualFold(m[1], "not") || strings.EqualFold(m[1], "never") {
+		return false
+	}
+	return cmp.Or(m[2], m[3]) == c.p.OwnModelID(c.model)
 }
 
 // unansweredWords are the error Go's client gives a request that had no reply
@@ -2664,7 +2685,7 @@ func (s *Server) restAfterMarked(c candidate, status int, header http.Header, bo
 	// out of allowance or credit for as long as magpie guessed: the vendor
 	// named no time, nor did the user (asksAt)
 	guessed := false
-	// a failure counted past the account's, for its model alone (below)
+	// a failure counted for its model alone or past the account's (below)
 	modelBackoff := false
 	// a failure rested by a full window that counts some models only
 	// (below): that model is out, not the account
@@ -2916,8 +2937,13 @@ func (s *Server) restAfterMarked(c candidate, status int, header http.Header, bo
 			r.By = byPlan
 			break
 		}
+		// A 5xx naming the model's queue counts on its own ladder from
+		// the first try. A full subscription window still wins below.
+		modelQueued := why == failOther && !unserved && status >= 500 && status < 600 && c.queuedForModel(body)
+		modelBackoff = modelQueued
+		modelOnly := unserved || modelQueued
 		counted := c.restKey()
-		if unserved {
+		if modelOnly {
 			counted = c.restID()
 		}
 		// failing again while it still rests for a failure of this kind —
@@ -2929,7 +2955,7 @@ func (s *Server) restAfterMarked(c candidate, status int, header http.Header, bo
 		// over by patience) counted each account a dozen times and rested
 		// them all the 10-minute cap at once (ly on Discord: seven Codex
 		// accounts on gpt-6-astra, all resting minutes)
-		again := backingOff(counted, now) || !unserved && c.model != "" && backingOff(c.restID(), now)
+		again := backingOff(counted, now) || !modelOnly && c.model != "" && backingOff(c.restID(), now)
 		routed.Lock()
 		if !again {
 			routed.failures[counted]++
@@ -2942,7 +2968,7 @@ func (s *Server) restAfterMarked(c candidate, status int, header http.Header, bo
 		// account's, a sibling answered since it last did, so the failure
 		// is the model's: it climbs its own ladder and rests alone. A
 		// candidate naming no model has no sibling to tell apart
-		if !unserved && c.model != "" {
+		if !modelOnly && c.model != "" {
 			if !again {
 				routed.failures[c.restID()]++
 			}
@@ -2978,7 +3004,7 @@ func (s *Server) restAfterMarked(c candidate, status int, header http.Header, bo
 			// rests the account, as before
 			windowModel = c.pooled(now)
 		}
-		if r.By == "backoff" && status >= http.StatusInternalServerError && c.reserve == 0 && c.p.AtOnce() > 0 {
+		if r.By == "backoff" && !modelQueued && status >= http.StatusInternalServerError && c.reserve == 0 && c.p.AtOnce() > 0 {
 			// one of the accounts a provider keeps at once (keepAtOnce)
 			// failed with a 5xx that says nothing of it, as a gateway
 			// page between the vendor and its servers does: once is
