@@ -112,6 +112,9 @@ func (o *observed) end(call Call, millis int64) {
 		return
 	}
 	rec := usage.Record{RouteID: o.routeID, Time: call.Time, Agent: call.Agent, Model: call.Model, Status: call.Status, Millis: millis, CallerKeyName: o.keyName}
+	if call.Status == http.StatusGatewayTimeout && call.Usage.ErrType == failGroupBudget {
+		rec.ErrType = failGroupBudget
+	}
 	canceledAs(&rec, call.Status, call.Error)
 	for _, w := range o.watches {
 		w.End(rec)
@@ -129,6 +132,9 @@ func (o *observed) attempt(call Call, attempt Try, providerID, effort string, he
 		Provider: providerID, Model: attempt.Model, Requested: call.Model, Served: u.Served, Effort: effort,
 		Input: u.Input, Output: u.Output, CacheRead: u.CacheRead, CacheWrite: u.CacheWrite, CacheUnknown: u.cacheNotCounted(), Reasoning: u.Reasoning,
 		Millis: time.Since(attempt.Start).Milliseconds(), Status: attempt.Status, TTFT: attempt.TTFT, FirstText: attempt.FirstText, FirstReasoning: attempt.FirstReasoning, ReasoningHidden: attempt.ReasoningHidden, CallerKeyName: o.keyName}
+	if attempt.Fail == failNonStream || attempt.Fail == failGroupBudget {
+		rec.ErrType = attempt.Fail
+	}
 	canceledAs(&rec, attempt.Status, attempt.Error)
 	if wanted := usage.ObservedBodies(); wanted != usage.NoBodies {
 		bodies := call

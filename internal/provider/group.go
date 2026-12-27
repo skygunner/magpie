@@ -183,6 +183,9 @@ const FirstTokenWait = -1
 // its headers (upstreamHeaderWait).
 const FirstTokenLongest = 600
 
+// GroupBudgetSeconds bounds the gateway's walk across slow group members.
+const GroupBudgetSeconds = 540
+
 // FirstTokenOr is the seconds the group lets a member take to its first
 // content: its own FirstToken, else the default for every group
 // (settings' GroupFirstToken); 0 or less waits as long as it takes.
@@ -291,6 +294,9 @@ type Group struct {
 	// asked again on a new connection, then waited for; the slow one
 	// doesn't rest.
 	FirstToken int `json:"firstToken,omitempty"`
+	// NonStreamTimeout gives a member this many seconds to finish a whole
+	// reply while another candidate can answer. Zero sets no limit here.
+	NonStreamTimeout int `json:"nonStreamTimeout,omitempty"`
 	// Patience is how many seconds more a request may be kept, once every
 	// member has failed and nothing of a reply has been sent, for the
 	// members that failed in a way that passes —
@@ -2980,6 +2986,9 @@ func cleanGroup(g Group, f file, whole bool) (Group, error) {
 	}
 	g.Note = CleanNote(g.Note)
 	g.FirstToken = max(g.FirstToken, FirstTokenWait)
+	if g.NonStreamTimeout < 0 || g.NonStreamTimeout > GroupBudgetSeconds {
+		return Group{}, fmt.Errorf("nonStreamTimeout must be between 0 and %d seconds", GroupBudgetSeconds)
+	}
 	if g.Sink {
 		g.NoSink = false
 	}

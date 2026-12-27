@@ -680,11 +680,12 @@ const (
 	// left, and nobody rests — or the reply asked for had no room for more
 	// than its reasoning, and it is asked again for more (voidTurn)
 	failRoom = "room"
-	// failSlow: the member hadn't begun its reply when its group's
-	// FirstToken ran out, nothing of it sent — the next is asked. Once,
-	// nobody rests, as a long prompt is slow anywhere; again and again on
-	// one account's model, that model rests there (restSlow)
+	// failSlow marks a stream's first-token timeout and the model rest
+	// shared by both kinds of slow replies (restSlow).
 	failSlow = "slow"
+	// A whole reply missed its own deadline or ran out of group time.
+	failNonStream   = usage.NonStreamTimeoutErrType
+	failGroupBudget = usage.GroupBudgetErrType
 	// failLoop: the reply was ended stuck in a loop (#1359) — the agent
 	// is told, and nobody rests, as the model, not the account, looped
 	failLoop = "loop"
@@ -3481,7 +3482,7 @@ func remoteModelRest(c candidate, why string, header http.Header) bool {
 }
 
 // restSlow backs off the model on this account or key from its first missed
-// first-token deadline. Overlapping attempts share the active rest.
+// reply deadline. Overlapping attempts share the active rest.
 func restSlow(c candidate, now time.Time) (Rest, bool) {
 	if c.p.NoFailRest() || c.off {
 		return Rest{}, false

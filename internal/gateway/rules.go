@@ -1846,12 +1846,12 @@ func ruleEffort(c candidate, hit *RuleHit, nested []NestedRule, ms []provider.Me
 }
 
 // homeCands sends the keys or accounts of the rule's members as the
-// member the rule names has them: fast, its first token's wait and how long
+// member the rule names has them: fast, its reply deadlines and how long
 // it is waited out, where a group ahead of it has the same model too
 // (#2361), with the trace following that place. above are the groups the
 // rule's own group is reached through, itself last, none for the group
 // asked for: a nested group's rule has its members from that group down
-// (Member.Below), so what they set of the two waits is above's when no
+// (Member.Below), so what they set of the waits is above's when no
 // group further in sets its own (Pluviophile on Discord).
 // A trace row is written only where order has one for the candidate: a
 // plan shorter than cs (none made) leaves the candidates homed, untraced.
@@ -1861,7 +1861,7 @@ func homeCands(cs []candidate, ms []provider.Member, order []Weighed, above []pr
 			m := ms[j]
 			m.Via = slices.Concat(above, m.Via)
 			cs[i].fast, cs[i].ultra = m.Fast, m.Ultra
-			cs[i].firstToken, cs[i].patience = innerFirstToken(m), innerPatience(m)
+			cs[i].memberWaits(m)
 			if i < len(order) {
 				order[i].Via = m.Groups()
 			}

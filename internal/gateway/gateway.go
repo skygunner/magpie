@@ -5979,6 +5979,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// asked again, of it or of the next candidate. Only a stream the
 		// agent has the headers of already is held, to be told in it
 		pass := c.p.PassesErrors()
+		nonStreamTimeout := cmp.Or(c.nonStreamTimeout, g.NonStreamTimeout)
 		// an answer of a member the group's reviewer reads is held whole
 		// for it (review.go)
 		reviewed := !pass && reviewsAfter(cands, i, reviewer)
@@ -6634,7 +6635,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			// a slow turn was (TryNet)
 			ctx = httptrace.WithClientTrace(ctx, nt.hooks(&asking, &asked, &wrote))
 			ctx = withBodyPace(ctx, &nt)
-			hw.sending = nt.sending
+			if streams {
+				hw.sending = nt.sending
+			}
 			// the headers of its vendor's reply the provider passes on go
 			// with the try's own, to the agent if it is the one it gets
 			// (#4145)
@@ -6827,6 +6830,21 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					// the slot is the vendor's until the reply is read to
 					// its end or the agent has gone: attempt returns then
 					defer release()
+					if !streams && isGroup && nonStreamTimeout > 0 && len(cands) > 1 &&
+						!pass && hw.hold && !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout) &&
+						canRetryNonStream(r, from, c.p, attemptBody) {
+						// One absolute deadline from dispatch through the whole
+						// reply. The last candidate gets the remaining walk.
+						left := groupBudget - time.Since(walkBegan)
+						if left <= 0 {
+							hw.slow, hw.budgeted = true, true
+							return
+						}
+						hw.firstWait = time.Duration(min(nonStreamTimeout, provider.GroupBudgetSeconds)) * time.Second
+						if last || left <= hw.firstWait {
+							hw.firstWait, hw.budgeted = left, true
+						}
+					}
 					defer hw.watch()()
 					defer notePhase(ctx, "upstream")()
 					hw.onceKept(func() {
@@ -6881,7 +6899,14 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			logged()
 			break
 		}
-		hw.settle()
+		if !streams && hw.slow {
+			// A partial reply is neither an answer nor a vendor error.
+			// Keep it out of the reviewer, attempt log and observers.
+			hw.held.Reset()
+			hw.arrivalError, hw.status = nil, 0
+		} else {
+			hw.settle()
+		}
 		if hw.code() > 0 && hw.code() < 400 && !hw.refused {
 			heardReasoning(r, agent, call.Kind, from, c, call.To, call.Usage, hw.saidHeader(reasoningIncludedHeader))
 		}
@@ -7088,16 +7113,23 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			break
 		}
 		if hw.slow {
-			// no first content in the group's FirstToken, and nothing of
-			// it sent. A slow candidate with another route available rests
-			// from its first timeout (restSlow).
-			call.Status, call.Error = http.StatusGatewayTimeout, fmt.Sprintf("%s: no first token in %ds", c.p.Name, firstToken)
-			try.Status, try.Error, try.Fail = call.Status, call.Error, failSlow
+			waitingFor, seconds := "first token", firstToken
+			try.Fail = failSlow
+			if !streams {
+				waitingFor, seconds = "complete non-streaming reply", nonStreamTimeout
+				try.Fail = failNonStream
+				if hw.budgeted {
+					try.Fail = failGroupBudget
+				}
+				call.Usage.ErrType = try.Fail
+			}
+			call.Status = http.StatusGatewayTimeout
+			call.Error = fmt.Sprintf("%s: no %s in %ds", c.p.Name, waitingFor, seconds)
 			// a member left out as resting only for a while (briefLeftOf)
 			// is asked next, as after a failure, before the last one is
 			// asked again (#9166): it is not the last one left
 			leftOut := false
-			if last && len(briefLeft) > 0 {
+			if last && streams && len(briefLeft) > 0 {
 				if m, more, ok := nextBrief(briefLeft, false); ok {
 					cands, briefLeft, leftOut = append(slices.Clip(cands), m), more, true
 				}
@@ -7112,11 +7144,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			} else if hw.budgeted {
 				// cut short by the walk's budget, not slow of its own
 				// accord: nobody rests for it
-				call.Error = fmt.Sprintf("%s: no first token within the group's %ds budget", c.p.Name, int(groupBudget.Seconds()))
-				try.Error = call.Error
+				call.Error = fmt.Sprintf("%s: no %s within the group's %ds budget", c.p.Name, waitingFor, int(groupBudget.Seconds()))
 			} else if rest, ok := restSlow(c, time.Now()); ok {
 				try.Rest = &rest
 			}
+			try.Status, try.Error = call.Status, call.Error
 			call.TTFT, call.FirstText, call.Flow, call.FirstReasoning = 0, 0, 0, 0
 			watched.attempt(call, try, c.p.ID, sent, hw, capture)
 			s.trace.update(tr, func(t *Route) { t.Tries[len(t.Tries)-1] = try })
