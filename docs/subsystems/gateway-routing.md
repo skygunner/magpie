@@ -7730,11 +7730,12 @@ keeps its child groups in place. A rule selecting a child can still
 leave that child's own choices to its strategy.
 
 Without a hint the gateway assumes no client deadline. The first member
-keeps its configured wait. After one, two, three and four or more missed
-member clocks in this walk, a timed member with a usable alternative
-gets 2/3, 1/2, 2/5 and 1/3 of its own limit respectively. The floor is
-10 seconds or half the configured limit, whichever is smaller. A 105 s
-limit thus gives 105, 70, 52.5, 42 and 35 s. Upload credit and the walk
+keeps its configured wait. With an eligible alternative, one expired
+member clock leaves 80% of the next member's own limit. Two or more
+leave two thirds. A 105 s limit gives 105, 84 and then 70 s. This
+bounds repeated cuts on slow multi-provider requests. The clock measures
+first content for streams and a complete reply for buffered requests.
+Upload credit and the walk
 deadline still apply. A disabled clock stays off. The last candidate
 keeps the existing last-attempt policy. No reduction applies after first
 content. While a timed stream can hand off, keepalives wait so a
