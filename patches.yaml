@@ -400,6 +400,7 @@ patches:
   - scripts/forkctl.py
   - scripts/test_forkctl.py
   - scripts/watch_magpie.py
+  - scripts/review-nightly.sh
   tests:
   - scripts/test_production_gate.py#test_replaced
   - scripts/test_forkctl.py#test_unregistered
