@@ -18,6 +18,15 @@ mean upstream implements every former fork guarantee.
   observation passed. The [p2 rollout](docs/fork/evidence/2026-12-27-nonstream/production.md)
   records the prior deployment. Check the live binary and receipt before each upgrade.
 
+## MAGPIE-ROBUSTNESS-P4 · local routing candidate · 2026-12-27
+
+Base `6bb1e0e71` includes acceptance records for p3 build `062cd2cff`.
+Keep p3's optional deadline. Add [same-priority provider handoff](docs/subsystems/gateway-routing.md#handoff-after-a-missed-member-clock)
+and reduce enabled waits after misses for callers without a hint.
+Scope nested slow points to the group path and exclude shortened waits.
+Recheck these local policies against native routing at the next upgrade.
+No deployment, settings change, new retry or upstream submission.
+
 ## 0.1.7744-p3 · budgeted routing · 2026-12-27
 
 Built on the p2 fork with MAGPIE-1227-ADAPTIVE. Extend the [slow-peer

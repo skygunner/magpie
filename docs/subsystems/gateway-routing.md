@@ -7709,6 +7709,43 @@ fields. The existing [live counters](../../internal/gateway/live.go) show
 content progress while a stream runs. See the
 [candidate tests](../../internal/gateway/candidate_budget_test.go).
 
+### Handoff after a missed member clock
+
+On a replayable group call, a timeout before first content or a complete
+reply lets [the walk](../../internal/gateway/request_budget.go) move other
+providers ahead of the stalled provider's remaining models. This happens
+only if the next choice would repeat that provider. The walk keeps both
+sets in their previous relative order and retains every fallback. It
+does not send probes, change retry counts or assign provider-wide blame.
+A 429 follows the existing rate-limit path and adds no timeout.
+
+The shift stops at the first different priority or group boundary.
+Only adjacent direct seats tied by [the planner](../../internal/routes/strategies.go)
+qualify. Speed measurements must match exactly since two near estimates
+can straddle a band. A probe, kept affinity, pin, manual pick, model rule,
+explicit member order, cost routing, peak restriction, active sinking,
+rest or reserve prevents the corresponding change. An ordered parent
+keeps its child groups in place. A rule selecting a child can still
+leave that child's own choices to its strategy.
+
+Without a hint the gateway assumes no client deadline. The first member
+keeps its configured wait. After one, two, three and four or more missed
+member clocks in this walk, a timed member with a usable alternative
+gets 2/3, 1/2, 2/5 and 1/3 of its own limit respectively. The floor is
+10 seconds or half the configured limit, whichever is smaller. A 105 s
+limit thus gives 105, 70, 52.5, 42 and 35 s. Upload credit and the walk
+deadline still apply. A disabled clock stays off. The last candidate
+keeps the existing last-attempt policy. No reduction applies after first
+content. While a timed stream can hand off, keepalives wait so a
+discarded response's headers stay private.
+
+`Try.waitMs` also records the initial member clock without a hint.
+`shortened` marks the reduction above, `adaptive` the client share and
+`providerSwitch` a changed tail after a timeout. The plan shows the
+original order and the tries show actual dispatch. Both shorter clocks
+use `candidate_budget` without a rest or slow point. See the
+[loopback tests](../../internal/gateway/peer_handoff_test.go).
+
 ### Routing ties on budgeted calls
 
 Budgeted requests can prefer responsive peers at the top level of Smart,
@@ -7718,9 +7755,10 @@ only within the same free expiry hour (including ties with unknown expiry).
 Paid seats keep Smart ordering and exhausted seats stay last.
 [Fast](../../internal/routes/fastest.go) breaks ties within a speed band
 or among unmeasured seats. Periodic probes still include slow peers.
-Other strategies and calls without a client budget keep their old order. A
-manual first choice, an account pin or a matching routing rule bypasses
-it. The group's [existing plan](../../internal/gateway/fallback.go) still
+Direct root members still use this signal only with a client budget.
+Inside a Smart, expiring or fast child the same tie break works with or
+without a hint, including below an ordered parent. A manual first choice,
+account pin or rule on the leaf bypasses it. The group's [existing plan](../../internal/gateway/fallback.go) still
 weighs each nested group as one unit. [Smart](../../internal/routes/strategies.go)
 consults `recentSlow` only for members with room that tie after learning,
 renewals, expiry and wallet ordering. A provider set to lead keeps that
@@ -7729,8 +7767,11 @@ session affinity keep their decisions.
 
 [The speed records](../../internal/gateway/speed.go) share their existing
 account or key and model identity, lock and 4,096-entry limit. No histories
-or bodies are read. A configured member timeout, a stalled stream, or a
-missed share of at least 10 seconds adds one point. A completed reply
+or bodies are read. Nested slow points also use the root and full child
+path, so a slow leaf in one plan cannot penalize a different path.
+Measured throughput and probe turns keep their existing scopes.
+A full configured member timeout with a rest or a stalled stream adds
+one point. A completed reply
 adds one point for any of the following, otherwise it removes one.
 
 - First content took at least 10 seconds after queueing, local preparation
@@ -7745,7 +7786,8 @@ Points range from 0 to 3 and halve every 20 minutes. Only a score above
 No probe request is generated. A user reorder invalidates older evidence.
 Failure rest disabled on the provider also disables the preference.
 Client disconnects, an exhausted request or walk, a 499, a quota error
-and a short share expiring contribute no points. See the
+and any shortened wait expiring contribute no points. See the
+[nested tests](../../internal/gateway/nested_pace_test.go),
 [gateway tests](../../internal/gateway/speed_test.go) and
 [priority tests](../../internal/routes/routes_test.go).
 
