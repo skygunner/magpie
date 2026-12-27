@@ -62,7 +62,7 @@ func newPrefixHarness(t *testing.T) *prefixHarness {
 	testenv.Program(t, filepath.Join(dir, "claude"), `#!/bin/sh
 if [ "$1" = auth ]; then echo '{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","email":"lead@example.com","subscriptionType":"max"}'; exit 0; fi
 log=`+logs+`/$$
-echo "args $*" > $log
+printf 'args %s\n' "$*" > $log
 echo "ttl ${CLAUDE_CODE_PROMPT_CACHE_TTL-unset}" >> $log
 helper=$(printf '%s\n' "$@" | grep -o '"claude-mcp-helper","[^"]*","[^"]*"' | head -1)
 cb=$(cat "$(printf '%s' "$helper" | sed 's/^"claude-mcp-helper","//; s/",".*//')")
@@ -103,7 +103,7 @@ while read -r line; do
     pending=
   fi
   n=$((n+1))
-  echo "told $line" >> $log
+  printf 'told %s\n' "$line" >> $log
   echo '{"type":"user","uuid":"u'$$'-'$n'","sessionId":"'$sid'","message":{"role":"user","content":"x"}}' >> "$f"
   id=; name=mcp__tools__read
   case "$line" in

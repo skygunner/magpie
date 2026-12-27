@@ -27,7 +27,7 @@ func fastClaude(t *testing.T) string {
 	log := filepath.Join(dir, "claude.log")
 	script := `#!/bin/sh
 if [ "$1" = auth ]; then echo '{"loggedIn":true,"authMethod":"oauth_token","apiProvider":"firstParty"}'; exit 0; fi
-echo "args $*" >> ` + log + `
+printf 'args %s\n' "$*" >> ` + log + `
 n=0
 while read -r line; do
   printf '%s\n' "$line" >> ` + log + `

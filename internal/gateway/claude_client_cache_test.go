@@ -279,6 +279,16 @@ func TestClaudeClientCacheRunningTailAndDrops(t *testing.T) {
 }
 
 func TestClaudeClientCacheAbsentUnchanged(t *testing.T) {
+	t.Run("inherited", checkClaudeClientCacheAbsentUnchanged)
+	t.Run("xpg_echo", func(t *testing.T) {
+		// Bash as sh reads this option at startup. Its echo would expand
+		// escapes in the logged JSON, including the prompt's newlines.
+		t.Setenv("BASHOPTS", "xpg_echo")
+		checkClaudeClientCacheAbsentUnchanged(t)
+	})
+}
+
+func checkClaudeClientCacheAbsentUnchanged(t *testing.T) {
 	h := newScriptHarness(t, "ok", `echo "cache-disabled ${DISABLE_PROMPT_CACHING-unset}" >> $log`)
 	t.Setenv("DISABLE_PROMPT_CACHING", "0")
 	h.from = "127.0.0.1:51000" // a caller elsewhere is told where its tools run
@@ -287,12 +297,36 @@ func TestClaudeClientCacheAbsentUnchanged(t *testing.T) {
 	if w.Header().Get("X-Magpie-Cache-Marks-Dropped") != "" {
 		t.Fatal("ordinary header changed")
 	}
-	for _, log := range h.runs() {
+	runs := h.runs()
+	if len(runs) != 1 {
+		t.Fatalf("ordinary request started %d runs, want 1", len(runs))
+	}
+	for _, log := range runs {
 		if !strings.Contains(log, "cache-disabled 0") || strings.Contains(log, "apply_flag_settings") {
 			t.Fatalf("ordinary environment/settings changed: %s", log)
 		}
-		if !strings.Contains(log, "\"cache_control\":{\"ttl\":\"1h\",\"type\":\"ephemeral\"},\"text\":\"\\u003cexternal_system_instructions\\u003e\nshared\n\\u003c/external_system_instructions\\u003e\n\n\"") {
-			t.Fatalf("ordinary prompt changed: %s", log)
+		_, raw, ok := strings.Cut(log, "\ntold ")
+		if !ok {
+			t.Fatal("ordinary run received no prompt")
+		}
+		raw, _, _ = strings.Cut(raw, "\n")
+		var turn struct {
+			Message struct {
+				Content []struct {
+					Text         string
+					CacheControl map[string]string `json:"cache_control"`
+				}
+			}
+		}
+		if err := json.Unmarshal([]byte(raw), &turn); err != nil {
+			t.Fatalf("ordinary prompt is not JSON: %v", err)
+		}
+		if len(turn.Message.Content) == 0 {
+			t.Fatal("ordinary prompt has no content")
+		}
+		block := turn.Message.Content[0]
+		if block.Text != "<external_system_instructions>\nshared\n</external_system_instructions>\n\n" || len(block.CacheControl) != 2 || block.CacheControl["ttl"] != "1h" || block.CacheControl["type"] != "ephemeral" {
+			t.Fatalf("ordinary prompt changed: %+v", block)
 		}
 	}
 }

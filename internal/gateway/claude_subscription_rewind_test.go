@@ -29,7 +29,7 @@ func rewindClaude(t *testing.T, mode string) string {
 	dir := t.TempDir()
 	log := filepath.Join(dir, "stdin.log")
 	script := `#!/bin/sh
-echo "args $*" >> ` + log + `
+printf 'args %s\n' "$*" >> ` + log + `
 n=0
 while read -r line; do
   printf '%s\n' "$line" >> ` + log + `
