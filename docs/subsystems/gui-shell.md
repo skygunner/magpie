@@ -3569,7 +3569,11 @@ records; this UI does not collect client logs or correlate reports with gateway
 calls. A gateway response cannot establish whether Hindsight or another client
 parsed or used it; this boundary follows the ordinary detail fields. A try
 handed on to another member keeps upstream's status/type/handoff labels, without
-an extra generic Failed label.
+an extra generic Failed label. Its dot stays muted. The list shows an
+arrow to the final status only when one matching final row with multiple
+tries is present on that page for the same route, agent, request and
+computer. A successful retry explicitly says it succeeded. Filtering
+and billing still use the original records.
 
 A speed that cannot be estimated or bounded is shown as a dash, with its
 specific reason in upstream's tooltip; no duplicate no-sample detail is added.
