@@ -320,15 +320,44 @@ patches:
   - internal/update/prod_build_test.go#TestNewerTreatsAProdBuildAsItsBase
   commits:
   - b3cbe9e7c
+- id: claude-fixture-3280
+  status: active
+  reason: '#3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、缓存标记与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。'
+  terms:
+  - '3280'
+  - xpg_echo
+  - TestClaudeClientCacheAbsentUnchanged
+  - TestClaudeCodeEnvironmentInAUserTurnIsTheCallers
+  - claude harness
+  paths:
+  - internal/gateway/claude_client_cache_test.go
+  - internal/gateway/claude_fast_test.go
+  - internal/gateway/claude_quota_shelf_test.go
+  - internal/gateway/claude_resume_test.go
+  - internal/gateway/claude_subscription_busy_retry_test.go
+  - internal/gateway/claude_subscription_fork_test.go
+  - internal/gateway/claude_subscription_prefix_test.go
+  - internal/gateway/claude_subscription_rewind_test.go
+  - internal/gateway/claude_subscription_takeback_test.go
+  - internal/gateway/claude_subscription_test.go
+  - internal/gateway/claude_tui_guard_test.go
+  - internal/gateway/claude_tui_unpasted_test.go
+  - internal/gateway/claude_workdir_test.go
+  tests:
+  - internal/gateway/claude_client_cache_test.go#TestClaudeClientCacheAbsentUnchanged
+  - internal/gateway/claude_workdir_test.go#TestClaudeCodeEnvironmentInAUserTurnIsTheCallers
+  commits:
+  - 044b1a563
+  - 690f2bb86
+  - 68379eb50
 - id: fixture-compat
   status: active
   reason: 保留现有跨环境夹具调整，逐轮核对上游
   terms:
   - fixture
-  - xpg_echo
-  - claude cache
+  - agy shell
+  - reasoning carry
   paths:
-  - internal/gateway/claude_client_cache_test.go
   - internal/gateway/fallback_test.go
   - internal/gateway/reasoning_carry_test.go
   - internal/agent/agy_shell_test.go
@@ -344,7 +373,8 @@ patches:
   - internal/provider/opencode_session_test.go
   - internal/provider/opencode_v2_test.go
   tests:
-  - internal/gateway/claude_client_cache_test.go#TestClaudeClientCacheAbsentUnchanged
+  - internal/agent/agy_shell_test.go#TestAgyShell
+  - internal/gateway/reasoning_carry_test.go#TestGrokReasoningGoesBackThroughOtherAPIs
   commits: []
 - id: docker1
   status: active

@@ -29,7 +29,8 @@
 | route-navigation | active | 从用量进入时展示所选路由 | `usage-routing-visible.test.cjs` |
 | wheel-scroll | active | 恢复被打断的像素滚动 | `view-open-wheel.test.cjs` |
 | version | active | -pN 版本按上游基础版本比较 | `TestNewerTreatsAProdBuildAsItsBase` |
-| fixture-compat | active | 保留现有跨环境夹具调整，逐轮核对上游 | `TestClaudeClientCacheAbsentUnchanged` |
+| claude-fixture-3280 | active | #3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、缓存标记与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。 | `TestClaudeClientCacheAbsentUnchanged`, `TestClaudeCodeEnvironmentInAUserTurnIsTheCallers` |
+| fixture-compat | active | 保留现有跨环境夹具调整，逐轮核对上游 | `TestAgyShell`, `TestGrokReasoningGoesBackThroughOtherAPIs` |
 | docker1 | active | 生产部署事务与回执 | `test_mismatch_preserves_candidate_and_field_diff` |
 | governance | active | 分支、登记、监测及晋级工具 | `test_replaced`, `test_unregistered` |
 | 10412 | absorbed | 上游已保留 invalid_prompt，升级时双端复验 | `TestLateInvalidPromptKeepsCode`, `TestPolicyRefusalShapes` |
