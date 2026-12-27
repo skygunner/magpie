@@ -26,7 +26,7 @@ func (w *captureResponseWriter) protocolError(proto provider.Protocol, streams b
 	if w.body.truncated || w.header.Get("Content-Encoding") != "" && w.header.Get("Content-Encoding") != "identity" {
 		return ""
 	}
-	body := bytes.TrimSpace(w.body.buf.Bytes())
+	body := bytes.TrimSpace(w.body.bytes())
 	if bytes.HasPrefix(body, []byte("data:")) || bytes.HasPrefix(body, []byte("event:")) || bytes.HasPrefix(body, []byte(":")) {
 		return "protocol error: non-streaming request received SSE instead of JSON"
 	}

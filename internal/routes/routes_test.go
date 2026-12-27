@@ -79,6 +79,31 @@ func TestSmart(t *testing.T) {
 	}
 }
 
+func TestSmartBreaksOnlyRecentTies(t *testing.T) {
+	now := time.Date(2026, 12, 27, 0, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name          string
+		first, second Seat
+		want          int
+	}{
+		{"equal", Seat{}, Seat{}, 1},
+		{"also slow", Seat{}, Seat{RecentSlow: true}, 0},
+		{"lead", Seat{Lead: true}, Seat{}, 0},
+		{"learn", Seat{Learns: true}, Seat{}, 0},
+		{"renewal", Seat{Soon: []time.Time{now}}, Seat{Soon: []time.Time{now.Add(time.Hour)}}, 0},
+		{"expiry", Seat{Lapse: now}, Seat{}, 0},
+		{"wallet", Seat{LeftIn: "x", Left: 50}, Seat{LeftIn: "x", Left: 1}, 0},
+		{"low", Seat{}, Seat{Used: 92}, 0},
+		{"spent", Seat{}, Seat{Used: 100}, 0},
+	} {
+		tc.first.RecentSlow = true
+		order := Apply(Smart, "p", []Seat{tc.first, tc.second})
+		if len(order) != 2 || order[0] != tc.want {
+			t.Errorf("%s: order %v, want %d first", tc.name, order, tc.want)
+		}
+	}
+}
+
 // Smart passes over a biggest window that can't be used up before it
 // renews any more (Seat.Unreached) and ranks the seat by the next: an
 // Agent Plan whose month renews in 15 days, its week tomorrow, goes before
@@ -242,21 +267,32 @@ func TestWeighted(t *testing.T) {
 	}
 }
 
-// Of those all but used up, one that goes on on its credits (a Codex
-// account holding them) goes before those with nothing left, though it
-// has used more, in Smart, Use before expiry and Least used alike; still after
-// every one with room or running low, its allowance spent before its
-// credits are.
+// Of those all but used up, one at 98-99% goes first: it still has
+// some of its allowance, which costs nothing more, while one at 100%
+// that goes on on its credits (a Codex account holding them) spends
+// them on every request (#8141). The one on its credits goes next,
+// before one at 100% with nothing left, in Smart, Use before expiry,
+// Least used and Free quota by expiry alike; all after every one with
+// room or running low. Of those under 100%, one holding credits goes
+// first, as before. One set to spend its credits before another account
+// (Seat.First) keeps its place ahead of one at 98% at 100% too, and so
+// ahead of another at 100% on its credits, whatever magpie sent each.
 func TestCreditsFirstOfTheSpent(t *testing.T) {
 	s := []Seat{
-		{Key: "spent", Used: 98},
+		{Key: "none", Used: 100},
 		{Key: "credits", Used: 100, Credits: true},
+		{Key: "edge", Used: 98},
+		{Key: "edge-credits", Used: 99, Credits: true},
 		{Key: "low", Used: 92, Credits: true},
 		{Key: "fine", Used: 20},
 	}
-	for name, st := range map[string]Strategy{"smart": Smart, "pace": Pace, "least used": LeastUsed} {
-		if got := keys(s, Apply(st, "p", s)); !slices.Equal(got, []string{"fine", "low", "credits", "spent"}) {
+	first := []Seat{{Key: "credits", Used: 100, Credits: true}, {Key: "edge", Used: 98}, {Key: "first", Used: 100, Credits: true, First: true, Tokens: 5}}
+	for name, st := range map[string]Strategy{"smart": Smart, "pace": Pace, "least used": LeastUsed, "free by expiry": FreeExpiring} {
+		if got := keys(s, Apply(st, "p", s)); !slices.Equal(got, []string{"fine", "low", "edge-credits", "edge", "credits", "none"}) {
 			t.Errorf("%s: %v", name, got)
+		}
+		if got := keys(first, Apply(st, "p", first)); !slices.Equal(got, []string{"first", "edge", "credits"}) {
+			t.Errorf("%s, set to spend credits first: %v", name, got)
 		}
 	}
 }

@@ -1,5 +1,25 @@
 # Notes for coding agents
 
+## Integrating this production fork
+
+For docker1 upgrades read the workstation skill `upgrade-magpie`
+(`~/.agents/skills/upgrade-magpie/SKILL.md`) and [PATCHES.md](PATCHES.md).
+Match live image and receipt to the actual build commit. Start a separate
+worktree at the requested upstream tag. Check upstream issues, PRs, source,
+tests and contribution policy. For each real failure, prefer upstream behavior
+when sufficient. Record retained, narrowed, retired and conflicting patches,
+decision needed, upstream submission prospects and regression evidence in
+PATCHES.md on every integration. Record each deployment attempt and outcome
+in docs/fork/evidence and link it here through the ledger. Never publish
+externally without authorization.
+
+Use the tested scripts/deploy-docker1.sh on docker1. Respect the owner's
+failure policy. For forward-only deployments use --accept-only --no-rollback,
+keep the backup and old container, then observe health externally for ten
+minutes. Notify the owner first on failure, preserve evidence and test a new
+patch build before switching again. Never reuse a claimed round or label
+immediate acceptance as full PASSED.
+
 ## Subsystem design and review
 
 Before changing a documented subsystem, read its
@@ -10,6 +30,12 @@ semantic change description, and review rules.
 ## Code standards
 
 Write and review changes against the [code standards](docs/code-standards.md).
+
+## Translations
+
+Before adding or changing a string the user sees, read
+[translating](docs/translating.md): where each language's words live,
+what checks them, and the Korean glossary.
 
 ## Community PRs
 
@@ -87,9 +113,17 @@ Two cases decide it:
   serves it, so it asks Google for nothing; the mover reads
   `googleSavedLogins`. The plugin (0.2.1, the mover's min) serves as
   before for whoever has it, and the Providers page tells them the risk
-  and points to Antigravity (local agy CLI),
-  `@magpie-community/opencode-agy-cli-auth`, which runs the user's own agy
-  over ACP (`withdrawn` in `/api/providers`). `plugin.Add` turns it away
+  and points to Antigravity (agy TUI),
+  `@magpie-community/opencode-agy-tui-auth`, the only plugin magpie
+  suggests for Antigravity (the owner, 12-11; `withdrawn` in
+  `/api/providers`). Antigravity (local agy CLI),
+  `@magpie-community/opencode-agy-cli-auth`, isn't on npm: it is held
+  back (`plugin.HeldBack`), so Discover lists it and Add installs it only
+  for a user who has it listed, and the withdrawn plugin's accounts move
+  into an agy-cli the user has, never one installed for the move
+  (`provider.MoveToAgy`). `internal/plugin/testdata/npm_published.txt`
+  lists the packages npm has, and the guard tests fail on a package
+  magpie names that isn't there. `plugin.Add` turns it away
   for anyone who doesn't have it listed (`plugin.RefuseWithdrawn`); the
   mover installs it for the user's own accounts under
   `plugin.KeepWithdrawn`, and it left the registry. Don't offer it to

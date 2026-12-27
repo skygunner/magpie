@@ -285,6 +285,28 @@ func TestOTelDoesNotFollowRedirects(t *testing.T) {
 	}
 }
 
+func TestOTelGroupTimeoutMetrics(t *testing.T) {
+	records := []Record{
+		{Status: 504, ErrType: usage.NonStreamTimeoutErrType},
+		{Status: 504, ErrType: usage.GroupBudgetErrType},
+		{Status: 504, ErrType: usage.RequestBudgetErrType},
+		{Status: 504, ErrType: usage.CandidateBudgetErrType},
+		{Status: 504, ErrType: "private-vendor-type", Error: "private-vendor-error"},
+		{Status: 499, ErrType: usage.CanceledErrType},
+	}
+	now := time.Now()
+	b, err := json.Marshal(otelMetrics(records, now, now))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire := string(b)
+	if !strings.Contains(wire, "magpie.timeout.reason") || !strings.Contains(wire, "nonstream_timeout") ||
+		!strings.Contains(wire, "group_budget") || !strings.Contains(wire, "request_budget") || !strings.Contains(wire, "candidate_budget") ||
+		strings.Contains(wire, "private-") || strings.Contains(wire, "agent_canceled") {
+		t.Fatalf("timeout attributes: %s", wire)
+	}
+}
+
 func TestOTelShutdownCancelsSlowCollector(t *testing.T) {
 	collector := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.Copy(io.Discard, r.Body)

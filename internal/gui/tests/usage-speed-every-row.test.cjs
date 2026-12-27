@@ -112,10 +112,10 @@ const L = {
   },
   zh: {
     whole: "≥124 token/秒", answer: "≥100 token/秒", measured: "100 token/秒",
-    wholeTip: "下限：从收到请求到最后一个 token，31 秒 输出 3,832 个 token，等首字的时间也算在里面",
+    wholeTip: "实际速度不低于此值：从收到请求到最后一个 token，31 秒 输出 3,832 个 token，计入了等待首字的时间",
     short: "—", sample: "—",
     notStreamed: "非流式：没有首字时间，算不出速度",
-    answerTip: "下限：首字后 10 秒 输出 1,000 个正文 token，300 个推理 token 不计。没有记录首个正文的时间",
+    answerTip: "实际速度不低于此值：首字后 10 秒 输出 1,000 个正文 token，不计 300 个推理 token。未记录首个正文的时间",
     little: "首字后内容太少，测不出速度：87 毫秒 输出 6 个 token",
     burst: "内容在最后一次性到达，不是边写边发，看不出写得多快",
     failed: "失败的请求没有速度",
@@ -193,11 +193,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 }
 
 const visibilityWords = {
-  en: ["Protocol error", "Client-reported error", "Gateway protocol check", "Client report", "Non-streaming / untimed", "Client processing"],
-  zh: ["协议错误", "客户端上报错误", "网关协议检查", "客户端上报", "非流式／无计时", "客户端处理"],
-  "zh-TW": ["協定錯誤", "用戶端回報錯誤", "閘道協定檢查", "用戶端回報", "非串流／無計時", "用戶端處理"],
-  ja: ["プロトコルエラー", "クライアント報告エラー", "ゲートウェイのプロトコル検査", "クライアントからの報告", "非ストリーミング／計時なし", "クライアント処理"],
-  de: ["Protokollfehler", "Vom Client gemeldeter Fehler", "Protokollprüfung des Gateways", "Client-Meldung", "Nicht gestreamt / ohne Zeitmessung", "Client-Verarbeitung"],
+  en: ["Protocol error", "Client-reported error", "Gateway protocol check", "Client report", "Client processing"],
+  zh: ["协议错误", "客户端上报错误", "网关协议检查", "客户端上报", "客户端处理"],
+  "zh-TW": ["協定錯誤", "用戶端回報錯誤", "閘道協定檢查", "用戶端回報", "用戶端處理"],
+  ja: ["プロトコルエラー", "クライアント報告エラー", "ゲートウェイのプロトコル検査", "クライアントからの報告", "クライアント処理"],
+  de: ["Protokollfehler", "Vom Client gemeldeter Fehler", "Protokollprüfung des Gateways", "Client-Meldung", "Client-Verarbeitung"],
 };
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   test(engine + ": HTTP 200 does not hide protocol or reported client errors", async (t) => {
@@ -227,7 +227,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert(reported.includes("ProviderResponseError: missing choices"));
         await reader.closeRequest(p);
         await rows.nth(1).click();
-        assert((await p.locator(".led-detail").innerText()).includes(words[5]));
+        assert((await p.locator(".led-detail").innerText()).includes(words[4]));
       } finally {
         await ctx.close();
       }

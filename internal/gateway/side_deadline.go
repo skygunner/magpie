@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"errors"
+	"net/http"
 	"net/http/httptrace"
 	"sync"
 	"time"
@@ -69,8 +70,31 @@ func sideTimeout(ctx context.Context) (sideTimedOut, bool) {
 // told apart (#2318). The first is no failure either, as the usage log and
 // the pages count it (usage.CanceledBy); the second is.
 func canceled(ctx context.Context) (int, string) {
+	if context.Cause(ctx) == errRequestBudget {
+		return http.StatusGatewayTimeout, errRequestBudget.Error()
+	}
 	if t, ok := sideTimeout(ctx); ok {
 		return usage.StatusCanceled, "magpie stopped waiting: its " + t.what + " had " + t.Error()
 	}
 	return usage.StatusCanceled, usage.AgentCanceled
+}
+
+// agentLeft is how a request r's agent waited on failed: the agent's
+// cancel when it had gone by then, whatever the vendor's side said of a
+// request nobody waits for (#11238), else the failure as it came. A
+// deadline r's context has is no agent leaving.
+func agentLeft(r *http.Request, status int, err error) (int, error) {
+	if err == nil || !errors.Is(r.Context().Err(), context.Canceled) {
+		return status, err
+	}
+	status, msg := canceled(r.Context())
+	return status, errors.New(msg)
+}
+
+// canceledOn marks rec, a side route's usage record, as its agent's cancel
+// when that is how the request ended (agentLeft).
+func canceledOn(rec *usage.Record, status int, err error) {
+	if err != nil && usage.CanceledBy(status, err.Error()) {
+		failedWith(rec, status, err.Error(), "")
+	}
 }

@@ -269,24 +269,24 @@ class FakeSystem:
 class TransactionTests(unittest.TestCase):
     def test_mismatch_preserves_candidate_and_field_diff(self):
         self.io.mode = 'model_list'
-        self.assertEqual(self.execute(), 1)
+        self.assertEqual(self.execute(), 0)
         actual = json.loads((self.deploy.directory / 'acceptance.json').read_text())
         self.assertIn('unexpected-model', actual['models'])
         delta = json.loads((self.deploy.directory / 'acceptance-diff.json').read_text())
         self.assertEqual(delta['models']['added'], ['unexpected-model'])
 
-    def test_reviewed_snapshot_change_is_bound_to_baseline_and_image(self):
+    def test_reviewed_snapshot_is_informational_and_image_bound(self):
         candidate = copy.deepcopy(SNAPSHOT)
         candidate['models'].append('unexpected-model')
         review = self.path / 'review.json'
-        review.write_text(json.dumps(dict(baseline=SNAPSHOT, candidate=candidate, target_image_id=TARGET)))
+        review.write_text(json.dumps(dict(baseline=dict(SNAPSHOT, models=[]), candidate=candidate, target_image_id=TARGET)))
         self.args.expected_snapshot = str(review)
         self.io.mode = 'model_list'
         self.assertEqual(self.execute(), 0)
 
-    def test_stale_snapshot_review_cannot_stop_production(self):
+    def test_wrong_review_image_cannot_stop_production(self):
         review = self.path / 'review.json'
-        review.write_text(json.dumps(dict(baseline={}, candidate=SNAPSHOT, target_image_id=TARGET)))
+        review.write_text(json.dumps(dict(baseline=SNAPSHOT, candidate=SNAPSHOT, target_image_id=OLD_IMAGE)))
         self.args.expected_snapshot = str(review)
         self.assertEqual(self.execute(), 1)
         self.assertFalse(any('stop' in call for call in self.io.calls))
@@ -798,16 +798,38 @@ class TransactionTests(unittest.TestCase):
 
     def test_final_snapshot_is_rechecked(self):
         self.io.mode='final_snapshot'
-        self.assertEqual(self.execute(),1)
-        self.assert_restored()
+        self.assertEqual(self.execute(),0)
+        delta=json.loads((self.deploy.directory/'final-diff.json').read_text())
+        self.assertEqual(delta['groups']['removed'], SNAPSHOT['groups'])
 
     def test_version_mismatch(self):
         self.io.mode='bad_version'
         self.assertEqual(self.execute(),1)
         self.assert_restored()
 
-    def test_model_list_mismatch(self):
+    def test_accept_only_still_checks_inference_without_observation(self):
+        self.args.accept_only=True
         self.io.mode='model_list'
+        self.assertEqual(self.execute(),0)
+        self.assertEqual(self.io.inferences,1)
+        self.assertEqual(self.result['outcome'],'ACCEPTED')
+        self.assertEqual(self.result['observation_seconds'],0)
+        self.assertFalse((self.deploy.directory/'runtime.env').exists())
+
+    def test_no_rollback_preserves_failed_candidate(self):
+        self.args.accept_only=True
+        self.args.no_rollback=True
+        self.io.mode='inference_failed'
+        self.assertEqual(self.execute(),1)
+        self.assertEqual(self.result['outcome'],'FAILED_NO_ROLLBACK')
+        self.assertEqual(self.io.containers[NEW]['Name'],'/magpie')
+        self.assertEqual(self.io.containers[OLD]['State']['Status'],'exited')
+        self.assertTrue((self.deploy.directory/'volume.tgz').exists())
+        self.assertFalse((self.deploy.directory/'runtime.env').exists())
+
+    def test_accept_only_rolls_back_failed_inference(self):
+        self.args.accept_only=True
+        self.io.mode='inference_failed'
         self.assertEqual(self.execute(),1)
         self.assert_restored()
 
@@ -937,10 +959,10 @@ class PrimitiveTests(unittest.TestCase):
             def __enter__(self): return self
             def __exit__(self,*a): pass
             def read(self,n):
-                # Recorded production probe: 89 reasoning + 13 answer tokens.
+                # 6343 exhausted 256 tokens with 254 reasoning tokens. Allow room for an answer.
                 budget=json.loads(requests[-1].data)['max_tokens']
-                return json.dumps({'choices':[{'message':{'content':'OK' if budget >= 102 else '',
-                    'reasoning_content':'Thinking'},'finish_reason':'stop' if budget >= 102 else 'length'}]}).encode()
+                return json.dumps({'choices':[{'message':{'content':'OK' if budget >= 267 else '',
+                    'reasoning_content':'Thinking'},'finish_reason':'stop' if budget >= 267 else 'length'}]}).encode()
         class Opener:
             def open(self,request,timeout): requests.append(request); return Response()
         with patch.object(g.urllib.request,'build_opener',return_value=Opener()):
@@ -954,6 +976,13 @@ class PrimitiveTests(unittest.TestCase):
         with self.assertRaises(g.Failure):
             g.System().run([sys.executable,'-I','-B','-c','import time; time.sleep(10)'],timeout=.1,quick_kill=True)
         self.assertLess(g.time.monotonic()-start,1)
+
+    def test_worker_reports_empty_inference_without_payload(self):
+        backend=g.System()
+        backend.source=backend.source.replace('value = http_work(sys.argv[2], payload)',
+                                              "raise Failure('inference_no_content')")
+        with self.assertRaisesRegex(g.Failure, '^inference_no_content$'):
+            backend.worker('inference', {'key':SENTINEL}, timeout=5)
 
     def test_self_contained_entry_payload_and_worker(self):
         with tempfile.TemporaryDirectory(dir='/tmp',prefix='magpie-embedded-worker-') as tmp:

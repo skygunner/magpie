@@ -39,6 +39,25 @@ type Watch interface {
 	End(Record)
 }
 
+// The gateway reports these 504 causes to observers in Record.ErrType,
+// apart from a vendor's own error and from a client that stopped waiting.
+const (
+	NonStreamTimeoutErrType = "nonstream_timeout"
+	GroupBudgetErrType      = "group_budget"
+	RequestBudgetErrType    = "request_budget"
+	CandidateBudgetErrType  = "candidate_budget"
+)
+
+// GatewayTimeout keeps the set of exported timeout labels independent of
+// vendor error strings.
+func GatewayTimeout(reason string) bool {
+	switch reason {
+	case NonStreamTimeoutErrType, GroupBudgetErrType, RequestBudgetErrType, CandidateBudgetErrType:
+		return true
+	}
+	return false
+}
+
 // Request is what an Observer is told of a request as it starts.
 type Request struct {
 	Header http.Header
@@ -151,10 +170,12 @@ func ObservedBodies() Bodies {
 	return b
 }
 
+// observeLedger is the first of Append's steps, before r's line is written.
 func observeLedger(r Record) {
 	for _, o := range Observers() {
 		o.Ledger(r)
 	}
+	spentWriting(r)
 }
 
 // BodyCut ends a body the gateway captured only the start of.

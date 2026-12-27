@@ -50,7 +50,7 @@ func piSubagentsInstalled(dir, settings string) bool {
 // piPackageListed says settings.json's "packages" has a source match
 // takes: a string, or an object's "source".
 func piPackageListed(settings string, match func(string) bool) bool {
-	raw, err := os.ReadFile(settings)
+	raw, err := edit.Read(settings)
 	if err != nil {
 		return false
 	}
@@ -113,22 +113,25 @@ func piSubagentField(at place, id, dir, path string, writeMagpie func() error, m
 		Set: func(v string) error {
 			cur := get()
 			// a pick since is the one that holds (a sync saves its own
-			// after it)
-			forget(gone)
+			// after it); what the sync left, moved to a renamed
+			// provider's or group's new id, is no pick (#9115)
+			if g := piSubagentGoneLoad(gone); v == "" || v != g.Left {
+				at.forget(gone)
+			}
 			// anything under magpie's provider is magpie's, one whose
 			// provider or group is gone too: what it replaced is the
 			// user's, never it
 			onMagpie := strings.HasPrefix(cur, magpieID+"/")
 			if v == "" {
 				if onMagpie {
-					v = unstash(was)
+					v = at.unstash(was)
 				}
-				forget(was)
+				at.forget(was)
 				if v == "" {
 					if err := edit.DelJSON(path, piSubagentKey); err != nil {
 						return err
 					}
-					if err := piDropMade(path, made); err != nil {
+					if err := piDropMade(at, path, made); err != nil {
 						return err
 					}
 				} else if err := edit.SetJSON(path, edit.KV{Path: piSubagentKey, Value: v}); err != nil {
@@ -139,9 +142,9 @@ func piSubagentField(at place, id, dir, path string, writeMagpie func() error, m
 			if piOnMagpie(v) {
 				if !onMagpie {
 					// the user's own, put back on reset
-					stash(map[string]string{was: cur})
-					if _, ok := edit.GetJSONRaw(path, "subagents"); !ok {
-						stash(map[string]string{made: "1"})
+					at.stash(map[string]string{was: cur})
+					if !edit.HasJSON(path, "subagents") {
+						at.stash(map[string]string{made: "1"})
 					}
 				}
 				if err := writeMagpie(); err != nil {
@@ -151,7 +154,7 @@ func piSubagentField(at place, id, dir, path string, writeMagpie func() error, m
 				// a model of the user's own is theirs from now on; the
 				// subagents object magpie made stays magpie's, so a reset
 				// to the model's own takes it out again (#8551)
-				forget(was)
+				at.forget(was)
 			}
 			if err := edit.SetJSON(path, edit.KV{Path: piSubagentKey, Value: v}); err != nil {
 				return err
@@ -193,13 +196,13 @@ func piSubagentEffortField(at place, id, dir, path string) Field {
 				if err := edit.DelJSON(path, piSubagentThinkingKey); err != nil {
 					return err
 				}
-				return piDropMade(path, made)
+				return piDropMade(at, path, made)
 			}
 			if !slices.Contains(piLevels, v) {
 				return fmt.Errorf("%q is not one of Pi's thinking levels", v)
 			}
-			if _, ok := edit.GetJSONRaw(path, "subagents"); !ok {
-				stash(map[string]string{made: "1"})
+			if !edit.HasJSON(path, "subagents") {
+				at.stash(map[string]string{made: "1"})
 			}
 			return edit.SetJSON(path, edit.KV{Path: piSubagentThinkingKey, Value: v})
 		},
@@ -214,15 +217,15 @@ func piSubagentEffortField(at place, id, dir, path string) Field {
 
 // piDropMade takes out the subagents object magpie made once nothing is
 // left in it; one with a key of the user's, or theirs from the start, stays.
-func piDropMade(path, made string) error {
-	if unstashPeek(made) != "1" {
+func piDropMade(at place, path, made string) error {
+	if at.stashShared()[made] != "1" {
 		return nil
 	}
 	raw, ok := edit.GetJSONRaw(path, "subagents")
 	if ok && strings.TrimSpace(raw) != "{}" {
 		return nil
 	}
-	forget(made)
+	at.forget(made)
 	if !ok {
 		return nil
 	}
@@ -269,15 +272,42 @@ func piSubagentGoneSave(key string, g piSubagentGone) {
 	stash(map[string]string{key: v})
 }
 
-// piSubagentGoneRename moves a remembered pick off a renamed provider.
+// piSubagentGoneRename moves a remembered pick, and what the sync left in
+// its place, off a renamed provider.
 func piSubagentGoneRename(key, from, to string) {
+	piSubagentGoneRenamed(key, func(ref string) (string, bool) {
+		if rest, ok := strings.CutPrefix(ref, from+"/"); ok && from != to {
+			return to + "/" + rest, true
+		}
+		return "", false
+	})
+}
+
+// piSubagentGoneRenamed moves the remembered pick and what the sync left
+// to the refs renamed maps them to (magpie's ref, as renameRefs gives it),
+// each with its thinking level. Both move: a Left on the old id reads as
+// the user's change at the next sync, which forgets the pick (#9115).
+func piSubagentGoneRenamed(key string, renamed func(ref string) (string, bool)) {
 	g := piSubagentGoneLoad(key)
 	if g.Pick == "" {
 		return
 	}
-	if next, ok := renameRefList([]string{g.Pick}, from, to); ok && len(next) == 1 {
-		g.Pick = next[0]
-		piSubagentGoneSave(key, g)
+	move := func(v string) (string, bool) {
+		bare := piBare(v)
+		ref, ok := strings.CutPrefix(bare, magpieID+"/")
+		if !ok {
+			return v, false
+		}
+		now, ok := renamed(ref)
+		if !ok {
+			return v, false
+		}
+		return magpieID + "/" + now + strings.TrimPrefix(v, bare), true
+	}
+	pick, a := move(g.Pick)
+	left, b := move(g.Left)
+	if a || b {
+		piSubagentGoneSave(key, piSubagentGone{Pick: pick, Left: left})
 	}
 }
 

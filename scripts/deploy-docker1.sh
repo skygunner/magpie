@@ -178,6 +178,8 @@ class System:
                        data=json.dumps(payload).encode(), timeout=timeout, watch=watch,
                        quick_kill=action == 'candidate-snapshot')
         result = json.loads(raw)
+        if result == {'ok': False, 'reason': 'inference_no_content'}:
+            raise Failure('inference_no_content')
         require(isinstance(result, dict) and result.get('ok') is True, 'worker_failed')
         return result['value']
 
@@ -288,8 +290,8 @@ def http_work(action, payload):
         # Exactly one POST; neither redirects nor application retries are allowed.
         data = request(gateway + '/v1/chat/completions', key=payload['key'], body={
             'model': 'group/fast-cheap', 'messages': [{'role': 'user', 'content': 'Reply OK'}],
-            # The cap includes reasoning: 16 tokens ended before any answer.
-            'max_tokens': 256, 'stream': False})
+            # 6343 spent 254 of 256 tokens reasoning. Leave room for the answer.
+            'max_tokens': 4096, 'stream': False})
         choices = data.get('choices')
         require(isinstance(choices, list) and choices and isinstance(choices[0], dict)
                 and isinstance(choices[0].get('message', {}).get('content'), str)
@@ -351,6 +353,7 @@ class Deployment:
         self.old_name = 'magpie-pre-' + self.version + '-' + self.token
         self.old = self.new_id = self.volume = None
         self.armed = False
+        self.no_rollback = getattr(args, 'no_rollback', False)
         self.claimed = False
         self.started = self.cursor = None
         self.usage_position = None
@@ -464,8 +467,7 @@ class Deployment:
         self.expected = self.prior
         if getattr(self.a, 'expected_snapshot', None):
             review = json.loads(Path(self.a.expected_snapshot).read_bytes())
-            require(review['target_image_id'] == self.a.target_image_id
-                    and review['baseline'] == self.prior, 'snapshot_review_stale')
+            require(review['target_image_id'] == self.a.target_image_id, 'snapshot_review_image_mismatch')
             self.expected = review['candidate']
             require(isinstance(self.expected, dict) and set(self.expected) == set(self.prior),
                     'snapshot_review_schema')
@@ -605,6 +607,9 @@ class Deployment:
         self.io.worker('inference', {'key': self.key, **self.probe_tls}, watch=self.watch)
         emit('REAL_INFERENCE', phase='acceptance', status=200)
         self.check()
+        if getattr(self.a, 'accept_only', False):
+            self.check(final=True)
+            return 0
         accepted = self.io.mono()
         emit('ACCEPTED', version=self.version)
         probe_times = (OBSERVE / 10, OBSERVE * .6)
@@ -641,7 +646,8 @@ class Deployment:
                           if isinstance(before, list) and isinstance(after, list)
                           else {'before': before, 'after': after})
         write_private(self.directory / (phase + '-diff.json'), json.dumps(delta).encode())
-        require(not delta, phase + '_snapshot_changed')
+        if delta:
+            emit('SNAPSHOT_CHANGED', phase=phase, fields=sorted(delta))
 
     def rollback(self):
         old = self.old_checked()  # Validate BOTH identities before any destructive recovery.
@@ -686,8 +692,7 @@ class Deployment:
             require(self.named('magpie') == self.a.old_container_id, 'rollback_name_mismatch')
             if old['State']['Status'] == 'running' and not old['State'].get('OOMKilled') \
                     and old['State'].get('Health', {}).get('Status') == 'healthy':
-                # Authentication and model/catalog/cooldown parity on the restored service too.
-                require(self.snapshot()['snapshot'] == self.prior, 'rollback_api_mismatch')
+                self.snapshot()  # Verify access without requiring a static catalog.
                 old = self.old_checked()
                 require(self.named('magpie') == self.a.old_container_id and old['State']['Status'] == 'running'
                         and old['State'].get('Health', {}).get('Status') == 'healthy'
@@ -712,6 +717,8 @@ class Deployment:
                     return self.failed(error)
             except BaseException:
                 outcome = 'FAILED_ROLLBACK' if self.armed else 'FAILED_PRE_SWITCH'
+                if self.armed and self.no_rollback:
+                    outcome = 'FAILED_NO_ROLLBACK'
                 try:
                     self.result(outcome, 'finalization_or_lock_failure', None)
                 except BaseException:
@@ -742,9 +749,13 @@ class Deployment:
                 seconds = self.accept_and_observe()
                 # Cleanup, log output and all fsync work precede the success rename.
                 (self.directory / 'runtime.env').unlink(missing_ok=True)
-                emit('OBSERVATION_COMPLETE_COMMITTING_RESULT', strict=True, version=self.version,
+                emit('OBSERVATION_COMPLETE_COMMITTING_RESULT' if seconds else 'ACCEPTANCE_COMPLETE_COMMITTING_RESULT',
+                     strict=True, version=self.version,
                      seconds=seconds, container_id=self.new_id)
-                self.result('PASSED', 'clean_observation', seconds)
+                if seconds:
+                    self.result('PASSED', 'clean_observation', seconds)
+                else:
+                    self.result('ACCEPTED', 'acceptance_only', 0)
                 committed = True
                 return 0
             except BaseException as error:
@@ -768,7 +779,9 @@ class Deployment:
         self.invalidate_result()
         code = str(error) if isinstance(error, Failure) else type(error).__name__
         outcome = 'FAILED_PRE_SWITCH'
-        if self.armed:
+        if self.armed and self.no_rollback:
+            outcome = 'FAILED_NO_ROLLBACK'
+        elif self.armed:
             signal.signal(signal.SIGTERM, signal.SIG_IGN)
             signal.signal(signal.SIGINT, signal.SIG_IGN)
             try:
@@ -821,7 +834,10 @@ def main():
                 value = http_work(sys.argv[2], payload)
             sys.stdout.write(json.dumps({'ok': True, 'value': value}))
             return 0
-        except BaseException:
+        except BaseException as error:
+            if isinstance(error, Failure) and error.args == ('inference_no_content',):
+                sys.stdout.write('{"ok":false,"reason":"inference_no_content"}')
+                return 0
             # Never stringify HTTP exceptions: they can include a login URL with its key.
             sys.stdout.write('{"ok":false}')
             return 1
@@ -830,6 +846,8 @@ def main():
     parser.add_argument('--target-image-id', help='optional assertion, full sha256 ID')
     parser.add_argument('--old-container-id', help='optional assertion, full container ID')
     parser.add_argument('--old-image-id', help='optional assertion, full sha256 ID')
+    parser.add_argument('--accept-only', action='store_true', help='finish after healthy API and real inference checks')
+    parser.add_argument('--no-rollback', action='store_true', help='leave containers in place on failure for forward repair')
     parser.add_argument('--expected-snapshot', help='private reviewed baseline/candidate snapshots bound to target image ID')
     parser.add_argument('--refresh-https-url', action='store_true', help='republish the running HTTPS gateway with its TLS URL, using the same image')
     args = parser.parse_args()

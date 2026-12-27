@@ -7,7 +7,6 @@ package provider
 // the window's bounds.
 
 import (
-	"slices"
 	"strings"
 	"time"
 )
@@ -46,6 +45,12 @@ type WindowHolds struct {
 	// reset until the new window has enough data (Musikrv77852 on X): the
 	// time that figure was last reckoned. Since is then that window's start.
 	PrevAt *time.Time `json:"prevAt,omitempty"`
+	// AsOf is set when this is the window's own whole as last reckoned
+	// while it still had some left, kept on once a call in it may have
+	// been paid from credits, a bonus or extra usage instead (HoldsCredits,
+	// Norethcy on X): when that figure was reckoned. Calls since aren't in
+	// it, as the window's share can no longer tell them apart.
+	AsOf *time.Time `json:"asOf,omitempty"`
 }
 
 // WindowSpend is a window's whole in money where its vendor tells only a
@@ -76,12 +81,13 @@ type WindowSpend struct {
 
 // Why a window's spend isn't told (QuotaWindow.SpendWhy).
 const (
-	SpendShort    = "short"    // a window of a few hours: its share comes back as it goes
-	SpendFew      = "few"      // too few readings since it started again
-	SpendStill    = "still"    // the share moved too little
-	SpendOutside  = "outside"  // too much of the fall was use outside magpie
-	SpendUnsteady = "unsteady" // the fall doesn't follow magpie's spend
-	SpendUnpriced = "unpriced" // a call of magpie's through it has no API price
+	SpendShort    = "short"      // a window of a few hours: its share comes back as it goes
+	SpendFew      = "few"        // too few readings since it started again
+	SpendStill    = "still"      // the share moved too little
+	SpendOutside  = "outside"    // too much of the fall was use outside magpie
+	SpendUnsteady = "unsteady"   // the fall doesn't follow magpie's spend
+	SpendUnpriced = "unpriced"   // a call of magpie's through it has no API price
+	SpendBalance  = HoldsBalance // its card tells a balance its calls may have been paid from
 )
 
 // HoldsFloor is the least share used a window's whole is reckoned from:
@@ -97,6 +103,9 @@ const (
 	HoldsBeforeLog  = "log"     // began before magpie's log does
 	HoldsNoneRouted = "none"    // magpie routed nothing it counts in it
 	HoldsCredits    = "credits" // a call in it may have been paid from credits
+	// HoldsBalance: the card tells a balance of its own beside its
+	// windows (Codex's credits), which its calls may have been paid from
+	HoldsBalance = "balance"
 )
 
 // Bounds is when w, read at readAt, began and ends: its reset, and that
@@ -162,13 +171,27 @@ func (w QuotaWindow) CountsIn(ws []QuotaWindow, model string) bool {
 	if m == "" {
 		return false
 	}
-	for _, o := range PoolMembers(ws, w) {
+	// walked in place, not as PoolMembers' copies: the Usage page and
+	// routing ask this for every logged call against every pool window
+	mf := EffortFamily(m)
+	found := false
+	eachPoolMember(ws, w, func(o *QuotaWindow) bool {
 		id := strings.ToLower(o.Model)
-		if id == m || strings.ToLower(EffortFamily(id)) == m || EffortFamily(m) == EffortFamily(id) {
-			return true
-		}
+		f := EffortFamily(id)
+		found = id == m || strings.ToLower(f) == m || mf == f
+		return !found
+	})
+	return found
+}
+
+// CountsCall matches a logged, listed model id against its window.
+// Vendors and plugins bind their own ids; user quota groups bind the
+// listed ids picked from magpie's model list (#8661)
+func (w QuotaWindow) CountsCall(ws []QuotaWindow, model string, own func(string) string) bool {
+	if !w.Group {
+		model = own(model)
 	}
-	return false
+	return w.CountsIn(ws, model)
 }
 
 // PoolMembers are the per-model windows among ws whose models draw on
@@ -179,23 +202,62 @@ func (w QuotaWindow) CountsIn(ws []QuotaWindow, model string) bool {
 // pool named for one model ("Gemini 4 Argon") has only the models it was
 // given.
 func PoolMembers(ws []QuotaWindow, w QuotaWindow) []QuotaWindow {
-	var given, family []QuotaWindow
-	words := strings.FieldsFunc(strings.ToLower(w.Pool), func(r rune) bool { return r == ' ' || r == '&' })
-	for _, o := range ws {
-		if o.Family == "" || o.Model == "" {
-			continue
-		}
-		if o.Pool == w.Pool {
-			given = append(given, o)
-			continue
-		}
-		f, _, _ := strings.Cut(strings.ToLower(o.Family), "-")
-		if o.Pool == "" && !versioned(w.Pool) && f != "" && slices.Contains(words, f) {
-			family = append(family, o)
+	var out []QuotaWindow
+	eachPoolMember(ws, w, func(o *QuotaWindow) bool {
+		out = append(out, *o)
+		return true
+	})
+	return out
+}
+
+// HasPoolMembers is len(PoolMembers(ws, w)) > 0, without the copy.
+func HasPoolMembers(ws []QuotaWindow, w QuotaWindow) bool {
+	found := false
+	eachPoolMember(ws, w, func(*QuotaWindow) bool { found = true; return false })
+	return found
+}
+
+// eachPoolMember calls fn with each of PoolMembers(ws, w), in their order,
+// until fn says to stop, copying none of them and allocating nothing.
+func eachPoolMember(ws []QuotaWindow, w QuotaWindow, fn func(*QuotaWindow) bool) {
+	given := false
+	for i := range ws {
+		if o := &ws[i]; o.Family != "" && o.Model != "" && o.Pool == w.Pool {
+			given = true
+			if !fn(o) {
+				return
+			}
 		}
 	}
-	if len(given) > 0 {
-		return given
+	if given || versioned(w.Pool) {
+		return
 	}
-	return family
+	for i := range ws {
+		o := &ws[i]
+		if o.Family == "" || o.Model == "" || o.Pool != "" {
+			continue
+		}
+		f, _, _ := strings.Cut(o.Family, "-")
+		if f != "" && poolSays(w.Pool, f) && !fn(o) {
+			return
+		}
+	}
+}
+
+// poolSays is whether one of pool's words (split at spaces and "&")
+// is family, by case: "Claude & GPT" names claude and GPT.
+func poolSays(pool, family string) bool {
+	for pool != "" {
+		k := strings.IndexAny(pool, " &")
+		word := pool
+		if k >= 0 {
+			word, pool = pool[:k], pool[k+1:]
+		} else {
+			pool = ""
+		}
+		if word != "" && strings.EqualFold(word, family) {
+			return true
+		}
+	}
+	return false
 }

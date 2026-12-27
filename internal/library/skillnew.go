@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+
+	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // ---- skills a repository has added since --------------------------------
@@ -45,8 +47,20 @@ type NewSkill struct {
 	// an Add gives it to
 	Agents []string `json:"agents"`
 	// Auto is set when the user took its folder whole (takesAll): an
-	// update takes it in by itself
+	// update takes it in by itself, unless it has warnings (Scan)
 	Auto bool `json:"auto,omitempty"`
+	// Scan is the skill check of it as found, when it has warnings
+	Scan *skillscan.Report `json:"scan,omitempty"`
+	// anon is set when a skill beside it was installed through the
+	// management API: it is found, and taken in by an update, as anyone
+	// could (Source.Anonymous). The user's own Add makes it theirs.
+	anon bool
+}
+
+// anonPlace is whether a place is looked in as anyone could: a skill of
+// the library's from there was installed so.
+func anonPlace(skills []*Skill) bool {
+	return slices.ContainsFunc(skills, func(s *Skill) bool { return s.Source != nil && s.Source.Anonymous })
 }
 
 // The last check's finds, by repository and ref, stay for the page until
@@ -341,6 +355,8 @@ func treeUnder(repo, ref, path string) (*gitTree, error) {
 // list of the repository's files first, and only when that has one, the
 // repository itself, for their names and descriptions. ok is false when
 // it couldn't be told; what an earlier check found then stays.
+// One looked in as anyone could (anonPlace) that GitHub doesn't hand out
+// so can't be told.
 func findNew(l *Library, repo, ref string, f *fetcher, limited *atomic.Pointer[errLimited]) (found []NewSkill, ok bool) {
 	if limited.Load() != nil {
 		return nil, false
@@ -360,6 +376,13 @@ func findNew(l *Library, repo, ref string, f *fetcher, limited *atomic.Pointer[e
 			known[s.Source.Path] = true
 		}
 	}
+	anon := anonPlace(skills)
+	// only base's folder: candidates looks nowhere else, and a
+	// repository too big to download whole is then fetched only there
+	src := Source{Kind: "github", Repo: repo, Ref: ref, Path: base, Anonymous: anon}
+	if f.public(src) != nil {
+		return nil, false
+	}
 	tree, err := treeUnder(repo, ref, base)
 	if err != nil {
 		var e errLimited
@@ -371,9 +394,6 @@ func findNew(l *Library, repo, ref string, f *fetcher, limited *atomic.Pointer[e
 	if !tree.Truncated && !slices.ContainsFunc(skillDirsIn(tree, base), func(d string) bool { return !known[d] }) {
 		return []NewSkill{}, true
 	}
-	// only base's folder: candidates looks nowhere else, and a
-	// repository too big to download whole is then fetched only there
-	src := Source{Kind: "github", Repo: repo, Ref: ref, Path: base}
 	tmp, err := f.fetch(src)
 	if err != nil {
 		return nil, false
@@ -390,7 +410,8 @@ func findNew(l *Library, repo, ref string, f *fetcher, limited *atomic.Pointer[e
 		}
 		id := (&Source{Kind: "github", Repo: repo, Ref: ref, Path: c.Path}).String()
 		found = append(found, NewSkill{ID: id, Name: c.Name, DisplayName: c.DisplayName, Description: c.Description, FrontmatterError: c.FrontmatterError,
-			Kind: "github", Repo: repo, Ref: ref, Path: c.Path, From: from, Agents: slices.Clone(agents)})
+			Kind: "github", Repo: repo, Ref: ref, Path: c.Path, From: from, Agents: slices.Clone(agents), anon: anon,
+			Scan: newWarned(filepath.Join(tmp, filepath.FromSlash(c.Path)))})
 	}
 	return found, true
 }
@@ -414,7 +435,7 @@ func findNewGit(l *Library, repo, ref string, f *fetcher) (found []NewSkill, ok 
 			known[s.Source.Path] = true
 		}
 	}
-	src := Source{Kind: "git", Repo: repo, Ref: ref}
+	src := Source{Kind: "git", Repo: repo, Ref: ref, Anonymous: anonPlace(skills)}
 	tmp, err := f.fetch(src)
 	if err != nil {
 		return nil, false
@@ -438,7 +459,8 @@ func findNewGit(l *Library, repo, ref string, f *fetcher) (found []NewSkill, ok 
 		}
 		id := (&Source{Kind: "git", Repo: repo, Ref: ref, Path: c.Path}).String()
 		found = append(found, NewSkill{ID: id, Name: c.Name, DisplayName: c.DisplayName, Description: c.Description, FrontmatterError: c.FrontmatterError,
-			Kind: "git", Repo: repo, Ref: ref, Path: c.Path, From: from, Agents: slices.Clone(agents)})
+			Kind: "git", Repo: repo, Ref: ref, Path: c.Path, From: from, Agents: slices.Clone(agents), anon: src.Anonymous,
+			Scan: newWarned(filepath.Join(tmp, filepath.FromSlash(c.Path)))})
 	}
 	return found, true
 }
@@ -482,7 +504,7 @@ func findNewFolder(l *Library, root string) (found []NewSkill, ok bool) {
 			continue
 		}
 		found = append(found, NewSkill{ID: from, Name: c.Name, DisplayName: c.DisplayName, Description: c.Description, FrontmatterError: c.FrontmatterError,
-			Kind: "folder", Repo: root, Path: c.Path, From: root, Agents: slices.Clone(agents)})
+			Kind: "folder", Repo: root, Path: c.Path, From: root, Agents: slices.Clone(agents), Scan: newWarned(from)})
 	}
 	return found, true
 }
@@ -543,7 +565,10 @@ func newSkills(l *Library) []NewSkill {
 			if slices.ContainsFunc(l.Skills, func(s *Skill) bool { return fromSameSource(s, src, n.Path, n.ID) }) {
 				continue
 			}
-			n.Auto = l.takesAll(&n)
+			if n.Scan != nil && !skillscan.On() {
+				n.Scan = nil // turned off since
+			}
+			n.Auto = n.Scan == nil && l.takesAll(&n)
 			out = append(out, n)
 		}
 	}
@@ -573,17 +598,29 @@ func foundNew(ids []string) []NewSkill {
 
 // AddNewSkills adds the new skills a check found, by their IDs, each to
 // the agents that have its repository's other skills. The repository is
-// fetched once for those of it.
+// fetched once for those of it. One with warnings it didn't have when it
+// was offered isn't added, and said in Warned: its row shows them now, and
+// an Add after that adds it.
 func AddNewSkills(ids []string) (*Result, error) {
 	hit := foundNew(ids)
 	if len(hit) == 0 {
 		return nil, fmt.Errorf("those skills aren't new any more; check for updates again")
 	}
-	adds, err := prepareNew(hit)
-	if err != nil {
-		return nil, err
+	for i := range hit {
+		hit[i].anon = false // the user adds it themselves
 	}
-	return installChange(adds.install)
+	adds, bad := prepareNew(hit, false)
+	for _, n := range hit {
+		if err := bad[n.From]; err != nil {
+			return nil, err
+		}
+	}
+	held := adds.holdWarned(hit)
+	res, err := installChange(adds.install)
+	if res != nil {
+		res.Warned = held
+	}
+	return res, err
 }
 
 // newAdds are new skills ready to be added: each place's probe, read
@@ -599,18 +636,29 @@ type newGroup struct {
 	agents []string
 }
 
-// prepareNew fetches, once for each place, where those new skills are.
-func prepareNew(hit []NewSkill) (*newAdds, error) {
-	a := &newAdds{groups: map[string]*newGroup{}}
+// prepareNew fetches, once for each place, where those new skills are, as
+// anyone could for anon and for a place looked in so (NewSkill.anon). bad
+// is what went wrong for a place left out, by its From.
+func prepareNew(hit []NewSkill, anon bool) (a *newAdds, bad map[string]error) {
+	a, bad = &newAdds{groups: map[string]*newGroup{}}, map[string]error{}
+	ctxs := map[string]context.Context{}
 	for _, n := range hit {
+		if bad[n.From] != nil {
+			continue
+		}
 		g := a.groups[n.From]
 		if g == nil {
-			p, err := cachedProbe(context.Background(), n.From)
-			if err != nil {
-				return nil, err
+			ctx := context.Background()
+			if anon || n.anon {
+				ctx = Anonymous(ctx)
 			}
-			g = &newGroup{p: p, agents: n.Agents}
-			a.groups[n.From] = g
+			p, err := cachedProbe(ctx, n.From)
+			if err != nil {
+				bad[n.From] = err
+				continue
+			}
+			g = &newGroup{p: p.as(n.anon), agents: n.Agents}
+			ctxs[n.From], a.groups[n.From] = ctx, g
 			a.order = append(a.order, n.From)
 		}
 		g.paths = append(g.paths, n.Path)
@@ -621,14 +669,17 @@ func prepareNew(hit []NewSkill) (*newAdds, error) {
 		if slices.ContainsFunc(g.paths, func(path string) bool {
 			return !slices.ContainsFunc(g.p.Candidates, func(c Candidate) bool { return c.Path == path })
 		}) {
-			p, err := probeSkills(context.Background(), from, "")
+			p, err := probeSkills(ctxs[from], from, "")
 			if err != nil {
-				return nil, err
+				bad[from] = err
+				delete(a.groups, from)
+				a.order = slices.DeleteFunc(a.order, func(o string) bool { return o == from })
+				continue
 			}
-			g.p = p
+			g.p = p.as(g.p.src.Anonymous)
 		}
 	}
-	return a, nil
+	return a, bad
 }
 
 // install adds them, in a change of the library.
@@ -654,23 +705,30 @@ func (l *Library) takesAll(n *NewSkill) bool {
 	return l.wholeDir(n.Kind, n.Repo, n.Ref, slash.Dir(n.Path))
 }
 
-// wholeDir is whether the library has, from a place (a repository at a
-// ref, or a folder the user added skills from), every skill in its
-// folder dir that the page offered the user, and at least two: the
-// picker's whole list was taken, and nothing of it has been set aside
-// or removed since. One the picker showed and the user left out, one
-// set aside after a check, and one removed from the library are each in
-// SeenSkills without being the library's, and the folder isn't whole.
-// A library from before magpie kept what it offered (10-07) has no
-// record of the skills installed then, and none of its folders is.
+// wholeDir is whether the user took a place's folder dir whole (a
+// repository at a ref, or a folder the user added skills from): they
+// picked it so in one install (WholeDirs, tookWhole), and the library
+// has every skill in it that the page offered since, at least two, so
+// nothing of it has been set aside or removed. One set aside after a
+// check, and one removed from the library, are each in SeenSkills
+// without being the library's, and the folder isn't whole any more.
+// Skills installed one at a time that come to be all SeenSkills keeps
+// of a folder are not a folder taken whole: the market's install keeps
+// only the one skill it showed, so two of a repository's 21 installed
+// from it looked whole, and an update took in the other 19 (#9244). A
+// library from before WholeDirs has no record, and none of its folders
+// is.
 func (l *Library) wholeDir(kind, repo, ref, dir string) bool {
-	have := l.placePaths(kind, repo, ref, dir)
-	if len(have) < 2 {
-		return false
-	}
 	k := repoKey(repo, ref)
 	if kind == "folder" {
 		k = folderKey(repo)
+	}
+	if !slices.Contains(l.WholeDirs[k], dir) {
+		return false
+	}
+	have := l.placePaths(kind, repo, ref, dir)
+	if len(have) < 2 {
+		return false
 	}
 	seen := 0
 	for _, p := range l.SeenSkills[k] {
@@ -683,6 +741,52 @@ func (l *Library) wholeDir(kind, repo, ref, dir string) bool {
 		seen++
 	}
 	return seen == len(have)
+}
+
+// tookWhole records, after an install from the picker of those paths of
+// a probe, each folder of the probe the user took whole: two or more of
+// its skills picked in this install, and every skill the picker showed
+// in it the library's now (picked, or had from there before and so not
+// to be picked). A single skill picked, and one the install couldn't
+// add, leave the folder as it was.
+func (l *Library) tookWhole(p *Probe, paths []string) {
+	k, kind, repo, ref, ok := probePlace(p)
+	if !ok {
+		return
+	}
+	picked := map[string]int{}
+	for _, path := range paths {
+		if slices.ContainsFunc(p.Candidates, func(c Candidate) bool { return c.Path == path }) {
+			picked[slash.Dir(path)]++
+		}
+	}
+	for dir, n := range picked {
+		if n < 2 || slices.Contains(l.WholeDirs[k], dir) {
+			continue
+		}
+		have := l.placePaths(kind, repo, ref, dir)
+		if slices.ContainsFunc(p.Candidates, func(c Candidate) bool { return slash.Dir(c.Path) == dir && !have[c.Path] }) {
+			continue
+		}
+		if l.WholeDirs == nil {
+			l.WholeDirs = map[string][]string{}
+		}
+		l.WholeDirs[k] = append(l.WholeDirs[k], dir)
+		sort.Strings(l.WholeDirs[k])
+	}
+}
+
+// probePlace is where a probe's skills are, as SeenSkills keeps it and
+// fromPlace reads it: a repository at a ref, or the folder the user
+// added.
+func probePlace(p *Probe) (k, kind, repo, ref string, ok bool) {
+	switch p.src.Kind {
+	case "github", "git":
+		return repoKey(p.src.Repo, p.src.Ref), p.src.Kind, p.src.Repo, p.src.Ref, true
+	case "folder":
+		return folderKey(p.root), "folder", p.root, "", true
+	}
+	return "", "", "", "", false
 }
 
 // placePaths are the paths, in the place, of the library's skills from
