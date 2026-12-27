@@ -15,7 +15,7 @@
 | whole-reply | active | P2 · #3788 缩小到独立整答时限，流式首字与取消语义保持不变 | `TestNonStreamTimeoutFallsBack`, `TestNonStreamTimeoutClientCancel`, `TestAdminAPIGroupNonStreamTimeout` |
 | deadline | active | P3 · 消费客户端预算，覆盖上传和排队，已提交响应不可重放 | `TestRequestBudgetSocketUpload`, `TestRequestBudgetHeader`, `TestAdaptiveCandidateNoReplay` |
 | recent-slow | active | P3 · 同优先级慢候选降权，保留费用、过期、速度档及探测 | `TestSmartBudgetedGroupIgnores499`, `TestRecentSlowExpiringPriority`, `TestRecentSlowFastPriority` |
-| peer-handoff | active | P4 · 同级超时后优先异源，无头递减等待，保留同源后备 | `TestPeerHandoff`, `TestPeerWaitBounds` |
+| peer-handoff | active | P5 · 同级优先异源，无显式预算时首次超时后保留 80%，之后至少保留三分之二 | `TestPeerHandoff`, `TestPeerWaitBounds` |
 | nested-pace | active | P4 · 子组慢分按路径隔离，尊重置顶、规则与重放限制 | `TestNestedPace`, `TestNestedPaceBoundaries` |
 | first-token | active | 首次首字超时退避，保留模型与账号隔离 | `TestSlowStartBackoffToOneHour` |
 | chat-tool | active | 工具与思考冲突重试 Responses（源 e6b80acf0） | `TestChatToolConflictResponses` |
@@ -25,7 +25,7 @@
 | raccoon-chat | active | 折叠重复的推理别名 | `TestRaccoonReasoningRelay` |
 | raccoon-schema | active | JSON Schema 绕开不兼容候选，保留原始 schema | `TestRaccoonSchemaGroup` |
 | reply-diagnostics | active | 只保留有限响应检查和已提交 HTTP 状态 | `TestProtocolFailureKeepsHTTPStatus` |
-| usage-route | active | 按顺序展示尝试，仅为取消和 499 刷新缓存 | `usage-ledger-detail.test.cjs`, `TestSearchRowKeepsRouteAndArchive` |
+| usage-route | active | P5 · 标记中途转交与重试成功，同页关联唯一最终状态，保留原始错误 | `usage-ledger-detail.test.cjs`, `ledger-retried.test.cjs`, `TestSearchRowKeepsRouteAndArchive` |
 | route-navigation | active | 从用量进入时展示所选路由 | `usage-routing-visible.test.cjs` |
 | wheel-scroll | active | 恢复被打断的像素滚动 | `view-open-wheel.test.cjs` |
 | version | active | -pN 版本按上游基础版本比较 | `TestNewerTreatsAProdBuildAsItsBase` |

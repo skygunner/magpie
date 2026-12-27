@@ -94,7 +94,7 @@ patches:
   - 635cad95d
 - id: peer-handoff
   status: active
-  reason: P4 · 同级超时后优先异源，无头递减等待，保留同源后备
+  reason: P5 · 同级优先异源，无显式预算时首次超时后保留 80%，之后至少保留三分之二
   terms:
   - handoff
   - provider switch
@@ -107,6 +107,7 @@ patches:
   - internal/gateway/routing.go
   - internal/gateway/trace.go
   - internal/gateway/peer_handoff_test.go
+  - docs/subsystems/gateway-routing.md
   - internal/routes/strategies.go
   - internal/routes/recent_slow_test.go
   tests:
@@ -114,6 +115,8 @@ patches:
   - internal/gateway/peer_handoff_test.go#TestPeerWaitBounds
   commits:
   - b1d26005f
+  - d1fff2c23
+  - d5a095049
 - id: nested-pace
   status: active
   reason: P4 · 子组慢分按路径隔离，尊重置顶、规则与重放限制
@@ -257,26 +260,30 @@ patches:
   commits: []
 - id: usage-route
   status: active
-  reason: 按顺序展示尝试，仅为取消和 499 刷新缓存
+  reason: P5 · 标记中途转交与重试成功，同页关联唯一最终状态，保留原始错误
   terms:
   - '3623'
   - attempt history
   - usage detail
   paths:
   - internal/gui/assets/plugins/usage/page.js
+  - docs/subsystems/gui-shell.md
   - internal/gui/assets/plugins/usage/i18n.js
   - internal/gui/trace.go
   - internal/gui/trace_dsh_session_test.go
   - internal/gui/search_row_archive_test.go
   - internal/gui/tests/usage-ledger-detail.test.cjs
+  - internal/gui/tests/ledger-retried.test.cjs
   - internal/gui/tests/usage-routing-visible.test.cjs
   - internal/gui/tests/usage-speed-every-row.test.cjs
   - internal/gui/tests/usage-focus-steady.test.cjs
   - internal/gui/tests/ledger-hscroll.test.cjs
   tests:
   - internal/gui/tests/usage-ledger-detail.test.cjs
+  - internal/gui/tests/ledger-retried.test.cjs
   - internal/gui/search_row_archive_test.go#TestSearchRowKeepsRouteAndArchive
-  commits: []
+  commits:
+  - 0c995ed1e
 - id: route-navigation
   status: active
   reason: 从用量进入时展示所选路由
