@@ -15,7 +15,7 @@
 
 ### 准备集成
 
-工作站上从 `~/Projects/magpie` 进入。先确认当前目录干净且没有其他进程在此工作。有未提交内容就保留现场。旧 `~/Projects/magpie-fix` 仍承载共享 Git 数据及未完成工作，不要删除、改名或切走其分支。
+工作站上从 `~/Projects/magpie` 进入。先确认当前目录干净且没有其他进程在此工作。有未提交内容就保留现场。主工作树直接持有 `~/Projects/magpie/.git`。用 `git rev-parse --path-format=absolute --git-common-dir` 核实位置。历史目录无需重建，私有部署记录和请求样本保留在仓库外。
 
 普通修复使用 `git switch -c fix/<name> integration/nightly`。只有多 Agent 并发、工作区已占用或必须同时跑基线与候选时才在 `~/.cache/magpie-worktrees/` 创建临时工作树。确认已交接、没有进程占用且没有遗留文件后，用 `git worktree remove` 收回自己创建的工作树，保留分支。
 

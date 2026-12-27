@@ -4,8 +4,9 @@
 
 Use `~/Projects/magpie` as the only daily entry on this workstation.
 Check `git status -sb`, `git worktree list` and the current branch before editing.
-The common Git directory is still under `~/Projects/magpie-fix`. Preserve that
-checkout, its index and all local work. Never remove or rename the common directory.
+The main checkout owns `~/Projects/magpie/.git`. Use
+`git rev-parse --path-format=absolute --git-common-dir` to verify the shared repository.
+Preserve existing changes and keep private deployment files outside Git.
 Read `~/.agents/skills/upgrade-magpie/SKILL.md`, [the process](docs/fork/README.md)
 and [the generated ledger](PATCHES.md) on `integration/nightly`.
 
