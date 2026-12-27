@@ -26,10 +26,10 @@ const models = [
   { id: "rl/glm-5", name: "glm-5", providerName: "Relay", icon: "generic" },
 ];
 const members = ["oa/gpt-6.1-sol:high", "an/claude-opus-5-5", "rl/glm-5"];
-const saved = { firstToken: 0 };
+const saved = { firstToken: 0, nonStreamTimeout: 0 };
 const groups = () => ({
   models, pools: [],
-  groups: [{ id: "sol", name: "Sol", members, routing: "order", ready: true, firstToken: saved.firstToken,
+  groups: [{ id: "sol", name: "Sol", members, routing: "order", ready: true, ...saved,
     memberInfo: members.map((id) => ({ id, ready: true })) }],
 });
 
@@ -39,8 +39,9 @@ const words = {
   "zh-TW": { dflt: "預設", edit: "編輯", save: "儲存", label: "首字逾時", wait: "一直等", min: "1 分鐘", tag: "60 秒 無首字換下一個", waits: "每個成員都會一直等" },
   ja: { dflt: "デフォルト", edit: "編集", save: "保存", label: "応答開始が遅いとき", wait: "待つ", min: "1 分", tag: "最初のトークンが 60 秒 なければ次へ", waits: "どのメンバーも" },
   de: { dflt: "Standard", edit: "Bearbeiten", save: "Speichern", label: "Langsamer Start", wait: "Warten", min: "1 Min.", tag: "Nächstes nach 60 s ohne erstes Token", waits: "Auf jedes Mitglied wird gewartet" },
+  ko: { dflt: "기본값", edit: "편집", save: "저장", label: "응답 시작 지연", wait: "계속 기다리기", min: "1분", tag: "60초 동안 첫 토큰이 없으면 다음으로", waits: "모든 멤버를 기다려요" },
 };
-const custom = { en: "Custom", zh: "自定义", "zh-TW": "自定義", ja: "カスタム", de: "Benutzerdefiniert" };
+const custom = { en: "Custom", zh: "自定义", "zh-TW": "自定義", ja: "カスタム", de: "Benutzerdefiniert", ko: "사용자 지정" };
 
 function serve(lang, posts) {
   const state = { agents: [{ id: "codex", name: "Codex", path: "/test/codex", fields: [] }], profiles: [], settings: { lang, theme: "light" } };
@@ -61,6 +62,7 @@ function serve(lang, posts) {
       const body = JSON.parse(r.request().postData() || "{}");
       posts.push(body);
       saved.firstToken = body.firstToken || 0;
+      saved.nonStreamTimeout = body.nonStreamTimeout || 0;
       return json(groups());
     }
     if (url.pathname === "/api/providers") return json({ providers: [], presets: [], excluded: [], gateway: { running: true, window: true, url: "http://127.0.0.1:3999" } });
@@ -75,7 +77,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
   for (const lang of Object.keys(words)) for (const width of [1100, 420]) {
     const w = words[lang];
     test(`${engine} ${lang} ${width}: a group lets a slow-to-start member go`, async (t) => {
-      saved.firstToken = 0;
+      saved.firstToken = saved.nonStreamTimeout = 0;
       const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
       const page = await (await browser.newContext({ viewport: { width, height: 2000 }, reducedMotion: "reduce" })).newPage();
       t.after(async () => {
@@ -133,8 +135,24 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await row.locator(".opt", { hasText: w.min }).click();
       const secs = (n) => page.evaluate((n) => t("{n} s", { n }), n);
       assert((await row.locator(".hint").textContent()).includes(await secs(60)));
-      assert.equal((await save()).firstToken, 60);
+      const whole = ed.locator("input.nonstream-in");
+      await reach(whole);
+      assert.equal(await whole.inputValue(), "");
+      assert(await whole.evaluate((x) => x.labels.length === 1 && document.getElementById(x.getAttribute("aria-describedby")).textContent.length > 0));
+      for (const bad of ["-1", "1.5", "541"]) {
+        await whole.fill(bad);
+        assert.equal(await whole.getAttribute("aria-invalid"), "true");
+      }
+      await ed.locator("button.primary", { hasText: w.save }).click();
+      assert.equal(posts.length, 0);
+      assert(await whole.evaluate((x) => x === document.activeElement));
+      await whole.fill("50");
+      assert.equal(await whole.getAttribute("aria-invalid"), "false");
+      const both = await save();
+      assert.equal(both.firstToken, 60);
+      assert.equal(both.nonStreamTimeout, 50);
       await card.locator(".tag", { hasText: w.tag }).waitFor();
+      await card.locator(".tag", { hasText: await secs(50) }).waitFor();
 
       await (await reach(card.locator("button", { hasText: w.edit }))).click();
       await openAdvanced(page);
@@ -142,7 +160,10 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await reach(row);
       assert.equal(await row.locator(".opt.on").textContent(), w.min, "the editor opens at what was saved");
       await row.locator(".opt", { hasText: w.wait }).click();
-      assert.equal((await save()).firstToken, -1, "Wait is the group's own");
+      assert.equal(await whole.inputValue(), "50");
+      const wait = await save();
+      assert.equal(wait.firstToken, -1, "Wait is the group's own");
+      assert.equal(wait.nonStreamTimeout, 50);
       await page.waitForFunction((tag) => ![...document.querySelectorAll(".rt-group .tag")].some((x) => x.textContent === tag), w.tag);
 
       // Custom: as many minutes as are typed, from 5 when it was Wait
@@ -198,9 +219,14 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await row.waitFor();
       await reach(row);
       await row.locator(".opt", { hasText: w.dflt }).click();
-      assert.equal((await save()).firstToken, 0, "the default is saved as none set");
+      await whole.fill("");
+      const cleared = await save();
+      assert.equal(cleared.firstToken, 0, "the default is saved as none set");
+      assert.equal(cleared.nonStreamTimeout, 0);
 
       const missing = await page.evaluate(() => [
+        "Non-streaming timeout", "Seconds to wait for a complete reply. Before anything reaches the agent, magpie can retry a safe request on the next member. At 0 the outer group's limit applies, if any.", "Enter a whole number of seconds from 0 to 540.",
+        "{who} did not finish the non-streamed reply in {ms}. None of it reached {agent}.", "The group's time ran out while waiting for {who}. No further member was asked.",
         "Wait", "30 s", "1 min", "2 min", "Slow to start", "slow to start", "Next after {n} without a first token",
         "Every member is waited for, however long it takes to begin answering.",
         "A member that hasn't begun answering after {n} — no text, reasoning or tool call yet — is let go and the next one asked, before any of it reaches the agent. Let go once, it doesn't rest; let go twice in a row, its model rests on that account, a minute and longer each time, until it answers again. The last one left is asked again once, on a new connection, then waited for. Only for streamed requests.",
@@ -209,8 +235,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         "{who} hadn't begun answering after {ms}, {n} times in a row, so the request went on to the next before any of it reached {agent}. It rests {d} for {model} alone, longer each time it is slow again; its other models answer as before.",
         "In magpie", "Vendor's first token",
         "Custom", "e.g. 5", "Minutes", "min", "{v} is not a number of minutes",
-      ].filter((k) => !["zh", "zh-TW", "ja", "de"].every((l) => I18N[l][k])));
-      assert.deepEqual(missing, [], "every string has its zh, zh-TW, ja and de");
+      ].filter((k) => !["zh", "zh-TW", "ja", "de", "ko"].every((l) => I18N[l][k])));
+      assert.deepEqual(missing, [], "every string has its translation");
       assert.deepEqual(errors, []);
     });
   }
