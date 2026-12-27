@@ -533,6 +533,9 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 	request.toldTo(r, p)
 	enc := encoder(from, sw, request, u)
 	free := request.Free
+	// A budgeted client can retry only before anything has been sent.
+	// Leave that decision to the outer holdWriter and its group walk.
+	budgeted := !requestEnd(r.Context()).IsZero()
 	cont := &continuation{mode: prefillHow(p, to, model)}
 	if !s.fits(p.ID, prefillRefused(model), to) {
 		// the model turned a prefill away before (prefill.go, #1447)
@@ -582,7 +585,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 	var spent bool
 	var summaryUpstream bool
 	reasks := 0
-	if h, ok := w.(*holdWriter); ok {
+	if h, ok := w.(*holdWriter); ok && !budgeted {
 		h.onLoop(func(t loopTrip) bool {
 			// only reasoning nobody acts on: a text or a call the agent
 			// has would be said twice, and a continuation's prefill would
@@ -873,7 +876,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 				held()
 			}
 			if (empty || counts && uncounted(this) || voids && stop == "" || chatThoughtEmpty(actual, tail.thought, tail.hasUsage, stop)) && !said && answersNothing(stop) {
-				if empties < emptyRetries(w, r.Context()) && r.Context().Err() == nil && !p.PassesErrors() {
+				if !budgeted && empties < emptyRetries(w, r.Context()) && r.Context().Err() == nil && !p.PassesErrors() {
 					// asked again here first, for the agent to have the
 					// answer rather than the error: Gemini on a long
 					// conversation now and then ends with only its
@@ -920,7 +923,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 					failed = msg
 					break
 				}
-				if request.MaxTokens <= 0 && s.noteVoid(p, model, this.Output) && r.Context().Err() == nil {
+				if !budgeted && request.MaxTokens <= 0 && s.noteVoid(p, model, this.Output) && r.Context().Err() == nil {
 					// the request named no limit, and the API's own
 					// default cut it: asked again here, once, for the
 					// room the model has (voidRoom), the reasoning the
@@ -952,7 +955,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 		// an error the client already has ends the reply: nothing of it
 		// goes on after it (a group member's mid-reply error fails the
 		// try at once, for the group's next member, #733)
-		if errSent || p.PassesErrors() || !cont.again(failedStatus, failedCode, again, r.Context()) {
+		if budgeted || errSent || p.PassesErrors() || !cont.again(failedStatus, failedCode, again, r.Context()) {
 			if held != nil {
 				// what was held goes as the text it is, as it used to;
 				// a reply that goes on reads it again instead

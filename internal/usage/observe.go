@@ -45,7 +45,18 @@ const (
 	NonStreamTimeoutErrType = "nonstream_timeout"
 	GroupBudgetErrType      = "group_budget"
 	RequestBudgetErrType    = "request_budget"
+	CandidateBudgetErrType  = "candidate_budget"
 )
+
+// GatewayTimeout keeps the set of exported timeout labels independent of
+// vendor error strings.
+func GatewayTimeout(reason string) bool {
+	switch reason {
+	case NonStreamTimeoutErrType, GroupBudgetErrType, RequestBudgetErrType, CandidateBudgetErrType:
+		return true
+	}
+	return false
+}
 
 // Request is what an Observer is told of a request as it starts.
 type Request struct {

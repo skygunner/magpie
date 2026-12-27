@@ -159,7 +159,7 @@ func (c candidate) retryInPlaceOff() bool {
 
 // Client function declarations only produce calls for the agent to run.
 // Hosted tools, stored turns and background jobs can act before we see a reply.
-func canRetryNonStream(r *http.Request, from provider.Protocol, p provider.Provider, body []byte) bool {
+func canRetryInference(r *http.Request, from provider.Protocol, p provider.Provider, body []byte) bool {
 	if !isAgentTurn(r) || r.Method != http.MethodPost || unaryCompact(r) || ixAsked(r.Context()) ||
 		p.PluginPassesThrough() || sentBy(p) == "claude" {
 		return false
@@ -4885,6 +4885,8 @@ type keptAlive struct {
 	// clientEnd is when the client said it stops waiting (clientEnd),
 	// zero when it said nothing
 	clientEnd time.Time
+	// A budgeted call must stay uncommitted while a fallback is possible.
+	deferHeaders bool
 	// Only opted-in Claude cache reporting can defer initial keepalives.
 	// Selection releases it before process startup; expiry keeps the stream alive.
 	cacheReportUntil time.Time
@@ -4957,7 +4959,7 @@ func (h *holdWriter) keepAlive() {
 	a := h.alive
 	// a Gemini stream has none, as geminiEncoder.keepalive: agy fails on
 	// the comment ("invalid stream chunk: : keepalive", #934)
-	if a == nil || a.whole || a.proto == provider.Gemini || time.Since(a.at) < min(keepaliveEvery, keepHeldEvery) {
+	if a == nil || a.whole || a.deferHeaders && !a.sent || a.proto == provider.Gemini || time.Since(a.at) < min(keepaliveEvery, keepHeldEvery) {
 		return
 	}
 	if !a.sent {

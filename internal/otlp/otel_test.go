@@ -290,6 +290,7 @@ func TestOTelGroupTimeoutMetrics(t *testing.T) {
 		{Status: 504, ErrType: usage.NonStreamTimeoutErrType},
 		{Status: 504, ErrType: usage.GroupBudgetErrType},
 		{Status: 504, ErrType: usage.RequestBudgetErrType},
+		{Status: 504, ErrType: usage.CandidateBudgetErrType},
 		{Status: 504, ErrType: "private-vendor-type", Error: "private-vendor-error"},
 		{Status: 499, ErrType: usage.CanceledErrType},
 	}
@@ -300,7 +301,7 @@ func TestOTelGroupTimeoutMetrics(t *testing.T) {
 	}
 	wire := string(b)
 	if !strings.Contains(wire, "magpie.timeout.reason") || !strings.Contains(wire, "nonstream_timeout") ||
-		!strings.Contains(wire, "group_budget") || !strings.Contains(wire, "request_budget") ||
+		!strings.Contains(wire, "group_budget") || !strings.Contains(wire, "request_budget") || !strings.Contains(wire, "candidate_budget") ||
 		strings.Contains(wire, "private-") || strings.Contains(wire, "agent_canceled") {
 		t.Fatalf("timeout attributes: %s", wire)
 	}

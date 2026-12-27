@@ -5248,6 +5248,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		kept = k
 	}
 	deadline := requestEnd(r.Context())
+	budgeted := !deadline.IsZero() && isAgentTurn(r)
+	kept.deferHeaders = budgeted
 	if !deadline.IsZero() && (kept.clientEnd.IsZero() || deadline.Before(kept.clientEnd)) {
 		kept.clientEnd = deadline
 	}
@@ -5356,7 +5358,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// the row of the try before, when it failed and handed the request
 	// on, written once the next try begins
 	var failedRow func()
-	walkBegan := time.Now() // the serial walk's start, for groupBudget (#5113)
+	var walkEnd time.Time
+	if isGroup {
+		walkEnd = time.Now().Add(groupBudget)
+	}
 	// the turn near its cap the try before took, given back as the next
 	// begins or the request ends (cap_near.go)
 	var nearDone func()
@@ -5986,7 +5991,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// an error too, goes to the agent as it comes, and nothing is
 		// asked again, of it or of the next candidate. Only a stream the
 		// agent has the headers of already is held, to be told in it
-		pass := c.p.PassesErrors()
+		// A hosted action may already have run even when nothing came back.
+		oneShot := budgeted && !canRetryInference(r, from, c.p, body)
+		pass := c.p.PassesErrors() || oneShot
 		nonStreamTimeout := cmp.Or(c.nonStreamTimeout, g.NonStreamTimeout)
 		// an answer of a member the group's reviewer reads is held whole
 		// for it (review.go)
@@ -6008,8 +6015,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// waited for (uk.jent on Discord): a stream stalled before its
 		// first token on a vendor's busy connection mostly starts at once
 		// on a new one. Not when a group's walk has less than that left
+		firstLimit := time.Duration(firstToken) * time.Second
 		lastCut := firstToken > 0 && last && streams && !pass && !lastCutDone &&
-			(!isGroup || groupBudget-time.Since(walkBegan) >= time.Duration(firstToken)*time.Second)
+			(!isGroup || time.Until(walkEnd) >= firstLimit) &&
+			(!budgeted || !c.retryInPlaceOff() && !kept.outlives(firstLimit))
 		// (held for as many asks again as the user's count has, #10287)
 		hw := newHoldWriter(w, kept.sent || !pass && (!last || lastCut || len(briefLeft) > 0 || len(strictLeft) > 0 || again < max(lastRetries, rateRetries, rulesOf(c.p).count) || other != nil || spent != nil || last && len(heldAtCap(pl.left)) > 0 || autoPicks(c) && repicked < 2 ||
 			patience > 0 && rounds < replanRounds && (waitFrom.IsZero() || time.Since(waitFrom) < patience) || wantWhole || reviewed ||
@@ -6064,7 +6073,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// the last of a strict conversation's own isn't, for a refusal,
 		// while Strict left others out (strictLeft)
 		refusedLast := last && len(strictLeft) == 0
-		if !pass && handsOver(streams, refusedLast || noRetell && len(otherThanClaudeAccounts(cands[i+1:])) == 0, wantWhole || reviewed, from, refusals) {
+		if !pass && !budgeted && handsOver(streams, refusedLast || noRetell && len(otherThanClaudeAccounts(cands[i+1:])) == 0, wantWhole || reviewed, from, refusals) {
 			// reasoning that went through as it came, and a refusal after
 			// it with nothing yet said: the next candidate answers in the
 			// same stream (refusalHandover; yhwangl on X)
@@ -6082,20 +6091,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			// (#1359)
 			hw.loop = &loopGuard{}
 			hw.loopLang = &convLang{from: from, body: body}
-			hw.reloop = reloops < loopReasks && !pass
+			hw.reloop = reloops < loopReasks && !pass && !budgeted
 		}
-		if firstToken > 0 && (!last || lastCut) && streams && !pass {
-			// slow to start, the next member is asked (Group.FirstToken)
-			hw.firstWait = time.Duration(firstToken) * time.Second
-			if left := groupBudget - time.Since(walkBegan); isGroup && left < hw.firstWait {
-				// the members before it used the walk's time: it gets
-				// what is left, so the walk ends before the client's
-				hw.firstWait, hw.budgeted = max(left, time.Millisecond), true
-			}
-			if isGroup {
-				hw.firstBy = walkBegan.Add(groupBudget)
-			}
-		}
+		var remaining time.Duration
+		var shared, tooLate bool
 		call.Provider, call.To, call.Usage = c.p.ID, "", Usage{}
 		// Codex is told its usage counts every turn's reasoning when this
 		// model said so last (reasoning_included.go, #9984)
@@ -6578,6 +6577,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			// a stream that fails before anything is said is let go at
 			// once (hw.stop), not read on until the vendor hangs up
 			ctx, stop := context.WithCancel(withWireAt(r.Context(), at))
+			if oneShot {
+				ctx = context.WithValue(ctx, noReplayKey{}, true)
+			}
 			if isGroup {
 				ctx = groupTry(ctx)
 			}
@@ -6841,20 +6843,32 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					if ctx.Err() != nil {
 						return
 					}
-					if !streams && isGroup && nonStreamTimeout > 0 && len(cands) > 1 &&
-						!pass && hw.hold && !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout) &&
-						canRetryNonStream(r, from, c.p, attemptBody) {
-						// One absolute deadline from dispatch through the whole
-						// reply. The last candidate gets the remaining walk.
-						left := groupBudget - time.Since(walkBegan)
-						if left <= 0 {
-							hw.slow, hw.budgeted = true, true
+					now := time.Now()
+					if budgeted {
+						remaining = deadline.Sub(now)
+						if remaining < dispatchRoom {
+							tooLate = true
 							return
 						}
-						hw.firstWait = time.Duration(min(nonStreamTimeout, provider.GroupBudgetSeconds)) * time.Second
-						if last || left <= hw.firstWait {
-							hw.firstWait, hw.budgeted = left, true
+					}
+					if budgeted && lastCut && kept.outlives(firstLimit) {
+						// Admission used the time meant for the fresh connection.
+						lastCut = false
+					}
+					if streams && firstToken > 0 && (!last || lastCut || budgeted && isGroup) && !pass &&
+						(!budgeted || !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout)) {
+						if last && !lastCut {
+							firstLimit = groupBudget
 						}
+						shared = hw.limitWait(firstLimit, walkEnd, now, remaining, cands[i:])
+					} else if !streams && isGroup && nonStreamTimeout > 0 && len(cands) > 1 &&
+						!pass && hw.hold && !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout) &&
+						(budgeted && sameSlice(body, attemptBody) || canRetryInference(r, from, c.p, attemptBody)) {
+						limit := time.Duration(min(nonStreamTimeout, provider.GroupBudgetSeconds)) * time.Second
+						shared = hw.limitWait(limit, walkEnd, now, remaining, cands[i:])
+					}
+					if hw.slow {
+						return
 					}
 					defer hw.watch()()
 					defer notePhase(ctx, "upstream")()
@@ -6910,7 +6924,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			logged()
 			break
 		}
-		if !streams && hw.slow || !hw.passing && context.Cause(r.Context()) == errRequestBudget {
+		if hw.slow || !hw.passing && context.Cause(r.Context()) == errRequestBudget {
 			// A partial reply is neither an answer nor a vendor error.
 			// Keep it out of the reviewer, attempt log and observers.
 			hw.held.Reset()
@@ -7043,6 +7057,22 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		try.Entry, try.EntryWhy = entryOf()
 		try.Swapped, try.Routed = swapped(asName, call.Usage.Served) && !usage.ListedAs(c.p.ID, c.model, call.Usage.Served), usage.GroupRouted(asName, call.Usage.Served)
 		try.TTFT, try.FirstText = hw.first.ms()
+		if budgeted {
+			try.BudgetMs, try.WaitMs = max(0, remaining.Milliseconds()), max(0, min(remaining, hw.firstWait).Milliseconds())
+			try.Adaptive = shared
+		}
+		if hw.slow || hw.stuck != "" || tooLate || r.Context().Err() != nil {
+			switch {
+			case tooLate || budgeted && remaining == 0:
+				try.Phase = "admission"
+			case !streams:
+				try.Phase = "whole_reply"
+			case hw.first.first != 0:
+				try.Phase = "generation"
+			default:
+				try.Phase = "first_token"
+			}
+		}
 		// the reply's first reasoning, or, when its stream didn't show the
 		// reasoning being written, the time it went to the vendor
 		// (reasonedFrom, Anotiaww on X)
@@ -7102,11 +7132,16 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			sentMs = min(sentMs, call.TTFT)
 			ownMs, retriedMs, queuedMs = splitSent(sentMs, start, firstBegan, began, asked.Load(), queued, try.Net)
 		}
-		if r.Context().Err() != nil && (!hw.ended || context.Cause(r.Context()) == errRequestBudget) {
-			// the agent went away: nobody failed, and nobody else is asked
-			call.Status, call.Error = canceled(r.Context())
+		if tooLate || r.Context().Err() != nil && (!hw.ended || context.Cause(r.Context()) == errRequestBudget) {
+			// No time or no caller left. Neither is a failure of the member.
+			if tooLate && r.Context().Err() == nil {
+				call.Status, call.Error = http.StatusGatewayTimeout, errRequestBudget.Error()
+				failTo(w, kept, from, call.Status, call.Error)
+			} else {
+				call.Status, call.Error = canceled(r.Context())
+			}
 			try.Status, try.Error, try.Fail = call.Status, call.Error, failCanceled
-			if call.Status == http.StatusGatewayTimeout {
+			if tooLate || context.Cause(r.Context()) == errRequestBudget {
 				try.Fail, call.Usage.ErrType = failRequestBudget, failRequestBudget
 			}
 			watched.attempt(call, try, c.p.ID, sent, hw, capture)
@@ -7148,7 +7183,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					cands, briefLeft, leftOut = append(slices.Clip(cands), m), more, true
 				}
 			}
-			if lastCut && !leftOut {
+			if shared {
+				try.Fail, call.Usage.ErrType = failCandidateBudget, failCandidateBudget
+				call.Error = fmt.Sprintf("no %s in %dms of the request budget", waitingFor, hw.firstWait.Milliseconds())
+			} else if lastCut && !leftOut && !hw.budgeted {
 				// the last one left: asked again, once, on a connection
 				// dialled for it (netproxy.Fresh), and waited for. It
 				// doesn't rest: it is the only one there is, and one slow
@@ -7158,6 +7196,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			} else if hw.budgeted {
 				// cut short by the walk's budget, not slow of its own
 				// accord: nobody rests for it
+				if budgeted {
+					try.Fail, call.Usage.ErrType = failGroupBudget, failGroupBudget
+				}
 				call.Error = fmt.Sprintf("%s: no %s within the group's %ds budget", c.p.Name, waitingFor, int(groupBudget.Seconds()))
 			} else if rest, ok := restSlow(c, time.Now()); ok {
 				try.Rest = &rest
@@ -7170,7 +7211,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				i--
 				continue
 			}
-			if hw.budgeted || isGroup && time.Since(walkBegan) >= groupBudget {
+			if hw.budgeted || isGroup && !time.Now().Before(walkEnd) {
 				// the group's time is spent: no further member is asked
 				// to start after the client has given up, and the error
 				// names the budget (#5113)
@@ -9450,7 +9491,7 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 		// for the image size the user set (image_shrink.go)
 		body = imagesShrunk(p, to, body)
 		res, err = s.forwardAsSent(ctx, p, to, path, body, in)
-		if err != nil {
+		if err != nil && !noReplay(ctx) {
 			if q, ok := provider.SeekMoved(ctx, p, err); ok {
 				p = q
 				res, err = s.forwardAsSent(ctx, p, to, path, body, in)
@@ -9495,6 +9536,9 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 		ctx = context.WithValue(ctx, arkFlexKey{}, &arkFlexTry{})
 	}
 	res, err = s.forwardOnce(ctx, p, to, path, body, in)
+	if noReplay(ctx) {
+		return res, err
+	}
 	if err != nil {
 		// a Remote magpie whose computer came back at another address
 		// is asked there (provider's remote_moved.go)
@@ -10938,6 +10982,19 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 	res, err := s.forward(r.Context(), p, proto, model, path, p.Prepare(body), r.Header)
 	if err != nil {
 		return writeForwardDone(w, proto, p, err)
+	}
+	if res.StatusCode >= 400 && noReplay(r.Context()) {
+		defer res.Body.Close()
+		u.RequestID = requestID(res.Header)
+		if p.PassesErrors() {
+			status, msg := passError(w, p, proto, proto, res, u)
+			return status, msg, true
+		}
+		b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+		msg := explained(p, model, res, b)
+		keepRetry(w.Header(), res.Header, b)
+		u.ErrType = provider.ErrorType(b)
+		return writeVendorErrorFrom(w, proto, proto, p, res, msg, b), msg, true
 	}
 	if res.StatusCode == http.StatusBadRequest && (proto == provider.Chat || proto == provider.Gemini) && (signaturesReach(p, proto, upstream) || proto == provider.Chat && bodyHasBytes(body, thoughtSignatureField)) {
 		// a signature Google won't take (signatureRefused), one given
@@ -12988,6 +13045,9 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 		// in the user's headers (modelparts.go)
 		fctx = provider.WithSentName(fctx, p.ID, wire)
 		res, err := s.forward(fctx, p, to, model, path, p.Prepare(body), in)
+		if noReplay(ctx) {
+			return res, to, err
+		}
 		if err != nil || res.StatusCode < 400 {
 			if dropped && err == nil {
 				// it was the key: not sent there again
@@ -14272,7 +14332,7 @@ func (s *Server) translate(w http.ResponseWriter, r *http.Request, p provider.Pr
 		asked.StreamOff = true
 	}
 	res, actual, err := s.forwardTranslated(r.Context(), asked, to, request, model, r.Header)
-	if err == nil && whole && badRequest(res.StatusCode) {
+	if err == nil && whole && badRequest(res.StatusCode) && !noReplay(r.Context()) {
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 		res.Body.Close()
 		res.Body = io.NopCloser(bytes.NewReader(b))

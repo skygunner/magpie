@@ -130,7 +130,7 @@ const (
 // before magpie raises or lowers it (withThinkingRoom gives a request for 1
 // token room to think in).
 func (s *Server) voidTurnOf(r *http.Request, from provider.Protocol, body []byte, conv string, most int) *voidTurn {
-	if bodyOutput(from, body) <= cutVoidTokens || replyCheck(r.Context()) != nil || ownCall(r) {
+	if !requestEnd(r.Context()).IsZero() || bodyOutput(from, body) <= cutVoidTokens || replyCheck(r.Context()) != nil || ownCall(r) {
 		return nil
 	}
 	return &voidTurn{s: s, conv: conv, most: most}

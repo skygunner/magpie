@@ -7673,6 +7673,42 @@ it leaves the response alone. Routing, usage and the bounded OTLP timeout
 reason distinguish `request_budget` from a client disconnect (499).
 See [the request tests](../../internal/gateway/request_budget_test.go).
 
+### How a group shares time
+
+For an agent request with a valid budget, `Server.serve` rechecks the
+time after admission. Below 100 ms it sends nothing. A replayable attempt
+with an enabled member clock uses the smaller of the time left on the
+request and on the group walk. `holdWriter.limitWait` divides that time
+among up to three distinct available candidates, counting the current one.
+It skips disabled, reserved and resting alternatives. The share can only
+shorten the normal member wait. It includes the upload to the vendor.
+
+Each share needs at least the smaller of 10 seconds and a third of the
+configured wait. If three shares would be too short, try two. If two
+would be too short, keep the configured clock and the request deadline.
+A difference of 100 ms or less keeps the configured clock. This preserves
+the normal cooldown for a 50-second member limit on a 150-second call.
+A shorter share expiring (`candidate_budget`, 504) never rests the member.
+The next candidate gets a fresh calculation on the remaining time.
+There is no split for the last member. A fresh connection on a slow last
+stream still needs the retry enabled and 10 seconds left after that wait.
+
+The first real content stops the stream's member clock. A whole reply
+must finish. Before commitment the gateway withholds its own keepalives
+while another candidate can answer. A budgeted stream never joins a
+continuation, loop retry, longer reply or another member's answer onto
+content already sent. For requests `canRetryInference` excludes, the
+gateway also skips protocol repair retries. These rules cover gateway
+replays. A vendor may already have acted on a request that it received.
+
+Routing's `Try` records remaining `budgetMs` and the initial effective
+member `waitMs` at dispatch, `adaptive` for a shortened wait and `phase`
+when interrupted (`admission`, `first_token`, `generation` or `whole_reply`).
+The reason stays in `fail`. No payload or header value is copied to these
+fields. The existing [live counters](../../internal/gateway/live.go) show
+content progress while a stream runs. See the
+[candidate tests](../../internal/gateway/candidate_budget_test.go).
+
 ## Non-streaming group replies
 
 `Group.NonStreamTimeout` (`nonStreamTimeout`, 0–540 whole seconds) limits
@@ -7686,7 +7722,7 @@ their behavior. See the [management example](../reference.md#routing-groups).
   the entire reply. Headers, partial JSON and steady trickles cannot
   restart it. A stream still uses `FirstToken` until content, with its
   existing upload allowance. SSE comments and a role alone are not content.
-- `canRetryNonStream` admits agent inference requests, including declarations
+- `canRetryInference` admits agent inference requests, including declarations
   of functions the agent runs. It excludes explicit `store: true` or `background: true`,
   server-side tools, stateful continuations, compaction, Interactions,
   plugin passthrough and the Claude subscription bridge. Direct requests,
@@ -7709,7 +7745,7 @@ candidate timeout (`nonstream_timeout`, 504) from the exhausted walk
 opt-out, shared model/key cooldown and recovery probe. A caller who
 leaves first records `agent_canceled` (499) and stops the walk with no
 new rest. OTLP attempt spans and metrics keep `error.type=504` and add
-`magpie.timeout.reason` only for the two gateway deadline values.
+`magpie.timeout.reason` only for the four gateway deadline values above.
 
 `nonstream_timeout_test.go` covers the scaled 150/50-second contract,
 commitment, cancellation, the final candidate, concurrent cooldown and

@@ -146,7 +146,7 @@ func TestNonStreamTimeoutSafeRequests(t *testing.T) {
 		{provider.Gemini, `{"tools":[{"functionDeclarations":[],"codeExecution":{}}]}`, false},
 		{provider.Chat, `{"tools":{}}`, false},
 	} {
-		if got := canRetryNonStream(r, tc.proto, provider.Provider{}, []byte(tc.body)); got != tc.safe {
+		if got := canRetryInference(r, tc.proto, provider.Provider{}, []byte(tc.body)); got != tc.safe {
 			t.Errorf("%s %s: safe = %v", tc.proto, tc.body, got)
 		}
 	}
@@ -154,7 +154,7 @@ func TestNonStreamTimeoutSafeRequests(t *testing.T) {
 		{ExtraBody: provider.ExtraBody{"!background": json.RawMessage("true")}},
 		{Account: &provider.Account{Agent: "claude"}},
 	} {
-		if canRetryNonStream(r, provider.Chat, p, []byte(nonStreamAsk)) {
+		if canRetryInference(r, provider.Chat, p, []byte(nonStreamAsk)) {
 			t.Fatal("stateful upstream is retryable")
 		}
 	}

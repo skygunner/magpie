@@ -651,6 +651,11 @@ type Try struct {
 	Done       bool      `json:"done"`
 	Status     int       `json:"status,omitempty"`
 	Millis     int64     `json:"ms,omitempty"`
+	// Client time left at dispatch, the effective wait and where a try stopped.
+	BudgetMs int64  `json:"budgetMs,omitempty"`
+	WaitMs   int64  `json:"waitMs,omitempty"`
+	Adaptive bool   `json:"adaptive,omitempty"`
+	Phase    string `json:"phase,omitempty"`
 	// TTFT: ms from Start to its reply's first content, FirstText to its
 	// first text, when it streamed any (#196)
 	TTFT      int64 `json:"ttft,omitempty"`
