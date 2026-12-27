@@ -104,7 +104,7 @@ type Seat struct {
 	// UseFirst). Smart puts such seats ahead of the others while they have
 	// quota (seatTier below 2), in Smart's own order among themselves.
 	Lead bool
-	// RecentSlow breaks a Smart tie only after the allowance and wallet.
+	// RecentSlow breaks ties within Smart, free expiry hours and speed bands.
 	RecentSlow bool
 	// TTFT is how long it took lately to the first of its reply, in ms,
 	// for the model this seat would be asked for: a decayed average of its

@@ -664,7 +664,7 @@ var FreeFirst = Strategy{ByFree: true, Order: func(_ string, seats []Seat) []int
 // next free one, and a paid one only once no free one has quota left.
 // Rests and failover are as for every routing.
 var FreeExpiring = Strategy{ByFree: true, ByPlan: true, Order: func(pool string, seats []Seat) []int {
-	return freeAhead(pool, seats, Smart.Order)
+	return freeAhead(pool, seats, true, Smart.Order)
 }}
 
 // FreeCheapest is FreeExpiring with the paid seats by price: the free
@@ -676,7 +676,7 @@ var FreeExpiring = Strategy{ByFree: true, ByPlan: true, Order: func(pool string,
 // up last (aaron0x10 on X: free quota by expiry, then cheapest first,
 // which neither routing did alone).
 var FreeCheapest = Strategy{ByFree: true, ByPlan: true, ByPrice: true, Order: func(pool string, seats []Seat) []int {
-	return freeAhead(pool, seats, func(_ string, paid []Seat) []int {
+	return freeAhead(pool, seats, false, func(_ string, paid []Seat) []int {
 		idx := identity(len(paid))
 		sort.SliceStable(idx, func(a, b int) bool {
 			sa, sb := paid[idx[a]], paid[idx[b]]
@@ -693,7 +693,7 @@ var FreeCheapest = Strategy{ByFree: true, ByPlan: true, ByPrice: true, Order: fu
 // as paid orders them: the free with quota left by when it is lost
 // (soonerLost), those alike in their listed order; then the paid; then
 // the used up, free or paid, as Smart orders its used up (spentBefore).
-func freeAhead(pool string, seats []Seat, paid func(pool string, seats []Seat) []int) []int {
+func freeAhead(pool string, seats []Seat, preferResponsive bool, paid func(pool string, seats []Seat) []int) []int {
 	var free, pay, spent []int
 	for i, s := range seats {
 		switch {
@@ -705,7 +705,13 @@ func freeAhead(pool string, seats []Seat, paid func(pool string, seats []Seat) [
 			pay = append(pay, i)
 		}
 	}
-	sort.SliceStable(free, func(i, j int) bool { return soonerLost(seats[free[i]], seats[free[j]]) < 0 })
+	sort.SliceStable(free, func(i, j int) bool {
+		a, b := seats[free[i]], seats[free[j]]
+		if d := soonerLost(a, b); d != 0 {
+			return d < 0
+		}
+		return preferResponsive && !a.RecentSlow && b.RecentSlow
+	})
 	if len(pay) > 1 {
 		sub := make([]Seat, len(pay))
 		for k, i := range pay {
