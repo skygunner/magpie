@@ -37,10 +37,10 @@ func busyRetryClaude(t *testing.T) (string, string) {
 	script := `#!/bin/sh
 if [ "$1" = auth ]; then echo '{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","email":"u@example.com","subscriptionType":"max"}'; exit 0; fi
 log=` + logs + `/$$
-echo "args $*" > $log
+printf 'args %s\n' "$*" > $log
 echo "ttl ${CLAUDE_CODE_PROMPT_CACHE_TTL-unset}" >> $log
 echo "mode ${FAKE_TUI:-print}" >> $log
-echo "args $*" >> ` + told + `
+printf 'args %s\n' "$*" >> ` + told + `
 sid=lead$$; resumed=; prev=
 for a in "$@"; do
   if [ "$prev" = --resume ]; then sid=$a; resumed=1; fi
@@ -65,8 +65,8 @@ while read -r line; do
     echo '{"type":"control_response","response":{"subtype":"success","request_id":"'$id'"}}'
     continue;;
   esac
-  echo "told $line" >> $log
-  echo "told $line" >> ` + told + `
+  printf 'told %s\n' "$line" >> $log
+  printf 'told %s\n' "$line" >> ` + told + `
   if [ -n "$FAKE_UNPASTE" ]; then
     echo '` + strings.ReplaceAll(tuiUnpastedResult, "'", `'"'"'`) + `'
     exit 1

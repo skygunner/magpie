@@ -36,7 +36,7 @@ func takebackClaude(t *testing.T) string {
 	// run hands Claude Code the system's proxy, which a LAN address isn't
 	// exempt from
 	script := `#!/bin/sh
-echo "args $*" >> ` + log + `
+printf 'args %s\n' "$*" >> ` + log + `
 cb=$(cat "$(printf '%s\n' "$@" | grep -o '"claude-mcp-helper","[^"]*"' | head -1 | sed 's/.*","//; s/"$//')")
 n=0
 me=$$

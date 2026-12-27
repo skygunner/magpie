@@ -42,7 +42,7 @@ func guardClaude(t *testing.T) string {
 	dir := t.TempDir()
 	log := filepath.Join(dir, "claude.log")
 	script := `#!/bin/sh
-echo "args $*" >> ` + log + `
+printf 'args %s\n' "$*" >> ` + log + `
 cb=$(cat "$(printf '%s\n' "$@" | grep -o '"claude-mcp-helper","[^"]*"' | head -1 | sed 's/.*","//; s/"$//')")
 me=$$
 sent() { echo "sent $(cat "$MAGPIE_CLAUDE_GUARD" 2>/dev/null)" >> ` + log + `; }

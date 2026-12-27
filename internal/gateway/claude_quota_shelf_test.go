@@ -33,7 +33,7 @@ func quotaClaude(t *testing.T, resetsAt int64) (string, string) {
 	script := `#!/bin/sh
 if [ "$1" = auth ]; then echo '{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","email":"u@example.com","subscriptionType":"max"}'; exit 0; fi
 log=` + logs + `/$$
-echo "args $*" > $log
+printf 'args %s\n' "$*" > $log
 sid=lead$$; resumed=; prev=
 for a in "$@"; do
   if [ "$prev" = --resume ]; then sid=$a; resumed=1; fi
@@ -54,7 +54,7 @@ while read -r line; do
     echo '{"type":"control_response","response":{"subtype":"success","request_id":"'$id'"}}'
     continue;;
   esac
-  echo "told $line" >> $log
+  printf 'told %s\n' "$line" >> $log
   n=$((n+1))
   echo '{"type":"user","uuid":"ask-'$$'-'$n'","sessionId":"'$sid'","message":{"role":"user","content":"told"}}' >> "$file"
   if [ -f ` + limited + ` ]; then

@@ -710,7 +710,7 @@ func TestClaudeRunKeptAcrossEffort(t *testing.T) {
 	dir := t.TempDir()
 	stdin := filepath.Join(dir, "stdin.log")
 	script := `#!/bin/sh
-echo "args $*" >> ` + stdin + `
+printf 'args %s\n' "$*" >> ` + stdin + `
 n=0
 while read -r line; do
   printf '%s\n' "$line" >> ` + stdin + `
