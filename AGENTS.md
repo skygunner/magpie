@@ -2,23 +2,35 @@
 
 ## Integrating this production fork
 
-For docker1 upgrades read the workstation skill `upgrade-magpie`
-(`~/.agents/skills/upgrade-magpie/SKILL.md`) and [PATCHES.md](PATCHES.md).
-Match live image and receipt to the actual build commit. Start a separate
-worktree at the requested upstream tag. Check upstream issues, PRs, source,
-tests and contribution policy. For each real failure, prefer upstream behavior
-when sufficient. Record retained, narrowed, retired and conflicting patches,
-decision needed, upstream submission prospects and regression evidence in
-PATCHES.md on every integration. Record each deployment attempt and outcome
-in docs/fork/evidence and link it here through the ledger. Never publish
-externally without authorization.
+Use the fixed integration checkout at `~/Projects/magpie-integration` on this workstation.
+The common Git repository lives at `~/Projects/magpie-fix`. Its checked-out
+branch and index can contain unrelated work. Leave them alone. The legacy
+`~/Projects/magpie` is an entry point. Check `git worktree list` before editing.
+Read `~/.agents/skills/upgrade-magpie/SKILL.md`, [the process](docs/fork/README.md)
+and [the generated ledger](PATCHES.md) from the integration checkout first.
 
-Use the tested scripts/deploy-docker1.sh on docker1. Respect the owner's
-failure policy. For forward-only deployments use --accept-only --no-rollback,
-keep the backup and old container, then observe health externally for ten
-minutes. Notify the owner first on failure, preserve evidence and test a new
-patch build before switching again. Never reuse a claimed round or label
-immediate acceptance as full PASSED.
+- Start each task on an independent branch and worktree from `refs/heads/integration/nightly`.
+  Merge a verified upstream release tag there in isolation. Use a second clean
+  tag worktree for comparisons. Preserve fork history and prefer upstream on
+  overlap. Require behavior tests before retiring, narrowing or retaining a patch.
+  Keep the upstream mirror clean. Never auto-merge a watch report.
+- Register scope, regression checks and decisions in `patches.yaml`. Commit
+  source first, review the changed IDs, regenerate via `python3 -B scripts/forkctl.py sync --reviewed ID ...`,
+  commit the registry and generated files, then run `python3 -B scripts/forkctl.py check`
+  on the clean candidate. No missing or skipped required tests. Review
+  upstream issues, PRs and contribution rules. Keep private logs outside Git.
+- Record every attempt under `docs/fork/evidence/`. Use the tested
+  `scripts/deploy-docker1.sh --accept-only --no-rollback` with image and
+  container assertions and the preflight snapshot. Keep the backup and prior
+  container. Alert the owner first on failure. Repair forward under a new version.
+- Formal promotion requires a successful transaction, matching ACCEPTED receipt,
+  real inference and an independent ten-minute observation with 11 healthy
+  samples. Verify the exact source archive, live image, version and IDs through
+  `scripts/production_gate.py`. Use `refs/heads/production/stable` and
+  `refs/tags/deployed/<version>` for the actual build. A legacy tag also
+  has the name production/stable. Always qualify refs. Keep the original
+  receipt unchanged. Never force-push, rewrite released tags, publish or
+  deploy without the corresponding owner authorization.
 
 ## Subsystem design and review
 

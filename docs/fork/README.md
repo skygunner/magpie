@@ -1,86 +1,70 @@
 # Magpie fork 维护入口
 
-此页只说明 fork 的组织方式。**当前生产版本、补丁去留和发布门以
-[PATCHES.md](../../PATCHES.md) 为准**，不要从旧目录名、旧 `prod/*` 标签
-或某个修复分支推断生产已经部署。Docker 镜像入口是
-[bigshort/magpie-patched](https://hub.docker.com/r/bigshort/magpie-patched)，
-已验收的源码用 `production/stable` 和 `deployed/*` 核对。
+当前补丁见 [PATCHES.md](../../PATCHES.md)，源清单为 [patches.yaml](../../patches.yaml)。[正式生产记录](production.json) 绑定实际构建、镜像与观察证据。历史迁移前的逐轮说明见 [归档](archive/patches-through-7744-p4.md)。旧部署流程仅供追溯。
 
-## 固定工作入口与临时目录
+## 入口与分工
 
-| 目录 | 用途 |
-| --- | --- |
-| `~/Projects/magpie` | 主 Git 仓库和正在使用的开发工作台；其他 worktree 共用这里的 `.git`。主目录可能在 `dev`，不是当前生产源码的证明。 |
-| `~/Projects/magpie-integration` | `integration/nightly` 的固定工作树；维护当前 fork 文档、审查上游变更和准备下一轮集成。 |
-| `~/.cache/magpie-worktrees/<name>` | 临时修复、干净基线、候选验证工作树。任务完成后删除，不在 `~/Projects` 继续堆放版本/issue 目录。 |
-| `~/.local/state/magpie-rounds/<version>` | 私有测试、构建和部署原始记录，不是源码 checkout。 |
-| `~/.local/share/magpie/archive/2026-11-05-cleanup` | 本轮清理前的 Git bundle、未提交补丁和散落材料；恢复步骤见其中的 `README.md`。 |
+| 工作位置或引用 | 用途 |
+|---|---|
+| `~/Projects/magpie-fix` | 共用 Git 仓库，可能停留在旧修复分支。保留用户的暂存区和本地工作。 |
+| `~/Projects/magpie` | 旧工作台和说明入口。 |
+| `~/Projects/magpie-integration` | 固定工作树，维护 `integration/nightly`、台账和部署证据。 |
+| `main`、`upstream/main` | 上游跟踪用途，无本地补丁。实际基线以核实过的上游标签与提交为准。 |
+| `fix/*`、`feat/*` | 每个 Agent 单独分支与工作树。任务完成并验收后再集成。 |
+| `candidate/<version>` | 在源码门通过后冻结候选，记录构建 SHA。记录提交可以随后前进。 |
+| `refs/heads/production/stable` | 最近正式晋级的构建。旧 `refs/tags/production/stable` 永久保留，禁止使用歧义短名。 |
+| `refs/tags/deployed/<version>` | 只创建一次，指向该轮构建。旧 prod 系列仅供追溯。 |
 
-主目录的 `.codebase-memory/` 和 `.omo/` 属于本机工具状态，不是待集成补丁。
-它们保留在本机，并由本地 Git exclude 排除，不提交到 fork。
-插件主仓库仍在 `~/workspace/projects/magpie-community-plugins`；Cloudflare
-Workers AI 的修复和发布在那里维护，不需要在 Projects 留一个永久插件副本。
+### 准备集成
 
-## 分支不是目录
+从固定工作树运行。需要 Git、Python 3.11+、PyYAML、gh 和已配置的 upstream 与 origin。以下示例中 VERSION 是已选上游版本，不含 v。
 
-| 引用 | 含义 |
-| --- | --- |
-| `main` / `upstream/*` | 跟踪上游；不在这里叠加 fork 的运行规则。 |
-| `dev` | 旧 issue 研究、修复批次和开发工作台；不能用它判断当前生产状态。 |
-| `integration/nightly` | 长期集成线：合并一个固定的上游版本，逐项审查仍需保留的差异。 |
-| `fix/*`、`feature/*` | 独立补丁来源。分支可以保留，完成任务后无需继续占用一个工作目录。 |
-| `production/stable`、`deployed/<version>` | 只指向已通过验收和观察的生产源码。文档整理可以让集成线前进，不能据此移动生产引用。 |
-| `candidate/<version>` | 经过源码门的候选；不是生产发布证明。 |
-| 旧 `prod` / `prod/*` | 历史集成引用，其中包含失败候选。只供追溯。 |
-
-清理本地分支时，只删除已完整发布到同名远端、或已被保留引用完整包含的
-闲置本地分支。保留当前补丁来源和未发布的独有提交。远端 `fix/*` 仍可能被
-上游 issue 回帖引用，不能因为删除工作目录就顺手删除远端分支。
-
-## 临时 worktree 的最小流程
-
-```sh
-# 从固定 release 或已审查的集成提交开始；不要把版本号目录留在 Projects。
-mkdir -p ~/.cache/magpie-worktrees
-git -C ~/Projects/magpie worktree add \
-  -b fix/example ~/.cache/magpie-worktrees/example <reviewed-base>
-
-# 在临时工作树里完成修改、验证和提交，然后保存来源分支。
-git -C ~/.cache/magpie-worktrees/example push -u origin fix/example
-
-# 先确认没有未保存文件，再删除工作树；来源分支和提交仍在 Git 中。
-git -C ~/.cache/magpie-worktrees/example status --short
-git -C ~/Projects/magpie worktree remove ~/.cache/magpie-worktrees/example
+```bash
+git worktree list
+python3 -B scripts/forkctl.py status
+python3 -B scripts/watch_magpie.py
+git fetch --no-tags upstream "refs/tags/v$VERSION:refs/tags/v$VERSION"
+git rev-parse "refs/tags/v$VERSION^{commit}"
+git worktree add -b "integrate/$VERSION" "$HOME/.cache/magpie-worktrees/integrate-$VERSION" refs/heads/integration/nightly
+cd "$HOME/.cache/magpie-worktrees/integrate-$VERSION"
+git merge --no-ff --no-commit "refs/tags/v$VERSION"
 ```
 
-临时目录有未提交内容时，先提交有意义的工作，或保存基线、暂存/未暂存补丁
-和新增文件并验证能恢复。不要用 `git clean -fdx` 清理共享主目录。
-不要移动或删除其他会话正在使用的工作树。
+先复核目标 SHA、上游提交、相关 Issue/PR 和贡献规则。对每个冲突检查调用方、同输入断言与真实行为。已吸收的补丁移除，语义冲突先暂停，保留经过验证的差异。纯上游对照使用额外的干净工作树。不要对生产分支执行 rebase。修复分支同样从集成线分出，和正在运行的 Agent 隔离。
 
-## 文档放在哪里
+### 变更与门禁
 
-| 内容 | 唯一入口 |
-| --- | --- |
-| 当前生产事实、保留/暂停/已吸收补丁、部署门 | [PATCHES.md](../../PATCHES.md) |
-| 历次部署、失败回滚、旧补丁测试和历史操作路径 | [history.md](history.md) |
-| 已提交的可审阅验证结果 | [evidence/](evidence/)；目录按日期/版本分组，失败候选也保留身份 |
-| 已暂停冷却方案的历史设计 | [archive/cooldown-settings.md](archive/cooldown-settings.md) |
-| 当前运行子系统的责任、接口和失败行为 | [../subsystems/](../subsystems/README.md) |
-| 早期 issue campaign / round 研究 | `dev` 历史中的 `docs/fork`；例如 [2026-10 工作台快照](https://github.com/skygunner/magpie/tree/46eeee5d7/docs/fork)，不是当前生产说明 |
+1. 提交源码和针对性测试。每项在 `patches.yaml` 登记唯一 ID、决策、受影响文件、测试文件或函数、检索词和可追溯的提交。共享文件可属于多项。老 ID 退役时保留并改状态。升级还需更新 upstream 与 commit。测试符号使用 `路径#函数名`。记录历史依据时只列本分支的祖先提交，移植来源写入 reason。
+2. 执行 `python3 -B scripts/forkctl.py check` 定位遗漏。确认所有受影响项后运行 `python3 -B scripts/forkctl.py sync --reviewed ID1 ID2`。钉住的上游改变时逐项复评全部 ID。提交清单、`docs/fork/patch-lock.json` 和 `PATCHES.md`。生成物不要手改。脚本对比相对上游的最终文件及 blob，无法只凭 Git 判断某个函数的行为。
+3. 干净工作树执行 check、`python3 -B scripts/test_forkctl.py`、`python3 -B scripts/test_production_gate.py`、`python3 -B scripts/test_deploy_docker1.py`。升级时验证部署入口语法、ShellCheck、相应 Go、竞态、插件与 UI 回归。PyYAML 只用于维护工具。检查测试存在不等于运行通过。#10412 必须在两端实际运行 TestLateInvalidPromptKeepsCode 与 TestPolicyRefusalShapes。UI 的 BASE_REF 使用目标上游标签。插件测试使用与 Magpie 要求一致的 Bun。
+4. 在固定工作树执行 `git merge --ff-only integrate/$VERSION`。若集成线已前进，在任务工作树合入最新集成线并重新验证。任何失败均先查明原因。冻结候选并保存源码归档和 SHA-256。不要从私有工作目录或脏树直接构建。
 
-不要把新一轮长日志继续追加到根清单；将证据放在对应日期/版本目录，并从
-历史记录链接。私有请求、凭据、生产配置和本地归档不能推送到公开仓库。
+### 正式晋级
 
-## 每轮集成与发布
+在授权的生产切换前执行独立容器预验收，使用已测入口、锁、停机备份、完整 ID、预审快照及 `--accept-only --no-rollback`。遇到失败保留现场，通知所有者，在新版本前向修复。每次尝试都在 [evidence](evidence/) 留脱敏说明。原始资料留在私有目录，禁止提交密钥、请求、配置或原始日志。
 
-1. 在固定入口读取最新清单和子系统说明，固定一个上游 release/tag。
-2. 按行为审查每项补丁：上游已吸收就移除；语义重复或冲突就暂停，不能只靠
-   cherry-pick 是否冲突判断。必要的新修复单独保存在 `fix/*`。
-3. 验证最终源码；有已知基线失败时保留原始结果、对照、归属和发布判断，
-   不把扩展测试写成“全绿”。源码集成和候选镜像都不代表已部署。
-   `mobile-web.test.cjs` 的 `BASE_REF` 固定为本轮上游标签，避免与较旧的
-   `origin/main` 混做跨版本截图比较。
-4. 按清单中的部署门保存实际快照，运行 detached 部署事务、真实推理和
-   46 分钟观察。只发布验收过的同一个镜像，不在晋级时重新构建。
-5. 验收成功后推进生产引用，记录镜像摘要与证据；历史记录移入 history，
-   根清单只保留当前事实。清理已完成的临时工作树。
+入口返回成功后，从干净的固定工作树执行以下命令。RELEASE 含 -pN，BUILD 是完整构建提交，RUN 为私有轮次目录。按工作站升级说明保留 remote、image、source.tar.gz、build.exit、smoke.exit。Docker 主机同一目录保留 source.tar.gz 和 build.log，部署单元名与远程目录末级相同。
+
+```bash
+python3 -B scripts/production_gate.py observe "$RELEASE" "$BUILD" "$RUN"
+python3 -B scripts/production_gate.py record "$RELEASE" "$BUILD" "$RUN"
+python3 -B scripts/forkctl.py sync
+git add docs/fork/production.json PATCHES.md
+git diff --cached --check
+git commit -m "release: record $RELEASE production evidence"
+python3 -B scripts/production_gate.py promote "$RELEASE" "$BUILD" "$RUN"
+python3 -B scripts/forkctl.py status
+```
+
+observe 一次写入全新 observation.log，已有观察日志用 verify。record 生成脱敏记录。promote 再核对 Docker 主机、真实推理、事务成功退出、ACCEPTED 回执、源归档、11 个间隔约一分钟且跨度至少 600 秒的样本及实时 HTTPS。所有样本须为同一容器和镜像，健康、零重启、无 OOM、可信 HTTPS 200。通过后本地原子更新分支及标签。保留真实回执，独立观察无需改写为内置 PASSED。检查日志错误和跨进程验收结果，部署授权与发布授权分开。
+
+仅在获准同步 GitHub 后运行。先校验 origin、远端基线、拟公开内容及自动工作流。非快进或已有异名同版本标签冲突时停止，不强推。
+
+```bash
+git -c push.followTags=false push --atomic origin refs/heads/integration/nightly:refs/heads/integration/nightly refs/heads/production/stable:refs/heads/production/stable "refs/tags/deployed/$RELEASE:refs/tags/deployed/$RELEASE"
+git ls-remote --refs origin refs/heads/integration/nightly refs/heads/production/stable "refs/tags/deployed/$RELEASE"
+```
+
+### 日常监测
+
+工作站用户定时器 `magpie-upstream-review.timer` 生成 `~/.local/state/magpie-rounds/upstream.md`。扫描上游主线、最新数字标签、最近更新的最多 300 条 Issue/PR 标题、同路径变化、冲突预演，以及本地和远端生产引用与实机差异。仅抓取对象至专用监测引用，不自动合并、切换或发布。报告变化时尝试桌面通知。上游标签和关键词命中不等于正式发布或已吸收。发生网络或认证错误时查看用户服务日志，保留最近一次成功报告。
