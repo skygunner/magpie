@@ -12,7 +12,7 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 )
 
-// 105s -> 2s. A second full wait leaves only 571ms for a 900ms answer.
+// 105s -> 2s. A second full wait leaves only 571ms for an 800ms answer.
 func TestPeerHandoff(t *testing.T) {
 	for _, mode := range []string{"whole", "stream", "hint", "same"} {
 		t.Run(mode, func(t *testing.T) {
@@ -53,7 +53,7 @@ func TestPeerHandoff(t *testing.T) {
 				if r.Header.Get(timeoutHeader) != "" {
 					t.Error("forwarded hint")
 				}
-				time.Sleep(900 * time.Millisecond)
+				time.Sleep(800 * time.Millisecond)
 				w.Header().Set("Content-Type", ct)
 				io.WriteString(w, answer)
 			}))
@@ -98,7 +98,8 @@ func TestPeerHandoff(t *testing.T) {
 
 func TestPeerWaitBounds(t *testing.T) {
 	for _, tc := range []struct{ limit, misses, want int }{
-		{105, 0, 105}, {105, 1, 70}, {105, 2, 52}, {105, 3, 42}, {105, 50, 35}, {34, 4, 11}, {20, 3, 10}, {0, 3, 0},
+		{105, 0, 105}, {105, 1, 84}, {105, 2, 70}, {105, 3, 70}, {105, 50, 70},
+		{75, 1, 60}, {75, 9, 50}, {50, 1, 40}, {50, 2, 33}, {34, 4, 22}, {20, 3, 13}, {0, 3, 0},
 	} {
 		if got := afterMisses(time.Duration(tc.limit)*time.Second, tc.misses); int(got/time.Second) != tc.want {
 			t.Errorf("%+v: %v", tc, got)

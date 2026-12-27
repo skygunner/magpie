@@ -135,12 +135,15 @@ func preferOtherProvider(c candidate, tail []candidate) bool {
 	return tail[0].p.ID != c.p.ID
 }
 
-// Keep a third for long answers. Scale the ten-second floor down for tests
-// and operators who deliberately set shorter limits.
+// A missed candidate tells us little about the next provider. Reserve
+// four fifths on the first handoff and never go below two thirds on
+// later ones. Explicit deadline shares and the final member are separate.
 func afterMisses(limit time.Duration, misses int) time.Duration {
-	if misses == 0 || limit <= 0 {
+	if misses <= 0 || limit <= 0 {
 		return limit
 	}
-	floor := min(clientRoom, limit/2)
-	return max(floor, 2*limit/time.Duration(2+min(misses, 4)))
+	if misses == 1 {
+		return limit - limit/5
+	}
+	return limit - limit/3
 }
