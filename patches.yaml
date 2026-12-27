@@ -320,6 +320,26 @@ patches:
   - internal/update/prod_build_test.go#TestNewerTreatsAProdBuildAsItsBase
   commits:
   - b3cbe9e7c
+- id: queued-model-3213
+  status: active
+  reason: '上游 #3213 · 明确点名当前模型队列的 5xx 只暂停该模型，保留原有重试、过载与整账号额度判定'
+  terms:
+  - '3213'
+  - queued the request for
+  - this plan's queue
+  - queuedForModel
+  paths:
+  - internal/gateway/routing.go
+  - internal/gateway/queued_rest_test.go
+  - docs/subsystems/gateway-routing.md
+  tests:
+  - internal/gateway/queued_rest_test.go#TestQueuedModelRestsAlone
+  - internal/gateway/queued_rest_test.go#TestQueuedModelScope
+  - internal/gateway/queued_rest_test.go#TestQueuedModelPrecedence
+  - internal/gateway/queued_rest_test.go#TestQueuedModelOnTwoMates
+  - internal/gateway/queued_rest_test.go#TestQueuedModelFallback
+  commits:
+  - 52532e0f7
 - id: claude-fixture-3280
   status: active
   reason: '#3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、缓存标记与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。'
