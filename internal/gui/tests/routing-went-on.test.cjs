@@ -90,6 +90,13 @@ const routes = [{
     { id: agB.id, model: agB.model, start: at(6), done: true, status: 200, ms: 4000 },
   ],
   done: true, status: 200, ms: 84000,
+}, {
+  id: 97, seq: 97, time: at(7), agent: "claude", model: "group/general", provider: "relay", order: [slow, k1],
+  tries: [
+    { id: slow.id, model: slow.model, start: at(7), done: true, status: 504, ms: 50000, fail: "nonstream_timeout", error: "no complete reply" },
+    { id: k1.id, model: k1.model, start: at(7), done: true, status: 504, ms: 490000, fail: "group_budget" },
+  ],
+  done: true, status: 504, error: "group budget exhausted", ms: 540000,
 }];
 
 function serve(lang) {
@@ -215,6 +222,16 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await stepsOf(6);
         const room = await page.locator(".rt-accts li").filter({ hasText: "a@example.com" }).first().locator("em").first().textContent();
         assert(room.includes(w.room), room);
+
+        // Both attempts are 504s. Only the first could go on to another member.
+        steps = await stepsOf(7);
+        const [whole, budget] = await page.evaluate(() => [t("Non-streaming timeout"), t("Group time limit")]);
+        const rows = await page.locator(".rt-accts li em").allTextContents();
+        assert(rows.some((x) => x.includes(whole)) && rows.some((x) => x.includes(budget)), JSON.stringify(rows));
+        if (lang === "en") {
+          assert(steps.some((x) => x.includes("did not finish the non-streamed reply")), JSON.stringify(steps));
+          assert(steps.some((x) => x.includes("group's time ran out")), JSON.stringify(steps));
+        }
 
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "the page scrolls sideways");
         assert.deepEqual(errors, []);
