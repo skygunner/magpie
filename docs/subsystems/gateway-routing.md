@@ -173,6 +173,28 @@ pinned account or member no candidate matches (removed, signed out, off)
 changes nothing (`TestJumpFirst*`, `TestFirstInGroup`,
 `routing-first-account.test.cjs`).
 
+## Optional whole-reply timeout for groups
+
+For a non-streaming inference request, a group can set
+`nonStreamTimeout` in seconds (1–540). Zero inherits an enclosing
+group's value, or disables the option at the root. This is separate
+from the first-token timeout. A model can start quickly and still need
+longer to finish a whole answer.
+
+With multiple candidates the gateway times a held, replayable reply
+from dispatch. Neither headers nor partial JSON restart the clock.
+If the wait expires before commitment, the gateway cancels the try and
+can ask the next candidate. The abandoned try can still be billed.
+The last candidate has the remaining group budget. A single candidate
+does not gain a per-member timeout. Hosted tools, stored turns and
+background work are excluded. No SSE keepalive is added to a JSON reply.
+
+The attempt reports `nonstream_timeout` for a member deadline and
+`group_budget` for the end of the walk. The existing slow-start rest
+policy applies to member timeouts. A group deadline does not penalize
+the last model. See `TestNonStreamTimeoutFallsBack`,
+`TestNonStreamTimeoutBeforeCommit` and `TestNonStreamTimeoutClientCancel`.
+
 ## Responsibilities and sources of truth
 
 | Part | Responsibility | Source |

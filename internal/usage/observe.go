@@ -39,6 +39,13 @@ type Watch interface {
 	End(Record)
 }
 
+// The gateway reports these 504 causes to observers in Record.ErrType,
+// apart from a vendor's own error and from a client that stopped waiting.
+const (
+	NonStreamTimeoutErrType = "nonstream_timeout"
+	GroupBudgetErrType      = "group_budget"
+)
+
 // Request is what an Observer is told of a request as it starts.
 type Request struct {
 	Header http.Header

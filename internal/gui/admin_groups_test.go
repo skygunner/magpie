@@ -129,6 +129,34 @@ func TestAdminAPIRoutingGroups(t *testing.T) {
 	}
 }
 
+func TestAdminAPIGroupNonStreamTimeout(t *testing.T) {
+	adminGroupsHome(t)
+	adminGroupsOf(t, adminDo(t, "POST", "/routing-groups/create", `{"name":"General","members":["a/m1","b/m3"],"firstToken":34}`))
+	if storedGroup("general").NonStreamTimeout != 0 {
+		t.Fatal("an existing group acquired a non-streaming timeout")
+	}
+	update := func(fields string) *httptest.ResponseRecorder {
+		return adminDo(t, "POST", "/routing-groups/update", `{"id":"general",`+fields+`}`)
+	}
+	adminGroupsOf(t, update(`"nonStreamTimeout":50`))
+	adminGroupsOf(t, update(`"name":"Renamed"`))
+	w := adminDo(t, "GET", "/routing-groups/general", "")
+	var g groupJSON
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &g) != nil || g.NonStreamTimeout != 50 || g.FirstToken != 34 || len(g.Members) != 2 {
+		t.Fatalf("get: %d %s", w.Code, w.Body)
+	}
+	for _, bad := range []string{"-1", "541", "1.5", `"50"`} {
+		if w := update(`"nonStreamTimeout":` + bad); w.Code != 400 || storedGroup("general").NonStreamTimeout != 50 {
+			t.Errorf("invalid timeout %s: %d %s", bad, w.Code, w.Body)
+		}
+	}
+	adminGroupsOf(t, update(`"nonStreamTimeout":540`))
+	adminGroupsOf(t, update(`"nonStreamTimeout":0`))
+	if g := storedGroup("general"); g.NonStreamTimeout != 0 || g.FirstToken != 34 {
+		t.Fatalf("reset changed another wait: %+v", g)
+	}
+}
+
 // The routing groups are behind the management API's guard like every
 // route under it, as the gateway's own listener serves them: no key,
 // a key that may not manage magpie, a key allowed from this computer

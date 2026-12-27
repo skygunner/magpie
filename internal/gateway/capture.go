@@ -170,7 +170,8 @@ func (s *Server) recentHead(head []byte) (string, bool) {
 
 type captureResponseWriter struct {
 	http.ResponseWriter
-	body capturedBody
+	committed bool
+	body      capturedBody
 	// full: the whole body, for the request archive, when it is on
 	full *spool
 	// whole: the whole body, for an observer that asks for it uncut (#538)
@@ -184,7 +185,15 @@ type captureResponseWriter struct {
 	live *liveRow
 }
 
+func (w *captureResponseWriter) WriteHeader(status int) {
+	if status >= 200 || status == http.StatusSwitchingProtocols {
+		w.committed = true
+	}
+	w.ResponseWriter.WriteHeader(status)
+}
+
 func (w *captureResponseWriter) Write(p []byte) (int, error) {
+	w.committed = true
 	w.live.observe(p)
 	w.body.add(p)
 	w.tools.add(p)

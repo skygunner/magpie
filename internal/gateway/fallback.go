@@ -46,11 +46,9 @@ import (
 
 const fallbackCooldown = time.Minute
 
-// groupBudget is how long a group's serial walk may wait on members that
-// are slow to start, in all: below the 600s a client gives up at, so the
-// error comes from magpie and names the budget, and no member is blamed
-// for the client hanging up first (#5113). A var for tests.
-var groupBudget = 540 * time.Second
+// groupBudget bounds the serial walk, so a client waiting 600s gets
+// a gateway error before giving up (#5113). A var for tests.
+var groupBudget = provider.GroupBudgetSeconds * time.Second
 
 type candidate struct {
 	p     provider.Provider
@@ -103,10 +101,9 @@ type candidate struct {
 	// request toward their next probe (routes.Probing), for affinity to
 	// take back when it keeps a conversation where it was (speedKept)
 	probes []speedProbe
-	// firstToken is the FirstToken of the innermost group of those the
-	// member is in that sets one (#2246): a group in a group times its own
-	// members' first tokens, the group asked for only those that set none
-	firstToken int
+	// Each deadline comes from the innermost group that sets it (#2246).
+	firstToken       int
+	nonStreamTimeout int
 	// patience is the Patience of the innermost group of those the member
 	// is in that sets one (#2410): a group in a group waits out its own
 	// members' busy failures, the group asked for only those that set none;
@@ -158,6 +155,52 @@ type candidate struct {
 // Either the user or the upstream can rule out another try (#10269).
 func (c *candidate) retryInPlaceOff() bool {
 	return c.p.RetryInPlaceOff || c.retryDeclined
+}
+
+// Client function declarations only produce calls for the agent to run.
+// Hosted tools, stored turns and background jobs can act before we see a reply.
+func canRetryNonStream(r *http.Request, from provider.Protocol, p provider.Provider, body []byte) bool {
+	if !isAgentTurn(r) || r.Method != http.MethodPost || unaryCompact(r) || ixAsked(r.Context()) ||
+		p.PluginPassesThrough() || sentBy(p) == "claude" {
+		return false
+	}
+	if a := prevAskOf(r.Context()); a != nil && a.id != "" {
+		return false
+	}
+	// WithExtraBody can add or force these after routing.
+	for _, k := range []string{"background", "store"} {
+		if topView(body, k).Bool() || gjson.ParseBytes(p.ExtraBody[k]).Bool() || gjson.ParseBytes(p.ExtraBody["!"+k]).Bool() {
+			return false
+		}
+	}
+	for _, k := range []string{"conversation", "mcp_servers", "previous_response_id", "web_search_options"} {
+		if topView(body, k).Type != gjson.Null || p.ExtraBody[k] != nil || p.ExtraBody["!"+k] != nil {
+			return false
+		}
+	}
+	tools := topView(body, "tools")
+	if !tools.Exists() || tools.Type == gjson.Null {
+		return true
+	}
+	if !tools.IsArray() {
+		return false
+	}
+	safe := true
+	tools.ForEach(func(_, tool gjson.Result) bool {
+		kind := tool.Get("type").String()
+		switch from {
+		case provider.Chat, provider.Responses:
+			safe = kind == "function"
+		case provider.Anthropic:
+			safe = (kind == "" || kind == "custom") && tool.Get("name").String() != ""
+		case provider.Gemini:
+			safe = (tool.Get("functionDeclarations").IsArray() || tool.Get("function_declarations").IsArray()) && len(tool.Map()) == 1
+		default:
+			safe = false
+		}
+		return safe
+	})
+	return safe
 }
 
 // onlyEveryOnes says nothing in cs is the provider's own nor one of its
@@ -1066,28 +1109,17 @@ func placed(ms []provider.Member, cs []candidate) {
 	}
 }
 
-// innerFirstToken is the FirstToken of the innermost group m is in
-// (m.Via, the outermost first) that sets one, 0 for none:
-// provider.FirstTokenWait counts as set, so an inner Wait waits.
-func innerFirstToken(m provider.Member) int {
+// Each wait comes from the innermost group that sets it (#2246, #2410).
+// FirstTokenWait and PatienceOff count as set. Rehoming a member clears
+// any waits it inherited at its old place.
+func (c *candidate) memberWaits(m provider.Member) {
+	c.firstToken, c.nonStreamTimeout, c.patience = 0, 0, 0
 	for i := len(m.Via) - 1; i >= 0; i-- {
-		if m.Via[i].FirstToken != 0 {
-			return m.Via[i].FirstToken
-		}
+		g := &m.Via[i]
+		c.firstToken = cmp.Or(c.firstToken, g.FirstToken)
+		c.nonStreamTimeout = cmp.Or(c.nonStreamTimeout, g.NonStreamTimeout)
+		c.patience = cmp.Or(c.patience, g.Patience)
 	}
-	return 0
-}
-
-// innerPatience is the Patience of the innermost group m is in (m.Via,
-// the outermost first) that sets one (#2410), 0 for none: PatienceOff
-// (-1) counts as set, so an inner Off stops replan for that member.
-func innerPatience(m provider.Member) int {
-	for i := len(m.Via) - 1; i >= 0; i-- {
-		if m.Via[i].Patience != 0 {
-			return m.Via[i].Patience
-		}
-	}
-	return 0
 }
 
 // planLevel orders the models ms of g, a group depth groups down from the
@@ -1124,9 +1156,9 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 		for _, l := range [][]candidate{cs, aside, left, barred} {
 			for i := range l {
 				l[i].effort, l[i].levels, l[i].effortMap, l[i].fast, l[i].ultra = m.Effort, m.Levels, m.EffortMap, m.Fast, m.Ultra
-				l[i].firstToken = innerFirstToken(*m)
+				l[i].memberWaits(*m)
 				l[i].redact = m.Masking()
-				l[i].patience = innerPatience(*m)
+
 				l[i].caps = caps
 				l[i].amounts = m.Amounts
 				l[i].rerouted = rerouted
@@ -4090,13 +4122,13 @@ type holdWriter struct {
 	// slow to start and keeps a quiet one's agent alive from its own
 	// goroutine
 	mu sync.Mutex
-	// firstWait is how long a try may take to its first content before
-	// the next member is asked (Group.FirstToken), 0 for as long as it
-	// takes; slow says it took longer, and was let go with nothing sent
+	// firstWait gives a stream until first content and a non-streamed
+	// reply until completion. Zero sets no deadline. A slow try was
+	// canceled with nothing sent to the agent.
 	firstWait time.Duration
 	slow      bool
 	// sending is how long the try's bodies have been going up, up to now
-	// (netTrace.sending), which firstWait doesn't count: the vendor can't
+	// (netTrace.sending), excluded from a stream's wait: the vendor can't
 	// begin its answer before it has the question. firstBy is when the try
 	// is let go all the same, the end of the group's walk; zero for never
 	sending func() time.Duration
@@ -5537,9 +5569,8 @@ func (h *holdWriter) firstLeft(began time.Time, base time.Duration) (left time.D
 	return left, false
 }
 
-// watch lets the try go — stop, with slow said — once firstWait passes
-// (firstLeft) with no first content and nothing of it sent to the agent: the stream
-// held, or no reply begun at all. And it keeps the agent of a stream alive
+// watch lets a held try go once firstWait passes (firstLeft) without a
+// stream's first content or a complete non-streamed reply. It keeps a stream alive
 // while the vendor says nothing (keepQuiet), a vendor that says nothing
 // running no scan of its own: watch runs it (onClock), for a held
 // stream's limits to pass on time. The returned func ends the watch, and
@@ -5576,6 +5607,9 @@ func (h *holdWriter) watch() func() {
 		// look is what is done each watchEvery, false once there is no more
 		// to look for
 		look := func() bool {
+			if !h.streams {
+				return true
+			}
 			h.mu.Lock()
 			defer h.mu.Unlock()
 			if first && h.started() {
@@ -5623,6 +5657,9 @@ func (h *holdWriter) watch() func() {
 				h.mu.Unlock()
 				if h.slow {
 					h.stop()
+					return
+				}
+				if !h.streams {
 					return
 				}
 				first = false
@@ -5728,11 +5765,10 @@ func (h *holdWriter) endStuck(quiet time.Duration) {
 	}
 }
 
-// started says whether the try has begun its reply, or ended, as far as
-// watch need know: its first content, anything sent on to the agent,
-// a failure, or a reply that isn't streamed.
+// A non-streamed reply held whole is timed until the try returns.
+// Headers and partial JSON buy no extra time.
 func (h *holdWriter) started() bool {
-	return h.first.first != 0 || h.passing || h.ended || h.failure != 0 || h.whole || h.status >= 400
+	return h.passing || h.ended || h.failure != 0 || h.status >= 400 || h.streams && (h.first.first != 0 || h.whole)
 }
 
 // endedIncomplete says a Responses event ends its reply cut short —

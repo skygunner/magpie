@@ -24,6 +24,7 @@ func (s *slowStart) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.n++
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.WriteHeader(200)
+	io.WriteString(w, ": heartbeat\n\n")
 	io.WriteString(w, `data: {"id":"s","choices":[{"index":0,"delta":{"role":"assistant"}}]}`+"\n\n")
 	w.(http.Flusher).Flush()
 	select {
@@ -54,7 +55,7 @@ func TestGroupFirstTokenFailsOver(t *testing.T) {
 	b := &scripted{replies: []reply{{200, "text/event-stream", chatStreamOK}}}
 	slowOn(t, "a", a)
 	scriptedOn(t, "b", provider.Chat, b)
-	if err := provider.SaveGroup(provider.Group{Name: "G", Members: []string{"a/m", "b/m"}, Routing: provider.Ordered, FirstToken: 1}); err != nil {
+	if err := provider.SaveGroup(provider.Group{Name: "G", Members: []string{"a/m", "b/m"}, Routing: provider.Ordered, FirstToken: 1, NonStreamTimeout: 10}); err != nil {
 		t.Fatal(err)
 	}
 	s := New()
@@ -63,7 +64,7 @@ func TestGroupFirstTokenFailsOver(t *testing.T) {
 	if took := time.Since(began); took > 5*time.Second {
 		t.Fatalf("took %s", took)
 	}
-	if code != 200 || !strings.Contains(body, "from b") || strings.Contains(body, "slow answer") || a.n != 1 || b.n != 1 {
+	if code != 200 || !strings.Contains(body, "from b") || strings.Contains(body, "slow answer") || strings.Contains(body, "heartbeat") || a.n != 1 || b.n != 1 {
 		t.Fatalf("%d %s (a %d, b %d)", code, body, a.n, b.n)
 	}
 	r := s.trace.routes[len(s.trace.routes)-1]
@@ -224,28 +225,28 @@ func TestNestedRuleKeepsFirstToken(t *testing.T) {
 	}
 }
 
-// homeCands gives a candidate both waits of the place the rule has its
+// homeCands gives a candidate the waits of the place the rule has its
 // model in: the innermost group's that sets one, the groups above the
 // rule's own included, and none of the place it was in before.
 func TestHomeCandsWaits(t *testing.T) {
-	group := func(first, patience int) provider.Group {
-		return provider.Group{ID: "x", FirstToken: first, Patience: patience}
+	group := func(first, whole, patience int) provider.Group {
+		return provider.Group{ID: "x", FirstToken: first, NonStreamTimeout: whole, Patience: patience}
 	}
 	for _, c := range []struct {
-		name            string
-		above, via      []provider.Group
-		first, patience int
+		name                   string
+		above, via             []provider.Group
+		first, whole, patience int
 	}{
-		{"none sets one", []provider.Group{group(0, 0)}, nil, 0, 0},
-		{"above", []provider.Group{group(120, 40)}, nil, 120, 40},
-		{"further in", []provider.Group{group(120, 40)}, []provider.Group{group(30, provider.PatienceOff)}, 30, provider.PatienceOff},
-		{"further in sets none", []provider.Group{group(5, 6), group(120, 40)}, []provider.Group{group(0, 0)}, 120, 40},
+		{"none sets one", []provider.Group{group(0, 0, 0)}, nil, 0, 0, 0},
+		{"above", []provider.Group{group(120, 50, 40)}, nil, 120, 50, 40},
+		{"further in", []provider.Group{group(120, 50, 40)}, []provider.Group{group(30, 0, provider.PatienceOff)}, 30, 50, provider.PatienceOff},
+		{"inner whole only", []provider.Group{group(5, 10, 6), group(120, 50, 40)}, []provider.Group{group(0, 20, 0)}, 120, 20, 40},
 	} {
 		m := provider.Member{Provider: provider.Provider{ID: "a"}, Model: "alpha", Via: c.via}
-		cs := []candidate{{rest: "a", model: "alpha", firstToken: 7, patience: 8}}
+		cs := []candidate{{rest: "a", model: "alpha", firstToken: 7, nonStreamTimeout: 9, patience: 8}}
 		homeCands(cs, []provider.Member{m}, nil, c.above)
-		if cs[0].firstToken != c.first || cs[0].patience != c.patience {
-			t.Errorf("%s: first token %d, patience %d; want %d, %d", c.name, cs[0].firstToken, cs[0].patience, c.first, c.patience)
+		if cs[0].firstToken != c.first || cs[0].nonStreamTimeout != c.whole || cs[0].patience != c.patience {
+			t.Errorf("%s: waits %d, %d, %d; want %d, %d, %d", c.name, cs[0].firstToken, cs[0].nonStreamTimeout, cs[0].patience, c.first, c.whole, c.patience)
 		}
 		if len(m.Via) != len(c.via) {
 			t.Errorf("%s: the member's own groups changed", c.name)
