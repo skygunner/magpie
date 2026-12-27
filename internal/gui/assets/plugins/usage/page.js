@@ -3073,6 +3073,22 @@ function ledReqShown() {
   // it takes is in the place the list goes back to
   if (usageTab === "requests" && !on) ledHScroll();
 }
+// A page can contain only part of a route. Never infer an outcome from
+// a handoff, or pair rows across computers, callers or duplicate finals.
+function ledOutcomes(rows) {
+  const key = r => JSON.stringify([r.computer, r.agent, r.req, r.route_id]);
+  const ends = new Map();
+  for (const r of rows) {
+    if (!r.route_id || r.handed_on) continue;
+    const k = key(r);
+    ends.set(k, ends.has(k) ? null : r);
+  }
+  return r => {
+    const end = r.handed_on && r.route_id && ends.get(key(r));
+    return end?.tries > 1 && end.status ? " → " + end.status : "";
+  };
+}
+
 function ledReqOpen(r, e) {
   const v = $("#view-usage");
   ledReqAt = v.scrollTop;
@@ -3121,10 +3137,10 @@ function renderLedReq() {
   const head = el("div", "led-req-head");
   const title = el("h2", "led-req-title", ledNamed(r, r.served || r.model) || r.req_name || r.req || t(r.agentName || r.agent || "—"));
   const bad = ledFailed_(r);
-  head.classList.toggle("bad", bad);
-  head.classList.toggle("gone", !bad && !!r.canceled);
+  head.classList.toggle("bad", bad && !r.handed_on);
+  head.classList.toggle("gone", !!(r.handed_on || r.canceled));
   const st = el("span", "st");
-  st.append(el("i", "dot"), document.createTextNode(r.status ? String(r.status) : bad ? t("Failed") : t("Succeeded")));
+  st.append(el("i", "dot"), document.createTextNode(r.handed_on ? r.status + " · " + t("handed on") : r.status ? String(r.status) : bad ? t("Failed") : t("Succeeded")));
   head.append(title, st);
   pane.replaceChildren(bar, head, ledDetail(r));
 }
@@ -5081,11 +5097,12 @@ function renderLedger() {
   }
   table.append(el("thead"), el("tbody"));
   table.tHead.append(head);
+  const outcome = ledOutcomes(l.rows);
   for (const r of l.rows) {
     const bad = ledFailed_(r);
     const key = ledKey(r);
     // one its agent canceled is neither: muted, not the answered green
-    const tr = el("tr", "led-row" + (bad ? " bad" : r.canceled ? " gone" : ""));
+    const tr = el("tr", "led-row" + (r.handed_on || r.canceled ? " gone" : bad ? " bad" : ""));
     tr.tabIndex = 0;
     tr.dataset.key = key;
     const td = (child, cls, title) => {
@@ -5286,8 +5303,11 @@ function renderLedger() {
     let word = r.status ? String(r.status) : r.source === "log" || mcp || search ? (bad ? r.err_type || t("Failed") : t("Succeeded")) : "—";
     if (r.status && bad && r.err_type) word += " · " + r.err_type;
     if (r.canceled) word += " · " + t("canceled");
-    if (r.handed_on) word += " · " + t("handed on");
-    else if (r.tries > 1) word += " · " + t("{n} tries", { n: r.tries });
+    if (r.handed_on) word += " · " + t("handed on") + outcome(r);
+    else if (r.tries > 1) {
+      word += " · " + t("{n} tries", { n: r.tries });
+      if (!bad && !r.canceled && r.status >= 200 && r.status < 300) word += " · " + t("Succeeded");
+    }
     st.append(el("i", "dot"), document.createTextNode(word));
     td(st, "", [r.handed_on && t("This try failed and the request was handed on to the next: the request is counted by how it ended, not by this try"),
       r.canceled && t("Canceled by the agent before an answer came: a reply stopped, or a message sent while it was coming. Not counted as failed."),

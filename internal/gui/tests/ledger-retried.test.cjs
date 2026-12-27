@@ -130,8 +130,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
         // the rows: the try handed on, and the request that took three
         const status = (i) => rows.nth(i).locator("td .st").textContent();
-        assert.equal(await status(0), "200 · " + (await tr("{n} tries", { n: 3 })));
-        assert.equal(await status(1), "400 · " + (await tr("handed on")));
+        assert.equal(await status(0), "200 · " + (await tr("{n} tries", { n: 3 })) + " · " + (await tr("Succeeded")));
+        assert.equal(await status(1), "400 · " + (await tr("handed on")) + " → 200");
+        assert(await rows.nth(1).evaluate(el => el.classList.contains("gone") && !el.classList.contains("bad")));
         const why = await rows.nth(1).locator("td:has(.st)").getAttribute("title");
         assert(why.includes(await tr("This try failed and the request was handed on to the next: the request is counted by how it ended, not by this try")) && why.includes("refused"), why);
         assert.equal(await status(3), "200");
@@ -157,7 +158,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.waitForFunction(() => document.querySelectorAll(".led tbody tr.led-row").length === 3);
         assert.equal(await page.locator("#ledStatus .opt.on").textContent(), await tr("Failed"));
         assert.equal(await card.locator("button.led-jump.bad").getAttribute("aria-pressed"), "true");
-        assert.equal(await status(0), "200 · " + (await tr("{n} tries", { n: 3 })));
+        assert.equal(await status(0), "200 · " + (await tr("{n} tries", { n: 3 })) + " · " + (await tr("Succeeded")));
         assert((await page.locator("#ledSum").textContent()).includes((await tr("{n} failed", { n: "1" })) + " · " + (await tr("{n} answered on a retry", { n: "1" }))));
         // pressed again: every request
         q = await press(card.locator("button.led-jump.bad"));

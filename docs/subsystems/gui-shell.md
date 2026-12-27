@@ -572,6 +572,8 @@ single choice sent to the ledger API. See `purpose-filter.test.cjs` and
 
 ### The request ledger's page list
 
+A handed-on attempt keeps its original status. The list adds the final status only when one matching final row with multiple tries is visible on the same page for that route, agent, request and computer. A successful retry is labelled explicitly. This does not change billing or filtering.
+
 Usage › Requests shows 100 requests a page. Between Newer and Older, the
 range shown is a button (`ledPages` in [`plugins/usage/page.js`](../../internal/gui/assets/plugins/usage/page.js))
 that opens every page in the shared menu, the current one ticked and in
