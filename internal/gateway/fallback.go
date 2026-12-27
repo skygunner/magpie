@@ -59,6 +59,7 @@ type candidate struct {
 	// or a decision (weighRouted)
 	media, decides bool
 	recentSlow     bool
+	peer           *byte // shared only by tied direct seats of one group
 	// size is the request's body as the agent sent it, in bytes, for Speed
 	// first to count its upload (speed.go); 0 for one it doesn't
 	size int
@@ -1227,6 +1228,19 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 		routing := g.Routing
 		if routing == provider.Manual {
 			routing = "" // the member picked, its keys or accounts weighed smartly
+		}
+		if g.First == "" && len(g.Rules) == 0 && (g.Routing == "" || g.Routing == provider.FreeExpiring || g.Routing == provider.Fastest) {
+			now := time.Now()
+			for i, u := range units {
+				heads[i].peer = nil
+				if u.cs != nil || !planPeakOf(heads[i].p, heads[i].model, now).IsZero() {
+					continue
+				}
+				if _, sunk := sunkAt(heads[i]); sunk && (g.Sinks() || root.Sinks()) {
+					continue
+				}
+				heads[i].peer = new(byte)
+			}
 		}
 		if pl.adaptive && depth == 0 && len(heads) > 1 {
 			now := time.Now()

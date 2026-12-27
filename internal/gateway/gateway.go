@@ -5361,6 +5361,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// the row of the try before, when it failed and handed the request
 	// on, written once the next try begins
 	var failedRow func()
+	var misses int
+	switchPeers := isGroup && hit == nil && len(nested) == 0 && !aff.Kept && g.First == "" && g.Routing != provider.Manual && r.Header.Get(AccountHeader) == ""
 	var walkEnd time.Time
 	if isGroup {
 		walkEnd = time.Now().Add(groupBudget)
@@ -6097,7 +6099,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			hw.reloop = reloops < loopReasks && !pass && !budgeted
 		}
 		var remaining time.Duration
-		var shared, tooLate bool
+		var shared, shortened, tooLate bool
 		call.Provider, call.To, call.Usage = c.p.ID, "", Usage{}
 		// Codex is told its usage counts every turn's reasoning when this
 		// model said so last (reasoning_included.go, #9984)
@@ -6858,20 +6860,31 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 						// Admission used the time meant for the fresh connection.
 						lastCut = false
 					}
+					timedGroup := isGroup && (streams && firstToken > 0 || !streams && nonStreamTimeout > 0 && len(cands) > 1)
+					replayable := (timedGroup || budgeted) && !pass && !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout) &&
+						(budgeted && sameSlice(body, attemptBody) || canRetryInference(r, from, c.p, attemptBody))
 					if streams && firstToken > 0 && (!last || lastCut || budgeted && isGroup) && !pass &&
-						(!budgeted || !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout)) {
+						(!isGroup && !budgeted || replayable) {
 						if last && !lastCut {
 							firstLimit = groupBudget
 						}
 						shared = hw.limitWait(firstLimit, walkEnd, now, remaining, cands[i:])
-					} else if !streams && isGroup && nonStreamTimeout > 0 && len(cands) > 1 &&
-						!pass && hw.hold && !kept.sent && capture.status == 0 && !hw.retryRules().passes(http.StatusGatewayTimeout) &&
-						(budgeted && sameSlice(body, attemptBody) || canRetryInference(r, from, c.p, attemptBody)) {
+					} else if !streams && timedGroup && hw.hold && replayable {
 						limit := time.Duration(min(nonStreamTimeout, provider.GroupBudgetSeconds)) * time.Second
 						shared = hw.limitWait(limit, walkEnd, now, remaining, cands[i:])
 					}
 					if hw.slow {
 						return
+					}
+					if !budgeted && misses > 0 && replayable && !last && !hw.budgeted && hw.firstWait > 0 && availableTries(cands[i:]) > 1 {
+						wait := afterMisses(hw.firstWait, misses)
+						shortened = wait < hw.firstWait
+						hw.firstWait = wait
+					}
+					// A keepalive would publish the stalled vendor's headers.
+					if streams && !last && timedGroup && replayable && !kept.deferHeaders {
+						kept.deferHeaders = true
+						defer func() { kept.deferHeaders = false }()
 					}
 					defer hw.watch()()
 					defer notePhase(ctx, "upstream")()
@@ -7060,6 +7073,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		try.Entry, try.EntryWhy = entryOf()
 		try.Swapped, try.Routed = swapped(asName, call.Usage.Served) && !usage.ListedAs(c.p.ID, c.model, call.Usage.Served), usage.GroupRouted(asName, call.Usage.Served)
 		try.TTFT, try.FirstText = hw.first.ms()
+		try.WaitMs, try.Shortened = max(0, hw.firstWait.Milliseconds()), shortened
 		if budgeted {
 			try.BudgetMs, try.WaitMs = max(0, remaining.Milliseconds()), max(0, min(remaining, hw.firstWait).Milliseconds())
 			try.Adaptive = shared
@@ -7189,9 +7203,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					cands, briefLeft, leftOut = append(slices.Clip(cands), m), more, true
 				}
 			}
-			if shared {
+			if shared || shortened {
 				try.Fail, call.Usage.ErrType = failCandidateBudget, failCandidateBudget
-				call.Error = fmt.Sprintf("no %s in %dms of the request budget", waitingFor, hw.firstWait.Milliseconds())
+				call.Error = fmt.Sprintf("no %s in %dms of the candidate budget", waitingFor, hw.firstWait.Milliseconds())
 			} else if lastCut && !leftOut && !hw.budgeted {
 				// the last one left: asked again, once, on a connection
 				// dialled for it (netproxy.Fresh), and waited for. It
@@ -7208,6 +7222,12 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				call.Error = fmt.Sprintf("%s: no %s within the group's %ds budget", c.p.Name, waitingFor, int(groupBudget.Seconds()))
 			} else if rest, ok := restSlow(c, time.Now()); ok {
 				try.Rest = &rest
+			}
+			if isGroup && !last && !hw.budgeted && !hw.passing && !kept.sent && capture.status == 0 && r.Context().Err() == nil {
+				misses++
+				if switchPeers {
+					try.ProviderSwitch = preferOtherProvider(c, cands[i+1:])
+				}
 			}
 			// Tiny client-chosen shares say little about the vendor.
 			if adaptive && (try.Rest != nil || shared && hw.firstWait >= clientRoom) {

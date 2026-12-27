@@ -4643,8 +4643,13 @@ func weighRouted(p provider.Provider, cs []candidate, model string, from provide
 	}
 	order := routes.Apply(st, pool, seats)
 	out := make([]candidate, 0, len(cs))
-	for _, i := range order {
-		out = append(out, cs[i])
+	for k, i := range order {
+		c := cs[i]
+		if k > 0 && c.peer != nil && out[k-1].peer != nil && routes.HandoffPeers(seats[order[k-1]], seats[i]) &&
+			keyFit(out[k-1].p, out[k-1].model, from) == keyFit(c.p, c.model, from) {
+			c.peer = out[k-1].peer
+		}
+		out = append(out, c)
 	}
 	if st.BySpeed && !dry {
 		// a request Speed first counted toward its next probe: each

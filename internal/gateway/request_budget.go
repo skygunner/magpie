@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"net/http"
+	"sort"
 	"strconv"
 	"time"
 )
@@ -113,4 +114,33 @@ func (h *holdWriter) limitWait(limit time.Duration, walkEnd, now time.Time, rema
 	}
 	h.firstBy = walkEnd
 	return false
+}
+
+// Keep every fallback. Only the adjacent tied run in this leaf can move.
+func preferOtherProvider(c candidate, tail []candidate) bool {
+	if c.peer == nil || probedOrder([]candidate{c}) || len(tail) == 0 || tail[0].p.ID != c.p.ID {
+		return false
+	}
+	n := 0
+	for _, x := range tail {
+		if x.peer != c.peer || x.off || x.reserve != 0 || resting(x) || probeLead(x) {
+			break
+		}
+		n++
+	}
+	if n < 2 {
+		return false
+	}
+	sort.SliceStable(tail[:n], func(i, j int) bool { return tail[i].p.ID != c.p.ID && tail[j].p.ID == c.p.ID })
+	return tail[0].p.ID != c.p.ID
+}
+
+// Keep a third for long answers. Scale the ten-second floor down for tests
+// and operators who deliberately set shorter limits.
+func afterMisses(limit time.Duration, misses int) time.Duration {
+	if misses == 0 || limit <= 0 {
+		return limit
+	}
+	floor := min(clientRoom, limit/2)
+	return max(floor, 2*limit/time.Duration(2+min(misses, 4)))
 }
