@@ -13,16 +13,16 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Latest [0.1.7744-p1 rollout](docs/fork/evidence/2026-12-26-7744/README.md)
-  (image `b0942b7521a8`) received ACCEPTED. Separate 10-minute health
+- Latest [0.1.7744-p2 rollout](docs/fork/evidence/2026-12-27-nonstream/production.md)
+  (image `5561a5ca9ccf`) received ACCEPTED. Separate 10-minute health
   observation passed. Check the live binary and receipt before each upgrade.
 
-## MAGPIE-1227-RESILIENCE · local candidate · 2026-12-27
+## MAGPIE-1227-RESILIENCE · 0.1.7744-p2 · 2026-12-27
 
 Base `44418cb5d` includes the 7744 rollout evidence. The control session
 reported 69 non-streaming `group/general` calls canceled at 150 seconds,
 all still on the first of 16 candidates. `firstToken: 34` applies to
-streams. No production change was made for this candidate.
+streams. See the p2 deployment record above.
 
 Reopen the non-streaming failure from #3788 narrowly. The historical
 `1e6ad64ed` shared the first-token wait and stopped timing on partial
@@ -373,7 +373,7 @@ and relevant inputs are unchanged. State the actual tested scope in the evidence
 | #3635 | retain | Upstream #6132 recognizes NVIDIA’s named optional fields. Keep the fork’s safe removal and synchronization of equivalent reasoning settings. |
 | #3636 | retain | Unresolved explicit parameter lists fail over without resting accounts. |
 | #3624 | retain | Usage navigation reveals the selected trace. |
-| #3788 | narrowed, local candidate only | Independent `nonStreamTimeout` covers a held whole reply. The old `FirstToken` extension stays suspended. Keep streaming, single-candidate and 540-second walk rules. |
+| #3788 | narrowed in p2 | Independent `nonStreamTimeout` covers a held whole reply. The old `FirstToken` extension stays suspended. Keep streaming, single-candidate and 540-second walk rules. |
 | #3791 | suspend | The old patch counted client cancellations toward hard model holds. A 499 still ends the walk without a new rest. Only a gateway deadline can trigger the new handoff. |
 | #3948 | retain diagnostics only | Retain bounded non-streaming envelope checks and the committed HTTP status. Ordinary vendor/session labels and speed tooltips follow upstream; protocol/client-reported failures identify their source. |
 | #3794 | retain | Tools on demand does not cover arbitrary external client tools or guarantee vendor limits. Keep full-tool fallback. |
