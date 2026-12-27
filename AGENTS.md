@@ -2,18 +2,23 @@
 
 ## Integrating this production fork
 
-Use the fixed integration checkout at `~/Projects/magpie-integration` on this workstation.
-The common Git repository lives at `~/Projects/magpie-fix`. Its checked-out
-branch and index can contain unrelated work. Leave them alone. The legacy
-`~/Projects/magpie` is an entry point. Check `git worktree list` before editing.
+Use `~/Projects/magpie` as the only daily entry on this workstation.
+Check `git status -sb`, `git worktree list` and the current branch before editing.
+The common Git directory is still under `~/Projects/magpie-fix`. Preserve that
+checkout, its index and all local work. Never remove or rename the common directory.
 Read `~/.agents/skills/upgrade-magpie/SKILL.md`, [the process](docs/fork/README.md)
-and [the generated ledger](PATCHES.md) from the integration checkout first.
+and [the generated ledger](PATCHES.md) on `integration/nightly`.
 
-- Start each task on an independent branch and worktree from `refs/heads/integration/nightly`.
-  Merge a verified upstream release tag there in isolation. Use a second clean
-  tag worktree for comparisons. Preserve fork history and prefer upstream on
-  overlap. Require behavior tests before retiring, narrowing or retaining a patch.
-  Keep the upstream mirror clean. Never auto-merge a watch report.
+- For sequential work, use `git switch` in the clean checkout. Branch from
+  `integration/nightly`, verify the change, then fast-forward nightly.
+  Use a temporary worktree under `~/.cache/magpie-worktrees` only for
+  concurrent work, a live checkout or side-by-side comparisons. Remove
+  only your own clean, idle temporary worktree when finished. Preserve branches.
+  For an upstream report, base a separate fix on the verified upstream
+  commit, publish only the test or code fix to the fork with authorization,
+  and follow the upstream contribution policy. Keep local governance out of it.
+  Preserve fork history, verify behavior before retiring or keeping a patch,
+  keep the upstream mirror clean and never auto-merge a watch report.
 - Register scope, regression checks and decisions in `patches.yaml`. Commit
   source first, review the changed IDs, regenerate via `python3 -B scripts/forkctl.py sync --reviewed ID ...`,
   commit the registry and generated files, then run `python3 -B scripts/forkctl.py check`
