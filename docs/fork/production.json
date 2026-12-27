@@ -1,0 +1,27 @@
+{
+  "version": "0.1.7744-p4",
+  "build": "9c82aff2dd893af2921e42a6dd6e5fba9735f900",
+  "image": "sha256:8df2441bace0ef1bccc44b90fa114e7f588210254be0e2dfee23074686b717cc",
+  "archive_sha256": "a14c0fe4cfda463b72940765533a56541154157994a3a861bab4987f91a8fd2c",
+  "receipt": "ACCEPTED",
+  "accepted_at": "2026-12-27T14:11:32.311408+00:00",
+  "https": 200,
+  "restarts": 0,
+  "oom": false,
+  "observation_start": "2026-12-28T00:11:36+10:00",
+  "sample_offsets": [
+    0.0,
+    61.0,
+    120.0,
+    181.0,
+    240.0,
+    301.0,
+    360.0,
+    421.0,
+    480.0,
+    541.0,
+    600.0
+  ],
+  "observation_sha256": "3d0ceadb0131840e9821839391057d16b55730343c3e73ba736f79597fdd4eaa",
+  "container_sha256": "d684d0c55d8ccc6d1017e2462d8a8fed8ef915acb119980239faaf8df45bad5f"
+}

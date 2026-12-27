@@ -1,0 +1,469 @@
+schema: 1
+upstream: v0.1.7744
+commit: 9f6f77c1ec74d525636d44458b4fb5b4c106ed96
+patches:
+- id: whole-reply
+  status: active
+  reason: 'P2 · #3788 缩小到独立整答时限，流式首字与取消语义保持不变'
+  terms:
+  - nonstream
+  - non-stream
+  - whole reply
+  - '3788'
+  paths:
+  - internal/gateway/nonstream_timeout_test.go
+  - internal/gateway/rules.go
+  - internal/gateway/gateway.go
+  - internal/gateway/routing.go
+  - internal/gateway/fallback.go
+  - internal/provider/group.go
+  - internal/gui/admin_groups_test.go
+  - internal/gui/assets/plugins/routing/client.js
+  - internal/gui/assets/plugins/routing/i18n.js
+  - internal/gui/tests/group-first-token.test.cjs
+  - internal/usage/observe.go
+  - internal/otlp/otel_wire.go
+  - internal/otlp/otel_test.go
+  - internal/gateway/otel_test.go
+  tests:
+  - internal/gateway/nonstream_timeout_test.go#TestNonStreamTimeoutFallsBack
+  - internal/gateway/nonstream_timeout_test.go#TestNonStreamTimeoutClientCancel
+  - internal/gui/admin_groups_test.go#TestAdminAPIGroupNonStreamTimeout
+  commits:
+  - 673e51406
+  - dd3386805
+  - 5eafdfe82
+  - 9a6d901d6
+- id: deadline
+  status: active
+  reason: P3 · 消费客户端预算，覆盖上传和排队，已提交响应不可重放
+  terms:
+  - request budget
+  - timeout-ms
+  - client deadline
+  - slow upload
+  paths:
+  - internal/gateway/request_bounds.go
+  - internal/gateway/request_budget.go
+  - internal/gateway/request_budget_test.go
+  - internal/gateway/candidate_budget_test.go
+  - internal/gateway/retry_after_cap.go
+  - internal/gateway/continuation.go
+  - internal/gateway/gateway.go
+  - internal/gateway/side_deadline.go
+  - internal/gateway/responses_ws.go
+  - internal/gateway/void_more.go
+  - internal/otlp/otel_wire.go
+  - internal/otlp/otel_test.go
+  - internal/usage/observe.go
+  - internal/gateway/trace.go
+  tests:
+  - internal/gateway/request_budget_test.go#TestRequestBudgetSocketUpload
+  - internal/gateway/request_budget_test.go#TestRequestBudgetHeader
+  - internal/gateway/candidate_budget_test.go#TestAdaptiveCandidateNoReplay
+  commits:
+  - 5db44381b
+  - f7b1e8cab
+  - b58117440
+- id: recent-slow
+  status: active
+  reason: P3 · 同优先级慢候选降权，保留费用、过期、速度档及探测
+  terms:
+  - recent slow
+  - slow peer
+  - expiring
+  - fastest
+  paths:
+  - internal/gateway/speed.go
+  - internal/gateway/speed_test.go
+  - internal/gateway/routing.go
+  - internal/gateway/fallback.go
+  - internal/gateway/gateway.go
+  - internal/routes/fastest.go
+  - internal/routes/routes.go
+  - internal/routes/routes_test.go
+  - internal/routes/strategies.go
+  - internal/routes/recent_slow_test.go
+  tests:
+  - internal/gateway/speed_test.go#TestSmartBudgetedGroupIgnores499
+  - internal/routes/recent_slow_test.go#TestRecentSlowExpiringPriority
+  - internal/routes/recent_slow_test.go#TestRecentSlowFastPriority
+  commits:
+  - 50eb97135
+  - '581303759'
+  - 635cad95d
+- id: peer-handoff
+  status: active
+  reason: P4 · 同级超时后优先异源，无头递减等待，保留同源后备
+  terms:
+  - handoff
+  - provider switch
+  - member timeout
+  - failover
+  paths:
+  - internal/gateway/gateway.go
+  - internal/gateway/fallback.go
+  - internal/gateway/request_budget.go
+  - internal/gateway/routing.go
+  - internal/gateway/trace.go
+  - internal/gateway/peer_handoff_test.go
+  - internal/routes/strategies.go
+  - internal/routes/recent_slow_test.go
+  tests:
+  - internal/gateway/peer_handoff_test.go#TestPeerHandoff
+  - internal/gateway/peer_handoff_test.go#TestPeerWaitBounds
+  commits:
+  - b1d26005f
+- id: nested-pace
+  status: active
+  reason: P4 · 子组慢分按路径隔离，尊重置顶、规则与重放限制
+  terms:
+  - nested group
+  - group in a group
+  - slow point
+  paths:
+  - internal/gateway/fallback.go
+  - internal/gateway/gateway.go
+  - internal/gateway/speed.go
+  - internal/gateway/trace.go
+  - internal/gateway/peer_handoff_test.go
+  - internal/gateway/nested_pace_test.go
+  tests:
+  - internal/gateway/nested_pace_test.go#TestNestedPace
+  - internal/gateway/nested_pace_test.go#TestNestedPaceBoundaries
+  commits:
+  - 1d8901da9
+- id: first-token
+  status: active
+  reason: 首次首字超时退避，保留模型与账号隔离
+  terms:
+  - first token
+  - slow start
+  - backoff
+  paths:
+  - internal/gateway/gateway.go
+  - internal/gateway/routing.go
+  - internal/gateway/first_token_test.go
+  - internal/gateway/first_token_retry_test.go
+  - internal/gateway/slow_probe_test.go
+  - internal/gateway/slow_rest_test.go
+  - internal/gateway/rest_wall_test.go
+  tests:
+  - internal/gateway/slow_rest_test.go#TestSlowStartBackoffToOneHour
+  commits: []
+- id: chat-tool
+  status: active
+  reason: 工具与思考冲突重试 Responses（源 e6b80acf0）
+  terms:
+  - tools effort
+  - reasoning effort
+  - hermes
+  - opencode
+  paths:
+  - internal/gateway/gateway.go
+  - internal/gateway/fallback.go
+  - internal/gateway/bedrock_test.go
+  - internal/gateway/tools_effort_none_test.go
+  tests:
+  - internal/gateway/tools_effort_none_test.go#TestChatToolConflictResponses
+  commits:
+  - 343708b71
+- id: nvidia
+  status: active
+  reason: 同步可选参数并保留等价 reasoning 设置
+  terms:
+  - '3635'
+  - nvidia
+  - optional parameter
+  paths:
+  - internal/gateway/gateway.go
+  - internal/gateway/fallback.go
+  - internal/gateway/nvidia_parameters_test.go
+  tests:
+  - internal/gateway/nvidia_parameters_test.go#TestNvidiaRedundantReasoningCompatibility
+  commits: []
+- id: parameter-fallback
+  status: active
+  reason: 明确拒绝参数列表时切换，避免账号误罚
+  terms:
+  - '3636'
+  - unsupported parameter
+  paths:
+  - internal/gateway/fallback.go
+  - internal/gateway/shape_fallback_test.go
+  tests:
+  - internal/gateway/shape_fallback_test.go#TestGroupFailsOverUnsupportedParameterList
+  commits: []
+- id: tool-limit
+  status: active
+  reason: 工具数超过上游限制时保留完整工具回退
+  terms:
+  - '3794'
+  - tool count
+  - too many tools
+  paths:
+  - internal/gateway/fallback.go
+  - internal/gateway/tool_count_fallback_test.go
+  tests:
+  - internal/gateway/tool_count_fallback_test.go#TestGroupFailsOverAToolCountLimit
+  commits: []
+- id: raccoon-chat
+  status: active
+  reason: 折叠重复的推理别名
+  terms:
+  - '7668'
+  - raccoon
+  - reasoning alias
+  paths:
+  - internal/gateway/chattidy.go
+  - internal/gateway/chat_tool_reasoning_test.go
+  tests:
+  - internal/gateway/chat_tool_reasoning_test.go#TestRaccoonReasoningRelay
+  commits: []
+- id: raccoon-schema
+  status: active
+  reason: JSON Schema 绕开不兼容候选，保留原始 schema
+  terms:
+  - '8028'
+  - raccoon
+  - schema
+  paths:
+  - internal/gateway/raccoon_schema.go
+  - internal/gateway/raccoon_schema_test.go
+  - internal/gateway/gateway.go
+  tests:
+  - internal/gateway/raccoon_schema_test.go#TestRaccoonSchemaGroup
+  commits:
+  - ba92ede7e
+- id: reply-diagnostics
+  status: active
+  reason: 只保留有限响应检查和已提交 HTTP 状态
+  terms:
+  - '3948'
+  - protocol error
+  - committed status
+  paths:
+  - internal/gateway/capture.go
+  - internal/gateway/gateway_hooks.go
+  - internal/gateway/gateway.go
+  - internal/gateway/prev_response.go
+  - internal/gateway/conversations.go
+  - internal/gateway/observe.go
+  - internal/gateway/protocol_reply.go
+  - internal/gateway/protocol_reply_test.go
+  - internal/gateway/trace.go
+  tests:
+  - internal/gateway/protocol_reply_test.go#TestProtocolFailureKeepsHTTPStatus
+  commits: []
+- id: usage-route
+  status: active
+  reason: 按顺序展示尝试，仅为取消和 499 刷新缓存
+  terms:
+  - '3623'
+  - attempt history
+  - usage detail
+  paths:
+  - internal/gui/assets/plugins/usage/page.js
+  - internal/gui/assets/plugins/usage/i18n.js
+  - internal/gui/trace.go
+  - internal/gui/trace_dsh_session_test.go
+  - internal/gui/search_row_archive_test.go
+  - internal/gui/tests/usage-ledger-detail.test.cjs
+  - internal/gui/tests/usage-routing-visible.test.cjs
+  - internal/gui/tests/usage-speed-every-row.test.cjs
+  - internal/gui/tests/usage-focus-steady.test.cjs
+  - internal/gui/tests/ledger-hscroll.test.cjs
+  tests:
+  - internal/gui/tests/usage-ledger-detail.test.cjs
+  - internal/gui/search_row_archive_test.go#TestSearchRowKeepsRouteAndArchive
+  commits: []
+- id: route-navigation
+  status: active
+  reason: 从用量进入时展示所选路由
+  terms:
+  - '3624'
+  - reveal route
+  - openroute
+  paths:
+  - internal/gui/assets/plugins/routing/client.js
+  - internal/gui/assets/plugins/routing/i18n.js
+  - internal/gui/tests/routing-went-on.test.cjs
+  - internal/gui/tests/usage-routing-visible.test.cjs
+  tests:
+  - internal/gui/tests/usage-routing-visible.test.cjs
+  commits: []
+- id: wheel-scroll
+  status: active
+  reason: 恢复被打断的像素滚动
+  terms:
+  - '4385'
+  - webkit
+  - wheel
+  paths:
+  - internal/gui/assets/app.js
+  - internal/gui/tests/click-scroll.test.cjs
+  - internal/gui/tests/view-open-wheel.test.cjs
+  tests:
+  - internal/gui/tests/view-open-wheel.test.cjs
+  commits: []
+- id: version
+  status: active
+  reason: -pN 版本按上游基础版本比较
+  terms:
+  - release notes
+  - semver
+  paths:
+  - internal/update/update.go
+  - internal/update/notes.go
+  - internal/update/prod_build_test.go
+  tests:
+  - internal/update/prod_build_test.go#TestNewerTreatsAProdBuildAsItsBase
+  commits:
+  - b3cbe9e7c
+- id: fixture-compat
+  status: active
+  reason: 保留现有跨环境夹具调整，逐轮核对上游
+  terms:
+  - fixture
+  - xpg_echo
+  - claude cache
+  paths:
+  - internal/gateway/claude_client_cache_test.go
+  - internal/gateway/fallback_test.go
+  - internal/gateway/reasoning_carry_test.go
+  - internal/agent/agy_shell_test.go
+  - internal/gui/core_budget_test.go
+  - internal/gui/tests/codex-auto-reset.test.cjs
+  - internal/gui/tests/group-disabled-contrast.test.cjs
+  - internal/gui/tests/key-replace.test.cjs
+  - internal/gui/tests/side-toggle.test.cjs
+  - internal/library/skills_shared_copy_test.go
+  - internal/provider/account_test.go
+  - internal/provider/claude_models_test.go
+  - internal/provider/opencode_client_test.go
+  - internal/provider/opencode_session_test.go
+  - internal/provider/opencode_v2_test.go
+  tests:
+  - internal/gateway/claude_client_cache_test.go#TestClaudeClientCacheAbsentUnchanged
+  commits: []
+- id: docker1
+  status: active
+  reason: 生产部署事务与回执
+  terms:
+  - docker
+  - deploy
+  paths:
+  - scripts/deploy-docker1.sh
+  - scripts/test_deploy_docker1.py
+  tests:
+  - scripts/test_deploy_docker1.py#test_mismatch_preserves_candidate_and_field_diff
+  commits: []
+- id: governance
+  status: active
+  reason: 分支、登记、监测及晋级工具
+  terms:
+  - upstream release
+  - release workflow
+  paths:
+  - scripts/production_gate.py
+  - scripts/test_production_gate.py
+  - scripts/forkctl.py
+  - scripts/test_forkctl.py
+  - scripts/watch_magpie.py
+  tests:
+  - scripts/test_production_gate.py#test_replaced
+  - scripts/test_forkctl.py#test_unregistered
+  commits: []
+- id: '10412'
+  status: absorbed
+  reason: 上游已保留 invalid_prompt，升级时双端复验
+  terms:
+  - '10412'
+  - invalid_prompt
+  paths:
+  - internal/gateway/responses.go
+  - internal/gateway/refusal_error_test.go
+  - internal/gateway/refusal_accounts_test.go
+  tests:
+  - internal/gateway/refusal_error_test.go#TestLateInvalidPromptKeepsCode
+  - internal/gateway/refusal_accounts_test.go#TestPolicyRefusalShapes
+  commits:
+  - 1fb7b5db4
+- id: '3035'
+  status: suspended
+  reason: 遵循上游格式能力与 schema 错误分类
+  terms:
+  - '3035'
+  - guided_grammar
+  paths:
+  - internal/gateway/format.go
+  tests: []
+  commits: []
+- id: '3487'
+  status: suspended
+  reason: 不覆盖余额解释
+  terms:
+  - '3487'
+  - quota span
+  paths:
+  - internal/provider/
+  tests: []
+  commits: []
+- id: '3791'
+  status: suspended
+  reason: 499 不计入慢候选惩罚
+  terms:
+  - '3791'
+  - client cancel
+  paths:
+  - internal/gateway/routing.go
+  tests: []
+  commits: []
+- id: cooldown
+  status: suspended
+  reason: 不并行引入另一套休息规则
+  terms:
+  - cooldown
+  paths:
+  - internal/gateway/routing.go
+  tests: []
+  commits: []
+- id: '3417'
+  status: absorbed
+  reason: 上游提供重置提前量
+  terms:
+  - '3417'
+  - reset lead
+  paths:
+  - internal/gui/
+  tests: []
+  commits: []
+- id: '7864'
+  status: absorbed
+  reason: 沿用上游工具调用 ID 清理
+  terms:
+  - '7864'
+  - tool call id
+  paths:
+  - internal/gateway/chattidy.go
+  tests: []
+  commits: []
+- id: '7867'
+  status: absorbed
+  reason: 沿用上游 reasoning sampling
+  terms:
+  - '7867'
+  - reasoning sampling
+  paths:
+  - internal/provider/
+  tests: []
+  commits: []
+- id: plugin-366
+  status: external
+  reason: 独立插件仓库管理
+  terms:
+  - cloudflare workers ai
+  paths:
+  - internal/plugin/
+  tests: []
+  commits: []
