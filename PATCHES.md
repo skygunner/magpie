@@ -17,6 +17,13 @@ mean upstream implements every former fork guarantee.
   (image `5561a5ca9ccf`) received ACCEPTED. Separate 10-minute health
   observation passed. Check the live binary and receipt before each upgrade.
 
+## 0.1.7744-p3 · budgeted routing candidate · 2026-12-27
+
+Built on the p2 fork with MAGPIE-1227-ADAPTIVE. Extend the [slow-peer
+tie breaker](docs/subsystems/gateway-routing.md#routing-ties-on-budgeted-calls)
+to expiring and fast groups. Keep free quota, expiry, wallet order, speed
+bands and probe turns. No routing settings or upstream changes.
+
 ## MAGPIE-1227-ADAPTIVE · local candidate on 0.1.7744-p2 · 2026-12-27
 
 Base `56dfb9af3` retains p2's independent whole-reply clock. An optional

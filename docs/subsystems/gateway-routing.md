@@ -7709,15 +7709,22 @@ fields. The existing [live counters](../../internal/gateway/live.go) show
 content progress while a stream runs. See the
 [candidate tests](../../internal/gateway/candidate_budget_test.go).
 
-### Smart ties on budgeted calls
+### Routing ties on budgeted calls
 
-Only a budgeted request to a Smart group can use this preference. A
+Budgeted requests can prefer responsive peers at the top level of Smart,
+expiring and fast groups. [Expiring](../../internal/routes/strategies.go)
+keeps available free seats ahead of paid seats and uses this preference
+only within the same free expiry hour (including ties with unknown expiry).
+Paid seats keep Smart ordering and exhausted seats stay last.
+[Fast](../../internal/routes/fastest.go) breaks ties within a speed band
+or among unmeasured seats. Periodic probes still include slow peers.
+Other strategies and calls without a client budget keep their old order. A
 manual first choice, an account pin or a matching routing rule bypasses
 it. The group's [existing plan](../../internal/gateway/fallback.go) still
 weighs each nested group as one unit. [Smart](../../internal/routes/strategies.go)
 consults `recentSlow` only for members with room that tie after learning,
 renewals, expiry and wallet ordering. A provider set to lead keeps that
-priority. Explicit routing strategies, model fit, rests, lane limits and
+priority. Model fit, rests, lane limits and
 session affinity keep their decisions.
 
 [The speed records](../../internal/gateway/speed.go) share their existing

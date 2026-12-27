@@ -655,7 +655,7 @@ var FreeFirst = Strategy{ByFree: true, Order: func(_ string, seats []Seat) []int
 //     hour (Expires: the soonest of its windows' renewals, a five-hour
 //     cap of a longer window left out, and of its credits' lapse); one
 //     that tells neither after those that do, those
-//     alike in their listed order;
+//     alike prefer responsive peers on budgeted calls, then listed order;
 //   - the paid seats with quota left, as Smart orders them;
 //   - the used up, free or paid (a known window all but used up, or
 //     resting out of quota or credit), as Smart orders its used up.
@@ -691,7 +691,7 @@ var FreeCheapest = Strategy{ByFree: true, ByPlan: true, ByPrice: true, Order: fu
 
 // freeAhead orders seats as FreeExpiring does, the paid with quota left
 // as paid orders them: the free with quota left by when it is lost
-// (soonerLost), those alike in their listed order; then the paid; then
+// (soonerLost), ties by responsiveness if enabled, then list order; then the paid; then
 // the used up, free or paid, as Smart orders its used up (spentBefore).
 func freeAhead(pool string, seats []Seat, preferResponsive bool, paid func(pool string, seats []Seat) []int) []int {
 	var free, pay, spent []int

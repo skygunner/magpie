@@ -2640,8 +2640,9 @@ member time to answer safely. `firstToken: -1` disables the group's
 stream wait. A provider's own positive first-token limit still takes
 precedence. Whole replies still need a positive `nonStreamTimeout` on
 the group or an enclosing group. The overall deadline applies even with
-both waits off. In Smart groups repeated slow replies can break a tie
-until speed recovers or the evidence fades. Omit the header to keep the
+both waits off. In Smart, expiring and fast groups, repeated slow replies can break
+a tie until speed recovers or the evidence fades. Expiring keeps free quota
+and expiry priority. Fast keeps speed bands and periodic probes. Omit the header to keep the
 old behavior.
 See [how time is shared and recorded](subsystems/gateway-routing.md#client-request-budget).
 
