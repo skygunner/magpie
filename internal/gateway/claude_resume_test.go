@@ -59,6 +59,12 @@ func newScriptHarness(t *testing.T, reply, start string) *resumeHarness {
 	t.Setenv("CLAUDE_CODE_TMPDIR", t.TempDir())
 	config := filepath.Join(home, ".claude")
 	t.Setenv("CLAUDE_CONFIG_DIR", config)
+	// bash reads xpg_echo out of BASHOPTS in the environment, and its echo
+	// then expands the escapes in the JSON the fixture logs and replies.
+	// The fixture writes its data with printf, which no shell option
+	// rewrites; running it under the option keeps that so wherever /bin/sh
+	// is bash, not only where a caller happened to export it.
+	t.Setenv("BASHOPTS", "xpg_echo")
 	dir, logs := t.TempDir(), t.TempDir()
 	script := `#!/bin/sh
 log=` + logs + `/$$
