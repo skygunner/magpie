@@ -13,16 +13,21 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Latest [0.1.7744-p2 rollout](docs/fork/evidence/2026-12-27-nonstream/production.md)
-  (image `5561a5ca9ccf`) received ACCEPTED. Separate 10-minute health
-  observation passed. Check the live binary and receipt before each upgrade.
+- Latest [0.1.7744-p3 rollout](docs/fork/evidence/2026-12-27-7744-p3/production.md)
+  (image `48c8857e9b8b`) received ACCEPTED. Separate 10-minute health
+  observation passed. The [p2 rollout](docs/fork/evidence/2026-12-27-nonstream/production.md)
+  records the prior deployment. Check the live binary and receipt before each upgrade.
 
-## 0.1.7744-p3 · budgeted routing candidate · 2026-12-27
+## 0.1.7744-p3 · budgeted routing · 2026-12-27
 
 Built on the p2 fork with MAGPIE-1227-ADAPTIVE. Extend the [slow-peer
 tie breaker](docs/subsystems/gateway-routing.md#routing-ties-on-budgeted-calls)
 to expiring and fast groups. Keep free quota, expiry, wallet order, speed
-bands and probe turns. No routing settings or upstream changes.
+bands and probe turns. Retain this patch on v0.1.7744. No group settings
+or upstream changes. The Trident caller now allows general, fast-cheap
+and ultra. Recheck native budget and peer ranking support on the next
+upstream update, including whether the optional header is worth proposing.
+No pending integration conflict on this base.
 
 ## MAGPIE-1227-ADAPTIVE · local candidate on 0.1.7744-p2 · 2026-12-27
 
