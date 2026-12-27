@@ -47,6 +47,9 @@ func otelAttributes(r Record) []otelAttribute {
 			errType = strconv.Itoa(r.Status)
 		}
 		a = append(a, otelString("error.type", errType))
+		if r.Status == 504 && (r.ErrType == usage.NonStreamTimeoutErrType || r.ErrType == usage.GroupBudgetErrType) {
+			a = append(a, otelString("magpie.timeout.reason", r.ErrType))
+		}
 	}
 	return a
 }
