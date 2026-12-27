@@ -13,7 +13,12 @@ mean upstream implements every former fork guarantee.
   to successfully observed production source. `candidate/<version>` records a
   tested candidate; `deployed/<version>` is created only after acceptance and
   observation pass. Old `prod/*` tags retain their historical meaning.
-- Latest [0.1.7744-p3 rollout](docs/fork/evidence/2026-12-27-7744-p3/production.md)
+- Latest [0.1.7744-p4 rollout](docs/fork/evidence/2026-12-28-7744-p4/production.md)
+  (image `8df2441bace0`, build `9c82aff2d`) received ACCEPTED. The independent
+  ten-minute health check passed. Retain the same-priority handoff and
+  shortened waits on v0.1.7744. Reassess both against native routing at
+  the next upstream update. No integration conflict on this base.
+- The [0.1.7744-p3 rollout](docs/fork/evidence/2026-12-27-7744-p3/production.md)
   (image `48c8857e9b8b`) received ACCEPTED. Separate 10-minute health
   observation passed. The [p2 rollout](docs/fork/evidence/2026-12-27-nonstream/production.md)
   records the prior deployment. Check the live binary and receipt before each upgrade.
@@ -25,7 +30,7 @@ Keep p3's optional deadline. Add [same-priority provider handoff](docs/subsystem
 and reduce enabled waits after misses for callers without a hint.
 Scope nested slow points to the group path and exclude shortened waits.
 Recheck these local policies against native routing at the next upgrade.
-No deployment, settings change, new retry or upstream submission.
+No settings change, new retry or upstream submission. See the p4 rollout above.
 
 ## 0.1.7744-p3 · budgeted routing · 2026-12-27
 
