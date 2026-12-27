@@ -4606,8 +4606,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	var group *GroupRef
 	deadline := requestEnd(r.Context())
 	budgeted := !deadline.IsZero() && isAgentTurn(r)
-	adaptive := budgeted && isGroup && g.First == "" && hit == nil && r.Header.Get(AccountHeader) == "" &&
-		(g.Routing == "" || g.Routing == provider.FreeExpiring || g.Routing == provider.Fastest)
+	// A rule selecting a group leaves that group's internal routing intact.
+	peers := isGroup && isAgentTurn(r) && g.First == "" && r.Header.Get(AccountHeader) == "" &&
+		(hit == nil || strings.HasPrefix(hit.Use, provider.GroupPrefix)) && (g.Routing == provider.Ordered || paceRouting(g.Routing))
 	// a conversation's affinity is to one model: another's cache is its
 	// own, and an agent's side requests (a title, a summary) to a smaller
 	// model leave the conversation where it is
@@ -4616,7 +4617,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	leadScope := scope // where the lead of a subagent is kept
 	if isGroup {
 		// a routing group: every member's keys or accounts weighed together
-		cands, pl = planGroupFor(g, ms, from, planned{size: len(body), adaptive: adaptive})
+		cands, pl = planGroupFor(g, ms, from, planned{size: len(body), adaptive: peers && budgeted && hit == nil, nestedPace: peers})
 		var compatible bool
 		if cands, pl, compatible = raccoonSchemaGroup(from, body, cands, pl); !compatible {
 			call.Status, call.Error = 400, "no group member supports the requested JSON schema"
@@ -5362,7 +5363,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// on, written once the next try begins
 	var failedRow func()
 	var misses int
-	switchPeers := isGroup && hit == nil && len(nested) == 0 && !aff.Kept && g.First == "" && g.Routing != provider.Manual && r.Header.Get(AccountHeader) == ""
+	switchPeers := peers && reorder && len(nested) == 0
 	var walkEnd time.Time
 	if isGroup {
 		walkEnd = time.Now().Add(groupBudget)
@@ -7170,7 +7171,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			// agent was kept alive (keepQuiet): it is told so, and nobody
 			// else is asked after it has waited that long
 			call.Status, call.Error = http.StatusGatewayTimeout, hw.stuck
-			if adaptive {
+			if c.learnPace && r.Context().Err() == nil {
 				noteMemberPace(c, true, ended)
 			}
 			try.Status, try.Error = call.Status, call.Error
@@ -7229,8 +7230,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					try.ProviderSwitch = preferOtherProvider(c, cands[i+1:])
 				}
 			}
-			// Tiny client-chosen shares say little about the vendor.
-			if adaptive && (try.Rest != nil || shared && hw.firstWait >= clientRoom) {
+			// A shortened share may expire during upload. Only a full
+			// configured timeout is evidence against this member.
+			if c.learnPace && try.Rest != nil && r.Context().Err() == nil {
 				noteMemberPace(c, true, ended)
 			}
 			try.Status, try.Error = call.Status, call.Error
@@ -8967,7 +8969,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	if check := replyCheck(r.Context()); check != nil && call.Status < 400 && call.Error == "" && !call.ResponseTruncated {
 		call.Error = check(call.ResponseBody)
 	}
-	if adaptive && sealedBy != nil && call.Status >= 200 && call.Status < 300 && call.Error == "" && r.Context().Err() == nil {
+	if sealedBy != nil && sealedBy.learnPace && call.Status >= 200 && call.Status < 300 && call.Error == "" && r.Context().Err() == nil {
 		noteMemberPace(*sealedBy, slowReply, ended)
 	}
 	replyDigest := ""

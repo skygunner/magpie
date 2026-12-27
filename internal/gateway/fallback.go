@@ -57,9 +57,10 @@ type candidate struct {
 	// media, decides say what the request is when it isn't a chat: one for
 	// an image, a video, speech, a transcription, an embedding or a rerank,
 	// or a decision (weighRouted)
-	media, decides bool
-	recentSlow     bool
-	peer           *byte // shared only by tied direct seats of one group
+	media, decides        bool
+	recentSlow, learnPace bool
+	paceScope             string
+	peer                  *byte // shared only by tied direct seats of one group
 	// size is the request's body as the agent sent it, in bytes, for Speed
 	// first to count its upload (speed.go); 0 for one it doesn't
 	size int
@@ -1167,7 +1168,7 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 				for j < len(ms) && len(ms[j].Path) > depth+1 && ms[j].Path[depth] == m.Path[depth] {
 					j++
 				}
-				sub := planned{dry: pl.dry, media: pl.media, decides: pl.decides, size: pl.size}
+				sub := planned{dry: pl.dry, media: pl.media, decides: pl.decides, size: pl.size, nestedPace: pl.nestedPace}
 				cs := planLevel(root, m.Via[depth], ms[i:j], depth+1, from, &sub, asides, wAsides, hold)
 				cs, sub.order = sinkOwn(m.Via[depth], cs, sub.order, depth+1)
 				pl.left = append(pl.left, sub.left...)
@@ -1229,23 +1230,35 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 		if routing == provider.Manual {
 			routing = "" // the member picked, its keys or accounts weighed smartly
 		}
-		if g.First == "" && len(g.Rules) == 0 && (g.Routing == "" || g.Routing == provider.FreeExpiring || g.Routing == provider.Fastest) {
+		// A child's head represents a whole unit here. Its tie and
+		// pace belong to the child alone.
+		for i := range heads {
+			heads[i].peer = nil
+			heads[i].recentSlow = false
+		}
+		if pl.nestedPace && len(heads) > 1 && paceRouting(g.Routing) && !g.Ruled() && !slices.ContainsFunc(ms[0].Via[:depth], func(parent provider.Group) bool {
+			return parent.First != "" || parent.Ruled() || parent.Routing != provider.Ordered && !paceRouting(parent.Routing)
+		}) {
 			now := time.Now()
+			scope := ""
+			if depth > 0 {
+				scope = root.ID + "\x00" + strings.Join(ms[0].Groups()[:depth], "\x00") + "\x00"
+			}
 			for i, u := range units {
-				heads[i].peer = nil
-				if u.cs != nil || !planPeakOf(heads[i].p, heads[i].model, now).IsZero() {
+				if u.cs != nil {
+					continue
+				}
+				c := &heads[i]
+				c.learnPace = depth > 0 || pl.adaptive
+				c.paceScope = scope
+				c.recentSlow = c.learnPace && recentlySlow(*c, now)
+				if !planPeakOf(c.p, c.model, now).IsZero() {
 					continue
 				}
 				if _, sunk := sunkAt(heads[i]); sunk && (g.Sinks() || root.Sinks()) {
 					continue
 				}
 				heads[i].peer = new(byte)
-			}
-		}
-		if pl.adaptive && depth == 0 && len(heads) > 1 {
-			now := time.Now()
-			for i, c := range heads {
-				heads[i].recentSlow = recentlySlow(c, now)
 			}
 		}
 		weighedHeads, wg := weighAs(provider.Provider{ID: provider.GroupPrefix + g.ID, Routing: routing}, heads, "", from, pl.dry)
@@ -1257,9 +1270,6 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 			at[c.seat()] = at[c.seat()][1:]
 			u := units[k]
 			if u.cs != nil {
-				if c.recentSlow && len(u.order) > 0 {
-					u.order[0].RecentSlow = true
-				}
 				// what the group's order counted, its head carries: each
 				// of the unit's carries it too, for affinity (speedKept),
 				// and under a price-routed group each row keeps the price

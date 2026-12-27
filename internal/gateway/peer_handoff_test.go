@@ -125,3 +125,20 @@ func TestPeerBoundaries(t *testing.T) {
 		t.Fatal("lost fallback")
 	}
 }
+
+func TestPeerStoredStream(t *testing.T) {
+	fresh(t)
+	a := &slowStart{wait: 1200 * time.Millisecond}
+	slowOn(t, "a", a)
+	b := &countedOK{}
+	serveOn(t, "b", "kb", []string{"m"}, b)
+	if err := provider.SaveGroup(provider.Group{Name: "general", Members: []string{"a/m", "b/m"}, FirstToken: 1}); err != nil {
+		t.Fatal(err)
+	}
+	s := New()
+	code, body := postAs(t, s, "", strings.Replace(streamReq("group/general"), "{", `{"store":true,`, 1))
+	tries := lastRoute(s).Tries
+	if code != 200 || !strings.Contains(body, "slow answer") || len(tries) != 1 || tries[0].WaitMs != 0 || b.asks.Load() != 0 {
+		t.Fatalf("stored action replayed: %d %+v", code, tries)
+	}
+}

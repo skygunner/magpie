@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/routes"
 	"github.com/yetone/magpie/internal/usage"
 )
@@ -106,13 +107,17 @@ func storeSpeed(id string, r speedRec, now time.Time) {
 	speeds.m[id] = r
 }
 
+func paceRouting(routing string) bool {
+	return routing == "" || routing == provider.FreeExpiring || routing == provider.Fastest
+}
+
 // A single miss cannot move a member. A prompt answer removes a miss.
 // The cap and decay restore the listed order even without another sample.
 func noteMemberPace(c candidate, slow bool, now time.Time) {
 	if c.off || c.p.NoFailRest() {
 		return
 	}
-	id := c.restID()
+	id := c.paceScope + c.restID()
 	speeds.Lock()
 	defer speeds.Unlock()
 	r := speeds.m[id]
@@ -134,7 +139,7 @@ func noteMemberPace(c candidate, slow bool, now time.Time) {
 
 func recentlySlow(c candidate, now time.Time) bool {
 	speeds.Lock()
-	r := speeds.m[c.restID()]
+	r := speeds.m[c.paceScope+c.restID()]
 	speeds.Unlock()
 	return r.slow > 1.5 && !c.p.NoFailRest() && !c.rerouted.After(r.slowAt) && decayed(r.slow, now.Sub(r.slowAt)) > 1.5
 }
