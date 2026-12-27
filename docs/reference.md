@@ -2615,6 +2615,33 @@ its errors go to the agent).
 `models=` replaces the whole list, in order; a bare model id works when only
 one provider serves it.
 
+**Non-streaming timeout.** In **Routing groups → Edit → Advanced**, set
+the seconds a candidate has to finish a non-streamed reply. Headers and
+partial text do not extend the wait. If a safe request is still held,
+magpie cancels the attempt and tries the next candidate in routing order.
+The timed-out model can rest on that key or account. A lone candidate
+keeps its usual wait. The last candidate in a walk gets the remaining
+group time. *Slow to start* (`firstToken`) continues to time streams only.
+
+For a client that waits **150 seconds**, start with **50 seconds**. One
+stalled attempt leaves about 100 seconds for the rest of the request,
+less queueing and other overhead. Allow more time for models that normally
+take longer to finish. The gateway cannot infer a client's private timeout.
+
+To change only this setting on an existing `group/general`, send the
+following body to `POST /v1/magpie/admin/routing-groups/update` using
+a management key.
+
+```json
+{"id":"general","nonStreamTimeout":50}
+```
+
+Read it back with `GET /v1/magpie/admin/routing-groups/general`. The range
+is 0–540 whole seconds. Send `{"id":"general","nonStreamTimeout":0}` to
+clear the override. Zero or an unset field inherits the nearest enclosing
+group's positive value, otherwise this limit is off. See the
+[retry conditions and timeout records](subsystems/gateway-routing.md#non-streaming-group-replies).
+
 `context=` sets the window the group advertises and `compact=` sets where
 Codex and Claude Code compact on it. [Context window and compaction in a
 routing group](#context-window-and-compaction-in-a-routing-group) gives
@@ -5843,6 +5870,11 @@ to the caller's trace. Attempt spans carry token usage; the parent does not
 duplicate it. Attempt timings include any wait for a concurrency slot, while
 routing and retry delays remain visible as gaps inside the parent span.
 Tool execution inside the caller is outside the gateway's trace.
+
+For [non-streaming group deadlines](subsystems/gateway-routing.md#non-streaming-group-replies),
+attempt spans and metrics keep `error.type=504`. `magpie.timeout.reason` is
+`nonstream_timeout` for one candidate or `group_budget` for the whole walk.
+No vendor error text is included in that attribute.
 
 Generation spans include `gen_ai.agent.name` with the recorded agent ID when
 it identifies a registered built-in or plugin agent or workflow (#9085).

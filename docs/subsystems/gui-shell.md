@@ -2372,6 +2372,13 @@ The window opened with `view=groups&newgroup=<model>` (`mainView` keeps
 header's row has no room for it (at 860px it pushed the logo out,
 `brand.test.cjs`), so there app.css hides it, `markNav` lights Routing's
 tab for both pages, and Routing's head shows `#rtToGroups` instead.
+
+The editor's Advanced fold stores `nonStreamTimeout` in seconds on the
+group. Its draft, save, card and version history keep it independent of
+`firstToken`. The [routing reference](gateway-routing.md#non-streaming-group-replies)
+describes the deadline and the two timeout reasons shown on the route.
+`group-first-token.test.cjs` covers editing both fields together.
+
 The groups page leads back up as a Mac app's back button does
 (unscientific9 on Discord): its toolbar starts with `‹ Routing`
 (`.rt-gback`, `groupsBack`), which shows Routing and gives the request's
