@@ -439,7 +439,7 @@ type Weighed struct {
 	// UseFirst: its provider is set to be used first, which Smart puts
 	// ahead of the other providers' (provider.Provider.UseFirst)
 	UseFirst bool `json:"useFirst,omitempty"`
-	// RecentSlow records the Smart tie break for a budgeted group.
+	// RecentSlow records the recent pace signal for a budgeted group.
 	RecentSlow bool `json:"recentSlow,omitempty"`
 	// Window: left out as the request is longer than this, its model's
 	// context window (roomy), unless every one with room is out of its

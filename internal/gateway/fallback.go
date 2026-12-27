@@ -1228,7 +1228,7 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 		if routing == provider.Manual {
 			routing = "" // the member picked, its keys or accounts weighed smartly
 		}
-		if pl.adaptive && depth == 0 && g.Routing == "" && len(heads) > 1 {
+		if pl.adaptive && depth == 0 && len(heads) > 1 {
 			now := time.Now()
 			for i, c := range heads {
 				heads[i].recentSlow = recentlySlow(c, now)

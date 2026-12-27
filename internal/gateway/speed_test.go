@@ -17,6 +17,14 @@ import (
 )
 
 func TestSmartBudgetedGroupMisses(t *testing.T) {
+	for _, routing := range []string{"", provider.FreeExpiring, provider.Fastest} {
+		t.Run("routing="+routing, func(t *testing.T) {
+			budgetedGroupMisses(t, routing)
+		})
+	}
+}
+
+func budgetedGroupMisses(t *testing.T, routing string) {
 	fresh(t)
 	forgetSpeeds()
 	t.Cleanup(forgetSpeeds)
@@ -34,7 +42,7 @@ func TestSmartBudgetedGroupMisses(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		io.WriteString(w, nonStreamOK)
 	}))
-	g := provider.Group{Name: "general", Members: []string{"a/m", "b/m"}, NonStreamTimeout: 1, Affinity: provider.AffinityOff}
+	g := provider.Group{Routing: routing, Name: "general", Members: []string{"a/m", "b/m"}, NonStreamTimeout: 1, Affinity: provider.AffinityOff}
 	if err := provider.SaveGroup(g); err != nil {
 		t.Fatal(err)
 	}
@@ -72,13 +80,21 @@ func TestSmartBudgetedGroupMisses(t *testing.T) {
 }
 
 func TestSmartBudgetedGroupKeepsSession(t *testing.T) {
+	for _, routing := range []string{"", provider.FreeExpiring, provider.Fastest} {
+		t.Run("routing="+routing, func(t *testing.T) {
+			budgetedGroupKeepsSession(t, routing)
+		})
+	}
+}
+
+func budgetedGroupKeepsSession(t *testing.T, routing string) {
 	fresh(t)
 	forgetSpeeds()
 	t.Cleanup(forgetSpeeds)
 	a, b := &countedOK{}, &countedOK{}
 	serveOn(t, "a", "ka", []string{"m"}, a)
 	serveOn(t, "b", "kb", []string{"m"}, b)
-	g := provider.Group{Name: "general", Members: []string{"a/m", "b/m"}, Affinity: provider.AffinitySession}
+	g := provider.Group{Routing: routing, Name: "general", Members: []string{"a/m", "b/m"}, Affinity: provider.AffinitySession}
 	if err := provider.SaveGroup(g); err != nil {
 		t.Fatal(err)
 	}

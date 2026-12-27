@@ -4606,7 +4606,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	var group *GroupRef
 	deadline := requestEnd(r.Context())
 	budgeted := !deadline.IsZero() && isAgentTurn(r)
-	adaptive := budgeted && isGroup && g.Routing == "" && g.First == "" && hit == nil && r.Header.Get(AccountHeader) == ""
+	adaptive := budgeted && isGroup && g.First == "" && hit == nil && r.Header.Get(AccountHeader) == "" &&
+		(g.Routing == "" || g.Routing == provider.FreeExpiring || g.Routing == provider.Fastest)
 	// a conversation's affinity is to one model: another's cache is its
 	// own, and an agent's side requests (a title, a summary) to a smaller
 	// model leave the conversation where it is
