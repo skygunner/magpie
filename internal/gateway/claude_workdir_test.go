@@ -518,7 +518,7 @@ func TestClaudeCodeEnvironmentInAUserTurnIsTheCallers(t *testing.T) {
 			}
 			if c.note != "" {
 				said, _ := json.Marshal(c.note)
-				note := strings.TrimPrefix(strings.Trim(string(said), `"`), `\n\n`)
+				note := string(said[1 : len(said)-1]) // drop only the JSON quotes
 				if strings.Count(told, note) != 2 {
 					t.Fatalf("not told in both runs that the caller's environment is the tools': %s", told)
 				}
