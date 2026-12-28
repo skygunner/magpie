@@ -7814,3 +7814,18 @@ go test -tags nogui ./internal/provider -run 'TestGroup|TestCodexCreditsSwitch|T
 
 The gateway's `TestMain` gives the package a home of its own, so these tests
 never read real providers or accounts.
+
+## Client request budget
+
+An HTTP client may send `X-Magpie-Timeout-Ms` once with the remaining
+milliseconds of this call. [`takeRequestBudget`](../../internal/gateway/request_budget.go)
+consumes the header at entry, before header logging or forwarding. Only
+a positive base-ten integer that fits a Go duration is used. Empty, signed,
+duplicate, comma-separated, zero and overflowing values are ignored. The
+hint grants no access. A WebSocket handshake does not set a turn budget.
+
+The deadline includes upload, queueing, routing, pauses, all attempts and
+the answer. It can only shorten an existing deadline. `X-Magpie-Wait`
+still limits retry pauses. An exhausted request stops work without a
+model rest. Before commitment the gateway returns 504. After commitment
+it does not replace the response. The request_budget reason distinguishes this deadline from a disconnect.

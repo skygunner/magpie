@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 	"time"
@@ -28,15 +29,23 @@ import (
 func retryCapped(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c := &retryCapWriter{ResponseWriter: w, proto: protoOfPath(r.URL.Path)}
+		if !requestEnd(r.Context()).IsZero() {
+			c.budget = r.Context()
+		}
 		next.ServeHTTP(c, r)
+		if c.expired() {
+			w.Header().Del("Content-Length")
+			writeError(w, c.proto, http.StatusGatewayTimeout, errRequestBudget.Error())
+		}
 		c.endFar()
 	})
 }
 
 type retryCapWriter struct {
 	http.ResponseWriter
-	wrote bool
-	proto provider.Protocol
+	budget context.Context
+	wrote  bool
+	proto  provider.Protocol
 	// a far 429 being held: its status, wait and body so far
 	far     bool
 	farCode int
@@ -45,8 +54,17 @@ type retryCapWriter struct {
 	body    []byte
 }
 
+// A canceled upstream may still return a transport error, even with
+// errors=pass. Only replace a reply that hasn't reached the client.
+func (c *retryCapWriter) expired() bool {
+	return !c.wrote && c.budget != nil && context.Cause(c.budget) == errRequestBudget
+}
+
 func (c *retryCapWriter) WriteHeader(code int) {
 	if !c.wrote {
+		if c.expired() {
+			return
+		}
 		c.wrote = true
 		if code >= 400 {
 			now := time.Now()
@@ -63,6 +81,9 @@ func (c *retryCapWriter) WriteHeader(code int) {
 
 func (c *retryCapWriter) Write(b []byte) (int, error) {
 	if !c.wrote {
+		if c.expired() {
+			return 0, errRequestBudget
+		}
 		c.wrote = true // an implicit 200
 	}
 	if c.far {
@@ -96,9 +117,10 @@ func (c *retryCapWriter) endFar() {
 }
 
 func (c *retryCapWriter) Flush() {
-	if c.far {
+	if c.far || c.expired() {
 		return // written whole once the handler returns
 	}
+	c.wrote = true
 	_ = http.NewResponseController(c.ResponseWriter).Flush()
 }
 

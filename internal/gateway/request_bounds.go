@@ -140,12 +140,21 @@ type idleBody struct {
 	io.ReadCloser
 	controller *http.ResponseController
 	idle       time.Duration
+	end        time.Time
+}
+
+func (b *idleBody) renew() error {
+	until := time.Now().Add(b.idle)
+	if !b.end.IsZero() {
+		until = minTime(until, b.end)
+	}
+	return b.controller.SetReadDeadline(until)
 }
 
 func (b *idleBody) Read(p []byte) (int, error) {
 	n, err := b.ReadCloser.Read(p)
 	if n > 0 {
-		if e := b.controller.SetReadDeadline(time.Now().Add(b.idle)); e != nil && !errors.Is(e, http.ErrNotSupported) {
+		if e := b.renew(); e != nil && !errors.Is(e, http.ErrNotSupported) {
 			return n, e
 		}
 	}
@@ -253,13 +262,18 @@ func readBoundedRequestBody(w http.ResponseWriter, r *http.Request, limits reque
 	if r.ContentLength > limits.body {
 		return reject(http.StatusRequestEntityTooLarge, overLimit(limits.body))
 	}
-	if err := controller.SetReadDeadline(time.Now().Add(limits.readTimeout)); err != nil && !errors.Is(err, http.ErrNotSupported) {
+	reader := &idleBody{r.Body, controller, limits.readTimeout, requestEnd(r.Context())}
+	if err := reader.renew(); err != nil && !errors.Is(err, http.ErrNotSupported) {
 		return reject(http.StatusInternalServerError, errors.New("could not set request body deadline"))
 	}
 	defer controller.SetReadDeadline(time.Time{})
 	readFailure := func(err error) ([]byte, int, error) {
 		var timeout net.Error
 		if errors.As(err, &timeout) && timeout.Timeout() {
+			// The socket can time out before the context timer runs.
+			if !reader.end.IsZero() && !time.Now().Before(reader.end) {
+				return reject(http.StatusGatewayTimeout, errRequestBudget)
+			}
 			return reject(http.StatusRequestTimeout, errors.New("request body read timed out"+bodyStalledSaid(r, limits.readTimeout)))
 		}
 		return reject(http.StatusBadRequest, err)
@@ -270,7 +284,7 @@ func readBoundedRequestBody(w http.ResponseWriter, r *http.Request, limits reque
 		declared = -1
 	}
 	original := r.Body
-	r.Body = &idleBody{original, controller, limits.readTimeout}
+	r.Body = reader
 	defer func() { r.Body = original }()
 	rd, err := decodedBody(r)
 	if errors.Is(err, errBodyEncoding) {

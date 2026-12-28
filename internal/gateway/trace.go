@@ -636,6 +636,7 @@ type Weighed struct {
 
 // Try is one candidate trying the request.
 type Try struct {
+	Phase  string `json:"phase,omitempty"`
 	ID     string `json:"id"`
 	Model  string `json:"model,omitempty"`  // the model it was asked for: a group's members may share a provider's keys
 	Effort string `json:"effort,omitempty"` // the reasoning it was sent at, fitted to its model's levels; "" for none

@@ -5379,6 +5379,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		// Codex's own sign-in waited for first, with Codex kept alive
 		kept = k
 	}
+	deadline := requestEnd(r.Context())
+	if !deadline.IsZero() && (kept.clientEnd.IsZero() || deadline.Before(kept.clientEnd)) {
+		kept.clientEnd = deadline
+	}
 	var sentMs int64 // ms from the request to its answering try going to the vendor
 	// of it, magpie's own, the tries that failed first and the wait for a
 	// slot (usage.Record.Own, Retried, Queued: #1532)
@@ -5584,6 +5588,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		}
 	}()
 	for i := 0; i < len(cands); i++ {
+		if r.Context().Err() != nil {
+			call.Status, call.Error = canceled(r.Context())
+			break
+		}
 		if failedRow != nil {
 			failedRow()
 			failedRow = nil
@@ -6965,6 +6973,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					// the slot is the vendor's until the reply is read to
 					// its end or the agent has gone: attempt returns then
 					defer release()
+					if ctx.Err() != nil {
+						return
+					}
 					defer hw.watch()()
 					defer notePhase(ctx, "upstream")()
 					hw.onceKept(func() {
@@ -7019,7 +7030,12 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			logged()
 			break
 		}
-		hw.settle()
+		if !hw.passing && context.Cause(r.Context()) == errRequestBudget {
+			hw.held.Reset()
+			hw.arrivalError, hw.status = nil, 0
+		} else {
+			hw.settle()
+		}
 		if hw.code() > 0 && hw.code() < 400 && !hw.refused {
 			heardReasoning(r, agent, call.Kind, from, &c, call.To, call.Usage, hw.saidHeader(reasoningIncludedHeader))
 		}
@@ -7204,10 +7220,16 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			sentMs = min(sentMs, call.TTFT)
 			ownMs, retriedMs, queuedMs = splitSent(sentMs, start, firstBegan, began, asked.Load(), queued, try.Net)
 		}
-		if r.Context().Err() != nil && !hw.ended {
+		if r.Context().Err() != nil && (!hw.ended || context.Cause(r.Context()) == errRequestBudget) {
 			// the agent went away: nobody failed, and nobody else is asked
 			call.Status, call.Error = canceled(r.Context())
 			try.Status, try.Error, try.Fail = call.Status, call.Error, failCanceled
+			if call.Status == http.StatusGatewayTimeout {
+				try.Fail, call.Usage.ErrType = failRequestBudget, failRequestBudget
+				if asked.Load() == 0 {
+					try.Phase = "admission"
+				}
+			}
 			watched.attempt(call, try, c.p.ID, sent, hw, capture)
 			s.trace.update(tr, func(t *Route) { t.Tries[len(t.Tries)-1] = try })
 			break
@@ -8948,6 +8970,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	}
 	if len(skipped) > 0 {
 		call.Fallback = strings.Join(skipped, "; ")
+	}
+	if call.Status == http.StatusGatewayTimeout && context.Cause(r.Context()) == errRequestBudget {
+		call.Usage.ErrType = failRequestBudget
 	}
 	call.Millis = time.Since(start).Milliseconds()
 	if !ended.IsZero() {
