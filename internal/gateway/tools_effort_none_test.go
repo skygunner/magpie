@@ -96,6 +96,88 @@ func codexToolsAt(model, effort string) string {
 	return strings.Replace(fmt.Sprintf(codexToolsBody, model), `"effort":"high"`, `"effort":"`+effort+`"`, 1)
 }
 
+const chatToolConflict = `{"error":{"type":"invalid_request_error","message":"On this model, function tools conflict with the %s 'reasoning_effort' in Chat Completions. To disable reasoning in Chat, set 'reasoning_effort' to 'none'. For reasoning across tool turns, check whether /v1/responses supports your model and settings."}}`
+
+// Chat refuses this combination, not the whole model. Keep the tools and
+// effort on Responses, and let the very next ordinary turn use Chat.
+func TestChatToolConflictResponses(t *testing.T) {
+	for _, tc := range []struct{ name, path, body, effort string }{
+		{"requested", "/v1/chat/completions", chatToolsBody, "requested"},
+		{"default", "/v1/chat/completions", strings.Replace(chatToolsBody, `"reasoning_effort":"high",`, "", 1), "default"},
+		{"translated", "/v1/messages", `{"model":"%s","stream":true,"max_tokens":512,"tools":[{"name":"shell","input_schema":{"type":"object","properties":{}}}],"messages":[{"role":"user","content":"hi"}]}`, "default"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fresh(t)
+			up := &gptBedrock{responses: true, refusal: func(string) string { return fmt.Sprintf(chatToolConflict, tc.effort) }}
+			srv := httptest.NewServer(up)
+			t.Cleanup(srv.Close)
+			base := srv.URL + "/openai/v1"
+			if err := provider.Save(provider.Provider{ID: "relay", Name: "Relay", Key: "k", Chat: base, Responses: base, Models: []string{"gpt-6-luna"}}); err != nil {
+				t.Fatal(err)
+			}
+			s := New()
+			body := fmt.Sprintf(tc.body, "relay/gpt-6-luna")
+			code, reply := postTo(t, s, tc.path, body)
+			if code != 200 || !strings.Contains(reply, "from responses") {
+				t.Fatalf("%d: %s", code, reply)
+			}
+			got := up.last()
+			tools, _ := got.body["tools"].([]any)
+			var tool map[string]any
+			if len(tools) == 1 {
+				tool, _ = tools[0].(map[string]any)
+			}
+			if got.path != "/openai/v1/responses" || tool["name"] != "shell" {
+				t.Fatalf("want Responses with shell, got %+v", got)
+			}
+			if effort, _ := got.body["reasoning"].(map[string]any); tc.effort == "requested" && effort["effort"] != "high" {
+				t.Fatalf("lost effort: %v", got.body["reasoning"])
+			}
+			code, reply = postTo(t, s, "/v1/chat/completions", `{"model":"relay/gpt-6-luna","stream":true,"messages":[{"role":"user","content":"hi"}]}`)
+			if code != 200 || !strings.Contains(reply, "from chat") {
+				t.Fatalf("plain chat: %d: %s", code, reply)
+			}
+			up.mu.Lock()
+			defer up.mu.Unlock()
+			if len(up.calls) != 3 || up.calls[0].path != "/openai/v1/chat/completions" {
+				t.Fatalf("unexpected attempts: %+v", up.calls)
+			}
+		})
+	}
+}
+
+func TestChatToolConflictLimits(t *testing.T) {
+	for _, tc := range []struct {
+		name, refusal string
+		responses     bool
+		calls         int
+	}{
+
+		{"other 400", `{"error":{"message":"Invalid reasoning_effort for this model in Chat Completions"}}`, true, 1},
+		{"Responses refused too", fmt.Sprintf(chatToolConflict, "requested"), true, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fresh(t)
+			up := &gptBedrock{refusal: func(string) string { return tc.refusal }}
+			srv := httptest.NewServer(up)
+			t.Cleanup(srv.Close)
+			p := provider.Provider{ID: "relay", Name: "Relay", Key: "k", Chat: srv.URL + "/openai/v1", Models: []string{"gpt-6-luna"}}
+			if tc.responses {
+				p.Responses = p.Chat
+			}
+			if err := provider.Save(p); err != nil {
+				t.Fatal(err)
+			}
+			code, reply := postTo(t, New(), "/v1/chat/completions", fmt.Sprintf(chatToolsBody, "relay/gpt-6-luna"))
+			up.mu.Lock()
+			defer up.mu.Unlock()
+			if code < 400 || len(up.calls) != tc.calls || tc.calls == 2 && up.calls[1].path != "/openai/v1/responses" {
+				t.Fatalf("%d: %s, calls: %+v", code, reply, up.calls)
+			}
+		})
+	}
+}
+
 // A relay with a Chat URL alone that refuses tools with reasoning (#176)
 // and refuses none too (#2670, JJ-Lin): the first request asks none once,
 // and isn't asked again at the model's lowest level, refused the same;

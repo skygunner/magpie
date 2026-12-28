@@ -9196,6 +9196,9 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 			return status, msg
 		}
 	}
+	if hasTools(body) && bodyEffort(from, body) != "none" && s.useToolResponses(p, model) {
+		p = p.WithModelAPIs(map[string]provider.Protocol{model: provider.Responses})
+	}
 	// a backend that only streams gets a non-streaming request translated
 	// (the provider is always streamed on that path) rather than relayed,
 	// except a plugin's on Responses, which is relayed streamed and given
@@ -9391,6 +9394,9 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 		status, msg, done := s.passthrough(w, r, p, from, model, body, &call.Usage)
 		if done {
 			return status, msg
+		}
+		if from == provider.Chat && hasTools(body) && bodyEffort(from, body) != "none" && s.useToolResponses(p, model) {
+			p = p.WithModelAPIs(map[string]provider.Protocol{model: provider.Responses})
 		}
 		// the model isn't served on the client's own API: speak another;
 		// or it turned the custom tools away just now: speak it translated,
@@ -11535,6 +11541,11 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 		res.Body.Close()
 		res.Body = io.NopCloser(bytes.NewReader(b))
+		if hasTools(body) && catalog.ToolsConflict(b) && slices.Contains(s.usable(p, model), provider.Responses) {
+			s.markUnfit(p.ID, toolConflictKey(model), proto)
+			u.RequestID = ""
+			return res.StatusCode, explained(p, model, res, b), false
+		}
 		if toolsRefuseEffort(b) && !s.servesElsewhere(p, model, proto) && !s.turnedAway(p, model, "none", proto) {
 			off, err := s.forward(r.Context(), p, proto, model, path, p.Prepare(withBodyEffort(proto, body, "none")), r.Header)
 			if err != nil {
@@ -13429,6 +13440,12 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 		// cache, not because the model needs it: a model the vendor doesn't
 		// serve on it (404) is asked on Chat, as before #1578
 		cacheOnly := to == provider.Responses && res.StatusCode == http.StatusNotFound && p.ResponsesTellsCache()
+		if to == provider.Chat && res.StatusCode == 400 && len(req.Tools) > 0 && req.Effort != "none" && catalog.ToolsConflict(b) && slices.Contains(s.usable(p, model), provider.Responses) {
+			s.markUnfit(p.ID, toolConflictKey(model), to)
+			to = provider.Responses
+			p = p.WithModelAPIs(map[string]provider.Protocol{model: to})
+			continue
+		}
 		if cacheOnly || wrongEndpoint(res.StatusCode, b) {
 			s.markUnfit(p.ID, model, to)
 		} else if s.noChannelElsewhere(p, model, to, res.StatusCode, b) {
@@ -16857,4 +16874,10 @@ func splitSent(sent int64, start, firstBegan, began time.Time, asked, queued int
 		own = 1
 	}
 	return own, retried, waited
+}
+
+// Keep a refusal of tools with reasoning separate from a missing Chat endpoint.
+func toolConflictKey(model string) string { return "tools-with-effort\x00" + model }
+func (s *Server) useToolResponses(p provider.Provider, model string) bool {
+	return !s.fits(p.ID, toolConflictKey(model), provider.Chat) && slices.Contains(s.usable(p, model), provider.Responses)
 }
