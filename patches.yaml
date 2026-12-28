@@ -418,6 +418,7 @@ patches:
   - scripts/production_gate.py
   - scripts/test_production_gate.py
   - scripts/forkctl.py
+  - scripts/check_contributions.py
   - scripts/test_forkctl.py
   - scripts/watch_magpie.py
   - scripts/review-nightly.sh
@@ -518,3 +519,65 @@ patches:
   - internal/plugin/
   tests: []
   commits: []
+
+contributions:
+- issue: 3788
+  comment: 8131549974
+  ids:
+  - whole-reply
+  branch: fix/3788-whole-reply-timeout
+  commits:
+  - 05849030c8be36fdc98d498664c73487e70c5c1b
+  - b29694ba08d905988d762b69262397832b8236df
+  - c157184bc372f08dd3c379abe3c1a815c8beedfa
+  verify: 整答超时、取消、提交边界、OTLP和编辑器
+- issue: 10079
+  comment: 8131550358
+  ids:
+  - usage-route
+  branch: fix/usage-retry-outcomes
+  commits:
+  - 2360847d9d9d913eec57b90a60085f3ebd8b56c6
+  - b854c2542ea52d4184372ba777d50f74616a86b7
+  verify: 首提交核对中英文双速度断言，后续重试展示单独验证
+- issue: 11734
+  comment: 0
+  ids:
+  - deadline
+  branch: fix/client-request-deadline
+  commits:
+  - 5240c719a9479e76658020f87a05701baebb5ae5
+  verify: 上传、排队、重试共享预算，剥离头且不延长父截止时间
+- issue: 11735
+  comment: 0
+  ids:
+  - peer-handoff
+  branch: fix/timeout-provider-tie
+  commits:
+  - 5e27516a6c0edb2724d296f696a3d7d08a68bb1e
+  verify: Smart同级换供应商，手动顺序与已提交流不变
+- issue: 9639
+  comment: 8136669727
+  ids:
+  - recent-slow
+  - nested-pace
+  branch: fix/scoped-slow-ties
+  commits:
+  - 966154d9f9538ccd1048b4bdc5b016e43ddc3009
+  verify: 三策略优先级、路径隔离、恢复及启用条件
+- issue: 2670
+  comment: 8136668862
+  ids:
+  - chat-tool
+  branch: fix/isolate-tools-conflict
+  commits:
+  - 0e6e839f31e4ef376d8936936184cdc9bcb9557c
+  verify: 工具冲突后普通Chat不改道，保留仅Chat回退
+- issue: 3948
+  comment: 8136669302
+  ids:
+  - reply-diagnostics
+  branch: fix/protocol-reply-evidence
+  commits:
+  - 8d67887306f7576eba0ca5f1dd546b39935581e7
+  verify: 畸形200记协议错误，保留响应，截断和流式不误判
