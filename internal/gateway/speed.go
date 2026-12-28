@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/routes"
 	"github.com/yetone/magpie/internal/usage"
 )
@@ -44,6 +45,9 @@ type speedRec struct {
 	// the agent sent it, went up in a second.
 	size, up, upW float64
 	upAt          time.Time
+	// Repeated slow replies can lose a Smart tie for at most one half-life.
+	slow   float64
+	slowAt time.Time
 }
 
 var speeds = struct {
@@ -85,25 +89,83 @@ func noteSpeed(c *candidate, ttft int64, tokens int, w int64, now time.Time) {
 		r.tps, r.tpsW = fold(r.tps, r.tpsW, now.Sub(r.tpsAt), float64(tokens)*1000/float64(w))
 		r.tpsAt = now
 	}
+	storeSpeed(id, r, now)
+}
+
+// Called with speeds locked. A whole reply has no TTFT sample.
+func storeSpeed(id string, r speedRec, now time.Time) {
 	if _, had := speeds.m[id]; !had && len(speeds.m) >= speedMost {
 		for k, o := range speeds.m {
-			if now.Sub(o.at) > speedStale {
+			if now.Sub(o.at) > speedStale && now.Sub(o.slowAt) > speedHalfLife {
 				delete(speeds.m, k)
 			}
+		}
+		if len(speeds.m) >= speedMost {
+			return
 		}
 	}
 	speeds.m[id] = r
 }
 
+func paceRouting(routing string) bool {
+	return routing == "" || routing == provider.FreeExpiring || routing == provider.Fastest
+}
+
+// A single miss cannot move a member. A prompt answer removes a miss.
+// The cap and decay restore the listed order even without another sample.
+func noteMemberPace(c *candidate, slow bool, now time.Time) {
+	if c.off || c.p.NoFailRest() {
+		return
+	}
+	id := c.paceScope + c.restID()
+	speeds.Lock()
+	defer speeds.Unlock()
+	r := speeds.m[id]
+	if !slow && r.slow == 0 {
+		return
+	}
+	if c.rerouted.After(r.slowAt) || now.Sub(r.slowAt) >= speedHalfLife {
+		r.slow = 0
+	}
+	r.slow = decayed(r.slow, now.Sub(r.slowAt))
+	if slow {
+		r.slow = min(3, r.slow+1)
+	} else {
+		r.slow = max(0, r.slow-1)
+	}
+	r.slowAt = now
+	storeSpeed(id, r, now)
+}
+
+func recentlySlow(c *candidate, now time.Time) bool {
+	speeds.Lock()
+	r := speeds.m[c.paceScope+c.restID()]
+	speeds.Unlock()
+	return r.slow > 1.5 && !c.p.NoFailRest() && !c.rerouted.After(r.slowAt) && decayed(r.slow, now.Sub(r.slowAt)) > 1.5
+}
+
 // noteTrySpeed is noteSpeed of a try that answered, its pace as
-// usage.DecodeOf counts it for the Requests and Usage pages.
-func noteTrySpeed(c *candidate, t Try, out, reasoning int, now time.Time) {
+// usage.DecodeOf counts it for the Requests and Usage pages. It reports
+// a slow start or sustained slow generation, excluding admission and upload.
+func noteTrySpeed(c *candidate, t Try, out, reasoning int, now time.Time) bool {
 	tokens, w := 0, int64(0)
 	if !t.ReasoningHidden || t.FirstText > 0 || t.FirstReasoning > 0 {
 		tokens, w = usage.DecodeOf(out, reasoning, t.Millis, t.TTFT, t.FirstText, t.Flow, t.FirstReasoning)
 	}
 	noteSpeed(c, t.TTFT, tokens, w, now)
 	noteUpload(c, t, now)
+	before := t.Queued
+	if t.Net != nil {
+		before += int64(t.Net.Own + t.Net.Send)
+	}
+	// Count sub-10 token/s only over a sustained interval. A long
+	// answer at an ordinary pace need not be slow.
+	if t.TTFT == 0 {
+		// A whole reply has only elapsed time and, sometimes, token count.
+		w = t.Millis - before
+		return w >= 30000 && float64(out)*1000 < 10*float64(w)
+	}
+	return t.TTFT-before >= 10000 || w >= 10000 && float64(tokens)*1000 < 10*float64(w)
 }
 
 // noteUpload records how fast the request of a try of c's that noteSpeed

@@ -79,6 +79,31 @@ func TestSmart(t *testing.T) {
 	}
 }
 
+func TestSmartBreaksOnlyRecentTies(t *testing.T) {
+	now := time.Date(2026, 12, 27, 0, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name          string
+		first, second Seat
+		want          int
+	}{
+		{"equal", Seat{}, Seat{}, 1},
+		{"also slow", Seat{}, Seat{RecentSlow: true}, 0},
+		{"lead", Seat{Lead: true}, Seat{}, 0},
+		{"learn", Seat{Learns: true}, Seat{}, 0},
+		{"renewal", Seat{Soon: []time.Time{now}}, Seat{Soon: []time.Time{now.Add(time.Hour)}}, 0},
+		{"expiry", Seat{Lapse: now}, Seat{}, 0},
+		{"wallet", Seat{LeftIn: "x", Left: 50}, Seat{LeftIn: "x", Left: 1}, 0},
+		{"low", Seat{}, Seat{Used: 92}, 0},
+		{"spent", Seat{}, Seat{Used: 100}, 0},
+	} {
+		tc.first.RecentSlow = true
+		order := Apply(Smart, "p", []Seat{tc.first, tc.second})
+		if len(order) != 2 || order[0] != tc.want {
+			t.Errorf("%s: order %v, want %d first", tc.name, order, tc.want)
+		}
+	}
+}
+
 // Smart passes over a biggest window that can't be used up before it
 // renews any more (Seat.Unreached) and ranks the seat by the next: an
 // Agent Plan whose month renews in 15 days, its week tomorrow, goes before

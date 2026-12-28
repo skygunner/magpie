@@ -95,6 +95,13 @@ func kinds(seats []Seat) (fast, unmeasured, resting, spent []int) {
 			unmeasured = append(unmeasured, i)
 		}
 	}
+	// Order here so Probing and Fastest agree on which untimed member
+	// normally leads and which others still need a turn.
+	if slices.ContainsFunc(unmeasured, func(i int) bool { return seats[i].RecentSlow }) {
+		sort.SliceStable(unmeasured, func(i, j int) bool {
+			return !seats[unmeasured[i]].RecentSlow && seats[unmeasured[j]].RecentSlow
+		})
+	}
 	return
 }
 
@@ -187,6 +194,9 @@ var Fastest = Strategy{BySpeed: true, Order: func(pool string, seats []Seat) []i
 	sort.SliceStable(fast, func(a, b int) bool {
 		if band[fast[a]] != band[fast[b]] {
 			return band[fast[a]] < band[fast[b]]
+		}
+		if seats[fast[a]].RecentSlow != seats[fast[b]].RecentSlow {
+			return !seats[fast[a]].RecentSlow
 		}
 		return fast[a] < fast[b]
 	})

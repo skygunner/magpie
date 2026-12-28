@@ -4688,7 +4688,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	leadScope := scope // where the lead of a subagent is kept
 	if isGroup {
 		// a routing group: every member's keys or accounts weighed together
-		cands, pl = planGroupFor(g, ms, from, planned{size: len(body)})
+		pace := g.FirstToken > 0 && isAgentTurn(r) && g.First == "" && r.Header.Get(AccountHeader) == "" && hit == nil && (g.Routing == provider.Ordered || paceRouting(g.Routing))
+		cands, pl = planGroupFor(g, ms, from, planned{size: len(body), adaptive: pace, nestedPace: pace})
 		group = groupRef(g, ms)
 		group.Paused, group.RuleOnly = paused, reserved
 		scope, mode, rotate = provider.GroupPrefix+g.ID, g.Affinity, routingOf(g.Routing) == provider.Rotate
@@ -7226,6 +7227,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			break
 		}
 		if hw.slow {
+			if c.learnPace && !hw.budgeted && r.Context().Err() == nil {
+				noteMemberPace(&c, true, time.Now())
+			}
 			// no first content in the group's FirstToken, and nothing of
 			// it sent: the next member is asked, and this one doesn't
 			// rest the first time, a long prompt being slow to start
@@ -8872,7 +8876,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				s.thoughtAnswered(&c)
 			}
 			// how fast it answered, for Speed first (speed.go)
-			noteTrySpeed(&c, try, call.Usage.Output, call.Usage.Reasoning, ended)
+			slowReply := noteTrySpeed(&c, try, call.Usage.Output, call.Usage.Reasoning, ended)
 			// a compaction a rule sent to a model of its own leaves the
 			// conversation, and the turn's size, where they were
 			if !sentAway {
@@ -8888,6 +8892,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 			// the trigger was kept, so whoever answered sealed it: a
 			// fallback whose own native compaction is off too, whose seal
 			// only it can read (#2271)
+			if c.learnPace && call.Status >= 200 && call.Status < 300 && call.Error == "" && r.Context().Err() == nil {
+				noteMemberPace(&c, slowReply, ended)
+			}
 			sealedBy = &c
 			if !sentAway {
 				if hit != nil {

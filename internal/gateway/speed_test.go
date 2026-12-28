@@ -15,10 +15,50 @@ import (
 	"github.com/yetone/magpie/internal/routes"
 )
 
-// Speed lately is a decayed average: a sample counts half after
-// speedHalfLife against those since, and a seat not measured for
-// speedStale counts as not measured at all, so Speed first gives it a
-// probe's turn instead of holding an old number against it.
+func TestSmartPaceSignals(t *testing.T) {
+	forgetSpeeds()
+	t.Cleanup(forgetSpeeds)
+	c := candidate{rest: "a", model: "m"}
+	now := time.Date(2026, 12, 27, 0, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name string
+		try  Try
+		out  int
+		slow bool
+	}{
+		{"slow start", Try{TTFT: 12000, Millis: 12500}, 20, true},
+		{"queue and send", Try{Queued: 8000, Net: &TryNet{Send: 3600}, TTFT: 12000, Millis: 12500}, 20, false},
+		{"sustained trickle", Try{TTFT: 500, Millis: 15500, Flow: 14000}, 60, true},
+		{"brief gap", Try{TTFT: 500, Millis: 1400}, 1, false},
+		{"long answer", Try{TTFT: 500, Millis: 40500, Flow: 37000}, 1200, false},
+		{"slow whole reply", Try{Millis: 40000}, 80, true},
+		{"large whole reply", Try{Millis: 40000}, 1200, false},
+	} {
+		if got := noteTrySpeed(&c, tc.try, tc.out, 0, now); got != tc.slow {
+			t.Errorf("%s: slow = %t", tc.name, got)
+		}
+	}
+	noteMemberPace(&c, true, now)
+	if recentlySlow(&c, now) {
+		t.Fatal("one observation reordered a group")
+	}
+	for range 10 {
+		noteMemberPace(&c, true, now)
+	}
+	if !recentlySlow(&c, now) || recentlySlow(&c, now.Add(speedHalfLife)) ||
+		recentlySlow(&candidate{rest: "a", model: "other"}, now) {
+		t.Fatal("preference failed to decay or crossed models")
+	}
+	c.rerouted = now.Add(time.Second)
+	if recentlySlow(&c, now.Add(time.Second)) {
+		t.Fatal("preference survived an explicit reorder")
+	}
+	c.rerouted, c.p.RestCap = time.Time{}, provider.RestCapOff
+	if recentlySlow(&c, now) {
+		t.Fatal("preference ignored opt-out")
+	}
+}
+
 func TestSpeedLatelyDecaysAndGoesStale(t *testing.T) {
 	forgetSpeeds()
 	t.Cleanup(forgetSpeeds)
