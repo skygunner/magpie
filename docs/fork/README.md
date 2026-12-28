@@ -77,3 +77,13 @@ git ls-remote --refs origin refs/heads/integration/nightly refs/heads/production
 在 `integration/nightly` 上将 `scripts/review-nightly.sh` 安装到 `~/.local/libexec/magpie-review-nightly`。定时器从仓库外调用已审查的副本，唯一位置参数为 `~/Projects/magpie`。更新启动脚本后同步安装。当前目录在其他分支或有改动时，脚本临时检出本地集成提交，检查结束后收回。不会切换用户分支或暂存用户文件。
 
 工作站用户定时器 `magpie-upstream-review.timer` 生成 `~/.local/state/magpie-rounds/upstream.md`。扫描上游主线、最新数字标签、最近更新的最多 300 条 Issue/PR 标题、同路径变化、冲突预演，以及本地和远端生产引用与实机差异。仅抓取对象至专用监测引用，不自动合并、切换或发布。报告变化时尝试桌面通知。上游标签和关键词命中不等于正式发布或已吸收。发生网络或认证错误时查看用户服务日志，保留最近一次成功报告。
+
+## 上游贡献复评
+
+每次升级固定目标 release 后、合并前，在仓库根目录执行以下只读复评（TARGET 为已核实的目标 tag 或完整 SHA）。缺少贡献提交时先获取对应 origin/fix 分支。
+
+    python3 -B scripts/check_contributions.py "$TARGET"
+
+逐条核对 patches.yaml 的 contributions、Issue 最新回复、目标源码和测试。脚本成功只表示完成扫描。未知、关闭、祖先命中、文件未变都不能单独证明等价。对改写、拆分和部分吸收逐行为检查。#10079 仅直接对应首提交，后续展示独立判定。
+
+使用相同隔离夹具对照旧 fork、纯目标上游及去掉重复实现的候选，覆盖 verify、关联 ID 的 tests、负例和相关回归。记录目标 SHA、替代提交、命令、结果和剩余差异到 docs/fork/evidence。通过后在候选移除重复实现，完整覆盖且无剩余职责才将原 ID 标为 absorbed，保留历史和贡献映射。部分覆盖缩小 active 范围，失败或证据不足保留并报告。提交源码后按既有 sync --reviewed 流程重生成台账和锁，提交并运行 check。不得自动删除贡献分支或晋级生产。

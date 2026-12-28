@@ -129,6 +129,13 @@ def render(data, prod):
         lines.append(
             f"| {p['id']} | {p['status']} | {p['reason']} | {tests or '升级复评'} |"
         )
+    lines.extend(["", "## 上游贡献跟踪", "", "贡献仅覆盖相关 ID 的部分行为。按[升级复评](docs/fork/README.md)逐项验证。", ""])
+    for row in data["contributions"]:
+        n, c, branch = row["issue"], row["comment"], row["branch"]
+        link = f"https://github.com/yetone/magpie/issues/{n}" + (f"#issuecomment-{c}" if c else "")
+        repo = "https://github.com/skygunner/magpie"
+        commits = ", ".join(f"[{h[:9]}]({repo}/commit/{h})" for h in row["commits"])
+        lines.append(f"- [#{n}]({link}) · {', '.join(row['ids'])} · [{branch}]({repo}/tree/{branch}) · {commits} · {row['verify']}")
     return "\n".join(lines).replace("~", chr(96)) + "\n"
 
 

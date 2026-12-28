@@ -43,3 +43,15 @@
 | 7864 | absorbed | 沿用上游工具调用 ID 清理 | 升级复评 |
 | 7867 | absorbed | 沿用上游 reasoning sampling | 升级复评 |
 | plugin-366 | external | 独立插件仓库管理 | 升级复评 |
+
+## 上游贡献跟踪
+
+贡献仅覆盖相关 ID 的部分行为。按[升级复评](docs/fork/README.md)逐项验证。
+
+- [#3788](https://github.com/yetone/magpie/issues/3788#issuecomment-8131549974) · whole-reply · [fix/3788-whole-reply-timeout](https://github.com/skygunner/magpie/tree/fix/3788-whole-reply-timeout) · [05849030c](https://github.com/skygunner/magpie/commit/05849030c8be36fdc98d498664c73487e70c5c1b), [b29694ba0](https://github.com/skygunner/magpie/commit/b29694ba08d905988d762b69262397832b8236df), [c157184bc](https://github.com/skygunner/magpie/commit/c157184bc372f08dd3c379abe3c1a815c8beedfa) · 整答超时、取消、提交边界、OTLP和编辑器
+- [#10079](https://github.com/yetone/magpie/issues/10079#issuecomment-8131550358) · usage-route · [fix/usage-retry-outcomes](https://github.com/skygunner/magpie/tree/fix/usage-retry-outcomes) · [2360847d9](https://github.com/skygunner/magpie/commit/2360847d9d9d913eec57b90a60085f3ebd8b56c6), [b854c2542](https://github.com/skygunner/magpie/commit/b854c2542ea52d4184372ba777d50f74616a86b7) · 首提交核对中英文双速度断言，后续重试展示单独验证
+- [#11734](https://github.com/yetone/magpie/issues/11734) · deadline · [fix/client-request-deadline](https://github.com/skygunner/magpie/tree/fix/client-request-deadline) · [5240c719a](https://github.com/skygunner/magpie/commit/5240c719a9479e76658020f87a05701baebb5ae5) · 上传、排队、重试共享预算，剥离头且不延长父截止时间
+- [#11735](https://github.com/yetone/magpie/issues/11735) · peer-handoff · [fix/timeout-provider-tie](https://github.com/skygunner/magpie/tree/fix/timeout-provider-tie) · [5e27516a6](https://github.com/skygunner/magpie/commit/5e27516a6c0edb2724d296f696a3d7d08a68bb1e) · Smart同级换供应商，手动顺序与已提交流不变
+- [#9639](https://github.com/yetone/magpie/issues/9639#issuecomment-8136669727) · recent-slow, nested-pace · [fix/scoped-slow-ties](https://github.com/skygunner/magpie/tree/fix/scoped-slow-ties) · [966154d9f](https://github.com/skygunner/magpie/commit/966154d9f9538ccd1048b4bdc5b016e43ddc3009) · 三策略优先级、路径隔离、恢复及启用条件
+- [#2670](https://github.com/yetone/magpie/issues/2670#issuecomment-8136668862) · chat-tool · [fix/isolate-tools-conflict](https://github.com/skygunner/magpie/tree/fix/isolate-tools-conflict) · [0e6e839f3](https://github.com/skygunner/magpie/commit/0e6e839f31e4ef376d8936936184cdc9bcb9557c) · 工具冲突后普通Chat不改道，保留仅Chat回退
+- [#3948](https://github.com/yetone/magpie/issues/3948#issuecomment-8136669302) · reply-diagnostics · [fix/protocol-reply-evidence](https://github.com/skygunner/magpie/tree/fix/protocol-reply-evidence) · [8d6788730](https://github.com/skygunner/magpie/commit/8d67887306f7576eba0ca5f1dd546b39935581e7) · 畸形200记协议错误，保留响应，截断和流式不误判
