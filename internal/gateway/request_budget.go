@@ -69,7 +69,7 @@ func availableTries(cs []candidate) int {
 	first, second := cs[0].restID(), ""
 	for _, c := range cs[1:] {
 		id := c.restID()
-		if c.reserve != 0 || c.off || id == first || id == second || resting(c) {
+		if c.reserve != 0 || c.off || id == first || id == second || c.rests() {
 			continue
 		}
 		if second != "" {
@@ -123,7 +123,7 @@ func preferOtherProvider(c candidate, tail []candidate) bool {
 	}
 	n := 0
 	for _, x := range tail {
-		if x.peer != c.peer || x.off || x.reserve != 0 || resting(x) || probeLead(&x) {
+		if x.peer != c.peer || x.off || x.reserve != 0 || x.rests() || probeLead(&x) {
 			break
 		}
 		n++
