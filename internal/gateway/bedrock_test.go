@@ -1,7 +1,6 @@
 package gateway
 
 import (
-	"cmp"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -247,7 +246,10 @@ func TestBedrockBetas(t *testing.T) {
 // effort is "none".
 type gptBedrock struct {
 	bedrock
-	responses   bool
+	responses bool
+	// refusal is its answer to tools with this effort on Chat, in place of
+	// toolsEffortRefusal
+	refusal     func(effort string) string
 	chatRefusal string
 }
 
@@ -266,7 +268,13 @@ func (b *gptBedrock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if _, tools := m["tools"]; tools && m["reasoning_effort"] != "none" {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
-			io.WriteString(w, cmp.Or(b.chatRefusal, toolsEffortRefusal))
+			if b.chatRefusal != "" {
+				io.WriteString(w, b.chatRefusal)
+			} else if e, _ := m["reasoning_effort"].(string); b.refusal != nil {
+				io.WriteString(w, b.refusal(e))
+				return
+			}
+			io.WriteString(w, toolsEffortRefusal)
 			return
 		}
 		w.Header().Set("Content-Type", "text/event-stream")

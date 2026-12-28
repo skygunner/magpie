@@ -123,7 +123,7 @@ func preferOtherProvider(c candidate, tail []candidate) bool {
 	}
 	n := 0
 	for _, x := range tail {
-		if x.peer != c.peer || x.off || x.reserve != 0 || resting(x) || probeLead(x) {
+		if x.peer != c.peer || x.off || x.reserve != 0 || resting(x) || probeLead(&x) {
 			break
 		}
 		n++

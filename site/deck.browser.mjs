@@ -240,6 +240,24 @@ const FLAT = () => {
   }
   return hits;
 };
+// The card drawn over the rest (lifted) hides what lies nearer the eye than
+// it does: how many cards stand before it, from the eye to a grid of points
+// over its face. Let go, they'd all burst through it at once (chen, C001).
+const HIDES = () => {
+  const d = window.__deck, { P, Q, S, CW, CH } = d, up = d.lifted();
+  if (up < 0) return [];
+  const eye = d.camera.position, got = [];
+  const far = P.map((p, i) => S[i] > 0.05 && i !== up && { i, o: eye.clone().sub(p).applyQuaternion(Q[i].clone().invert()), q: Q[i].clone().invert() }).filter(Boolean);
+  for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
+    const ray = P[up].clone().set((a / 7) * CW * S[up], (b / 7) * CH * S[up], 0).applyQuaternion(Q[up]).add(P[up]).sub(eye);
+    for (const { i, o, q } of far) {
+      const r = ray.clone().applyQuaternion(q), t = -o.z / r.z;
+      // (one that touches it, a pile's next card, isn't before it)
+      if (t > 0 && t < 0.99 && Math.abs(o.x + r.x * t) < (CW / 2) * S[i] && Math.abs(o.y + r.y * t) < (CH / 2) * S[i] && !got.includes(i)) got.push(i);
+    }
+  }
+  return got;
+};
 // the deck is still: wait on its own measure, not a duration
 const settle = (page, most = 0.01) => page.waitForFunction((m) => window.__deck.state.motion < m, most, { timeout: 30000, polling: 100 });
 // a frame drawn since: the deck's measures are taken once a frame, so read
@@ -325,6 +343,8 @@ for (const [ename, engine] of engines) {
           if (width === 1280 && lang === "zh" && motion === "no-preference") {
             assert.equal(await page.getAttribute(".dk-sound", "aria-pressed"), "false");
             assert.equal(await page.evaluate(() => window.__deck.sound.events.length), 0);
+            const look = () => page.locator(".dk-sound").evaluate((b) => { const s = getComputedStyle(b); return { bg: s.backgroundColor, ring: s.boxShadow, ink: s.color }; });
+            const wasOff = await look();
             await page.click(".dk-sound");
             assert.equal(await page.getAttribute(".dk-sound", "aria-pressed"), "true");
             assert.equal(await page.evaluate(() => localStorage.getItem("magpie.deck.sound")), "1");
@@ -334,6 +354,11 @@ for (const [ename, engine] of engines) {
             const track = async (at) => { const b = await page.locator(".dk-vol input").boundingBox(); return [b.x + 19 + (b.width - 38) * at, b.y + b.height / 2]; };
             const away = async () => { await page.mouse.move(640, 500); await shut(true); };
             await away();
+            // on, it is as dark as off and only its icon is brighter (chen, #general)
+            await page.waitForFunction((was) => getComputedStyle(document.querySelector(".dk-sound")).boxShadow === was, wasOff.ring, { timeout: 3000 });
+            const nowOn = await look();
+            assert.equal(nowOn.bg, wasOff.bg, `${name}: the sound button's background, on`);
+            assert.notEqual(nowOn.ink, wasOff.ink, `${name}: the sound button's icon, on`);
             assert.deepEqual(await level(), [50, 50, true], `${name}: a new visitor's volume`);
             await page.locator(".dk-sound").hover();
             await shut(false);
@@ -646,9 +671,9 @@ for (const [ename, engine] of engines) {
     try {
       await page.goto(`${base}/cards?lang=en`, { waitUntil: "load" });
       await page.waitForFunction(() => window.__deck && window.__deck.big.size > 0, null, { timeout: 15000 });
-      await page.evaluate((src) => {
-        const flat = eval("(" + src + ")");
-        const w = (window.__view = { move: "", t0: 0, still: {}, hits: {} });
+      await page.evaluate(([src, src2]) => {
+        const flat = eval("(" + src + ")"), hides = eval("(" + src2 + ")");
+        const w = (window.__view = { move: "", t0: 0, still: {}, hits: {}, hid: {}, up: -1, hidden: [] });
         const f = () => {
           const d = window.__deck;
           if (w.move) {
@@ -658,13 +683,20 @@ for (const [ename, engine] of engines) {
             // change of view's
             const cut = w.move.startsWith("spread, and") ? h.filter((x) => x[2] > 0.003) : h;
             if (cut.length) (w.hits[w.move] ||= []).push([cut.length, ...cut[0]]);
+            // the card carried over is drawn over the rest: when it's let go,
+            // none it hid stands before it, or it bursts through its face
+            const up = d.lifted();
+            const burst = up < 0 && w.up >= 0 ? w.hidden.filter((i) => d.S[i] > 0.05).length : 0;
+            if (burst) w.hid[w.move] = [burst, d.state.t - w.t0];
+            w.up = up;
+            w.hidden = d.state.held < 0 && !w.move.startsWith("put back") ? hides() : [];
             // the last moment it was still on its way
             if (d.state.motion > 0.01) w.still[w.move] = d.state.t - w.t0;
           }
           requestAnimationFrame(f);
         };
         requestAnimationFrame(f);
-      }, FLAT.toString());
+      }, [FLAT.toString(), HIDES.toString()]);
       const go = (m) => page.evaluate((m) => window.__deck.setMode(m), m);
       const views = ["book", "wheel", "spread", "sky"], late = [], moves = [];
       const rest = (m) => settle(page, m === "sky" ? 0.25 : 0.01);
@@ -701,9 +733,11 @@ for (const [ename, engine] of engines) {
       await move("spread, a card in the hand", "spread");
       await page.evaluate(() => { window.__view.move = "put back in spread"; window.__deck.drop(); });
       await aFrame(page); await settle(page);
-      const hits = await page.evaluate(() => window.__view.hits);
+      const { hits, hid } = await page.evaluate(() => window.__view);
+      const burst = Object.entries(hid).map(([m, h]) => `${m}: ${h[0]} at ${h[1].toFixed(2)}s`);
       const bad = Object.entries(hits).map(([m, h]) => `${m}: ${h.length} frames, up to ${Math.max(...h.map((x) => x[0]))} pairs, ${Math.max(...h.map((x) => x[3]))} deep, e.g. cards ${h[0][1]} and ${h[0][2]}`);
       assert.deepEqual(bad, [], `cards pass through each other: ${bad.join("; ")}`);
+      assert.deepEqual(burst, [], `cards come out through the one carried over as it is let go: ${burst.join("; ")}`);
       assert.deepEqual(late, [], `still on its way after 1.6s: ${late.join("; ")}`);
       assert.deepEqual(errors, []);
       console.log(`ok ${name} (${moves.length} moves, the longest ${Math.max(...Object.entries(timed).filter(([m]) => !m.endsWith("sky")).map(([, t]) => t)).toFixed(2)}s)`);

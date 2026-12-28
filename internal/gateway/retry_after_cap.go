@@ -138,7 +138,7 @@ func capRetryAfter(h http.Header, now time.Time) {
 	if v == "" && ms == "" {
 		return
 	}
-	most := settings.Shared().RetryAfterCap
+	most := settings.Ref().RetryAfterCap
 	if most == nil || *most <= 0 {
 		return
 	}

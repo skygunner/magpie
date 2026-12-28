@@ -35,7 +35,7 @@ func TestRestsKeepTheWallClock(t *testing.T) {
 		{"quota", quota, http.StatusTooManyRequests},
 		{"500", []byte(`{"error":{"message":"An error occurred while processing your request.","type":"server_error"}}`), http.StatusInternalServerError},
 	} {
-		r := s.restAfter(c, x.code, http.Header{}, x.body)
+		r := s.restAfter(&c, x.code, http.Header{}, x.body)
 		if r.Until.IsZero() {
 			t.Fatalf("%s: no rest: the test proves nothing", x.name)
 		}

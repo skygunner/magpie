@@ -28,5 +28,5 @@ func raccoonSchemaGroup(from provider.Protocol, body []byte, cs []candidate, pl 
 	if !slices.ContainsFunc(cs, incompatible) && !slices.ContainsFunc(pl.held, incompatible) && !slices.ContainsFunc(pl.capped, incompatible) {
 		return cs, pl, true
 	}
-	return keepCandidates(cs, pl, func(c candidate) bool { return !incompatible(c) })
+	return keepCandidates(cs, pl, func(c *candidate) bool { return !incompatible(*c) })
 }

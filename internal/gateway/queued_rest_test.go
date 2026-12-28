@@ -46,12 +46,12 @@ func TestQueuedModelRestsAlone(t *testing.T) {
 		if _, ok := restOf(c.restKey()); ok || n != 0 {
 			t.Fatalf("queue counted against account: resting=%v failures=%d", ok, n)
 		}
-		servedCandidate(sibling, 1)
+		servedCandidate(&sibling, 1)
 		if _, ok := restOf(c.restID()); !ok {
 			t.Fatal("sibling's answer released the queue")
 		}
 	}
-	servedCandidate(c, 1)
+	servedCandidate(&c, 1)
 	if _, ok := restOf(c.restID()); ok {
 		t.Fatal("still resting after its own answer")
 	}

@@ -49,7 +49,7 @@ func init() {
 func recordConversation(w http.ResponseWriter, r *http.Request, proto provider.Protocol, body []byte) (http.ResponseWriter, func()) {
 	id := sessionOf(r.Header)
 	generation := sessions.GatewayRecordingGeneration()
-	if !settings.Shared().GatewayConversations || id == "" {
+	if !settings.Ref().GatewayConversations || id == "" {
 		return w, func() {}
 	}
 	at := time.Now()
@@ -60,7 +60,7 @@ func recordConversation(w http.ResponseWriter, r *http.Request, proto provider.P
 	sink := &captureResponseWriter{
 		ResponseWriter: w, full: &spool{limit: conversationBodyMax, pattern: "magpie-conversation-*"},
 	}
-	return sink, func() {
+	return &conversationWriter{sink}, func() {
 		defer sink.full.discard()
 		cut := len(body) > conversationBodyMax || sink.full.cut()
 		output, err := sink.full.read()
@@ -261,3 +261,14 @@ func conversationJSON(proto provider.Protocol, body []byte) ([]sessions.Part, er
 	}
 	return parts, nil
 }
+
+// Archive-only writers need the spool and committed status, not diagnostic pages.
+type conversationWriter struct{ *captureResponseWriter }
+
+func (w *conversationWriter) Write(p []byte) (int, error) {
+	if w.status == 0 {
+		w.WriteHeader(http.StatusOK)
+	}
+	return w.pass(p)
+}
+func (w *conversationWriter) writeWord(word streamWord) (int, error) { return w.Write(word.b) }
