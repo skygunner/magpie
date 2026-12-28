@@ -846,3 +846,16 @@ var Builtin = map[string]Strategy{
 	provider.FreeCheapest: FreeCheapest,
 	provider.SmallFirst:   SmallFirst,
 }
+
+// HandoffPeers admits only ties. Nearby speed estimates can fall on
+// opposite sides of a band, so require identical measurements.
+func HandoffPeers(a, b Seat) bool {
+	if a.Resting || b.Resting || a.Spent || b.Spent || seatTier(a) != 0 || seatTier(b) != 0 ||
+		a.Lead != b.Lead || a.Learns != b.Learns ||
+		(a.Free || a.FreePlan) != (b.Free || b.FreePlan) || soonerLost(a, b) != 0 ||
+		a.LeftIn != b.LeftIn || a.Left != b.Left || a.TTFT != b.TTFT || a.TPS != b.TPS || a.Upload != b.Upload {
+		return false
+	}
+	hour := func(x, y time.Time) bool { return x.Truncate(time.Hour).Equal(y.Truncate(time.Hour)) }
+	return hour(a.Lapse, b.Lapse) && slices.EqualFunc(a.Soon[min(a.Unreached, len(a.Soon)):], b.Soon[min(b.Unreached, len(b.Soon)):], hour)
+}

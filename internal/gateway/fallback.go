@@ -53,6 +53,7 @@ const fallbackCooldown = time.Minute
 var groupBudget = 540 * time.Second
 
 type candidate struct {
+	peer  *byte
 	p     provider.Provider
 	model string
 	rest  string // what rests after a failure: the provider, or one of its keys
@@ -1249,6 +1250,17 @@ func planLevel(root, g provider.Group, ms []provider.Member, depth int, from pro
 		routing := g.Routing
 		if routing == provider.Manual {
 			routing = "" // the member picked, its keys or accounts weighed smartly
+		}
+		if depth == 0 && g.Routing == "" && g.First == "" && !g.Ruled() {
+			for i := range heads {
+				c := &heads[i]
+				if units[i].cs != nil || c.off || c.reserve != 0 || offPeakPlan(c, time.Now()) {
+					continue
+				}
+				if _, sunk := sunkAt(c); !sunk {
+					c.peer = new(byte)
+				}
+			}
 		}
 		weighedHeads, wg := weighAs(&provider.Provider{ID: provider.GroupPrefix + g.ID, Routing: routing}, heads, "", from, pl.dry)
 		var out []candidate

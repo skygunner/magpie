@@ -7277,6 +7277,23 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				other = &Try{Status: call.Status, Error: call.Error, errType: call.Usage.ErrType}
 			}
 			skipped = append(skipped, c.label()+": "+call.Error)
+			if isGroup && reorder && hit == nil && len(nested) == 0 && r.Header.Get(AccountHeader) == "" && !hw.passing && !kept.sent && c.peer != nil && !probedOrder(cands) {
+				// Rotate only the contiguous tie. Keep the skipped providers available.
+				for j := i + 1; j < len(cands); j++ {
+					next := &cands[j]
+					if next.peer != c.peer || next.rests() || next.off || next.reserve != 0 || probeLead(next) {
+						break
+					}
+					if next.p.ID != c.p.ID {
+						if j > i+1 {
+							chosen := *next
+							copy(cands[i+2:j+1], cands[i+1:j])
+							cands[i+1] = chosen
+						}
+						break
+					}
+				}
+			}
 			continue
 		}
 		if hw.relooped {
