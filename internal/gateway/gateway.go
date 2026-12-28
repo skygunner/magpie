@@ -9339,6 +9339,9 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 			return status, msg
 		}
 	}
+	if hasTools(body) && bodyEffort(from, body) != "none" && s.useToolResponses(p, model) {
+		p = p.WithModelAPIs(map[string]provider.Protocol{model: provider.Responses})
+	}
 	// a backend that only streams gets a non-streaming request translated
 	// (the provider is always streamed on that path) rather than relayed,
 	// except a plugin's on Responses, which is relayed streamed and given
@@ -11702,7 +11705,7 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 		res.Body.Close()
 		res.Body = io.NopCloser(bytes.NewReader(b))
 		if s.responsesForChatTools(p, model, b) && hasTools(body) {
-			// Only this turn needs Responses. A plain Chat turn still works.
+			s.markUnfit(p.ID, toolConflictKey(model), proto)
 			u.RequestID = ""
 			call.To = provider.Responses
 			return res.StatusCode, explained(p, model, res, b), false
@@ -13543,6 +13546,7 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 		}
 		if to == provider.Chat && res.StatusCode == http.StatusBadRequest && req.Effort != "none" &&
 			len(req.Tools) > 0 && s.responsesForChatTools(p, model, b) {
+			s.markUnfit(p.ID, toolConflictKey(model), to)
 			to = provider.Responses
 			p = p.WithModelAPIs(map[string]provider.Protocol{model: to})
 			continue
@@ -17072,4 +17076,10 @@ func splitSent(sent int64, start, firstBegan, began time.Time, asked, queued int
 		own = 1
 	}
 	return own, retried, waited
+}
+
+// Keep a refusal of tools with reasoning separate from a missing Chat endpoint.
+func toolConflictKey(model string) string { return "tools-with-effort\x00" + model }
+func (s *Server) useToolResponses(p provider.Provider, model string) bool {
+	return !s.fits(p.ID, toolConflictKey(model), provider.Chat) && slices.Contains(s.usable(p, model), provider.Responses)
 }

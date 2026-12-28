@@ -5626,50 +5626,61 @@ func (h *holdWriter) watch() func() {
 	if !first && !h.streams {
 		return func() {}
 	}
-	done, over := make(chan struct{}), make(chan struct{})
 	start := time.Now()
-	go func() {
-		defer close(over)
+	var sent time.Duration
+	wait := watchEvery
+	if first {
+		if h.sending != nil {
+			sent = h.sending()
+		}
+		wait = min(wait, h.firstWait)
+	}
+	h.mu.Lock()
+	if h.heard.IsZero() {
+		h.heard = start // the request to the vendor, nothing heard yet
+	}
+	h.mu.Unlock()
+	return onceIn(wait, func(done <-chan struct{}) {
 		var deadline <-chan time.Time
 		var timer *time.Timer
-		var sent time.Duration
 		if first {
-			if h.sending != nil {
-				sent = h.sending()
-			}
 			timer = time.NewTimer(h.firstWait - time.Since(start))
 			defer timer.Stop()
 			deadline = timer.C
 		}
-		var ticks <-chan time.Time
-		if h.streams {
-			tick := time.NewTicker(watchEvery)
-			defer tick.Stop()
-			ticks = tick.C
+		tick := time.NewTicker(watchEvery)
+		defer tick.Stop()
+		// look is what is done each watchEvery, false once there is no more
+		// to look for
+		look := func() bool {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			if first && h.started() {
+				first = false
+			}
+			if !h.streams {
+				return first
+			}
+			// an agent already kept alive (keepQueued, an earlier try)
+			// goes on hearing one every keepaliveEvery: waiting
+			// keepHeldAfter again left it up to twice that with none
+			if time.Since(start) >= h.heldAfter() || h.alive != nil && h.alive.sent {
+				h.keepQuiet()
+			}
+			h.onClock()
+			return true
 		}
-		h.mu.Lock()
-		began := time.Now()
-		if h.heard.IsZero() {
-			h.heard = began // the request to the vendor, nothing heard yet
+		if wait == watchEvery && !look() {
+			return
 		}
-		h.mu.Unlock()
 		for {
 			select {
 			case <-done:
 				return
-			case <-ticks:
-				h.mu.Lock()
-				if first && h.started() {
-					first = false
+			case <-tick.C:
+				if !look() {
+					return
 				}
-				// an agent already kept alive (keepQueued, an earlier try)
-				// goes on hearing one every keepaliveEvery: waiting
-				// keepHeldAfter again left it up to twice that with none
-				if time.Since(began) >= h.heldAfter() || h.alive != nil && h.alive.sent {
-					h.keepQuiet()
-				}
-				h.onClock()
-				h.mu.Unlock()
 			case <-deadline:
 				if !first {
 					deadline = nil
@@ -5691,17 +5702,10 @@ func (h *holdWriter) watch() func() {
 					h.stop()
 					return
 				}
-				if !h.streams {
-					return
-				}
 				first = false
 			}
 		}
-	}()
-	return func() {
-		close(done)
-		<-over
-	}
+	})
 }
 
 // onClock reads a held stream's limits (scan: holdThinking, holdBuffered,

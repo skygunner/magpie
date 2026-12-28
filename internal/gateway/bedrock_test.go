@@ -270,6 +270,7 @@ func (b *gptBedrock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusBadRequest)
 			if b.chatRefusal != "" {
 				io.WriteString(w, b.chatRefusal)
+				return
 			} else if e, _ := m["reasoning_effort"].(string); b.refusal != nil {
 				io.WriteString(w, b.refusal(e))
 				return

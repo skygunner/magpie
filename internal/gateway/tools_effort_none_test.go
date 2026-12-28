@@ -171,7 +171,7 @@ func TestChatToolConflictLimits(t *testing.T) {
 			code, reply := postTo(t, New(), "/v1/chat/completions", fmt.Sprintf(chatToolsBody, "relay/gpt-6-luna"))
 			up.mu.Lock()
 			defer up.mu.Unlock()
-			if code < 400 || len(up.calls) != tc.calls || tc.calls == 2 && up.calls[1].path != map[bool]string{true: "/openai/v1/responses", false: "/openai/v1/chat/completions"}[tc.responses] {
+			if (tc.name == "chat only" && (code != 200 || up.calls[len(up.calls)-1].body["reasoning_effort"] != "none")) || (tc.name != "chat only" && code < 400) || len(up.calls) != tc.calls || tc.calls == 2 && up.calls[1].path != map[bool]string{true: "/openai/v1/responses", false: "/openai/v1/chat/completions"}[tc.responses] {
 				t.Fatalf("%d: %s, calls: %+v", code, reply, up.calls)
 			}
 		})
