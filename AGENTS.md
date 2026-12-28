@@ -37,6 +37,19 @@ and [the generated ledger](PATCHES.md) on `integration/nightly`.
   has the name production/stable. Always qualify refs. Keep the original
   receipt unchanged. Never force-push, rewrite released tags, publish or
   deploy without the corresponding owner authorization.
+- After every authorized formal production promotion, automatically sync
+  the three release refs to origin (skygunner/magpie). The owner has granted
+  standing authorization for this step unless explicitly overridden.
+  After forkctl status passes, confirm a clean reviewed nightly including
+  release evidence and verify both production refs resolve to the live build.
+  Check the sole push destination and read URL before sending. Run
+  `git -c push.followTags=false push --atomic origin refs/heads/integration/nightly refs/heads/production/stable refs/tags/deployed/<version>`
+  with the actual version. Compare all three exact remote object IDs via
+  `git ls-remote --refs` with the frozen local IDs, even after a no-op.
+  Report version and all three IDs. Missing refs, divergence or errors leave
+  sync pending. Recheck remote state before retrying. Never force, replace
+  tags, split the push or roll back production because of sync failure.
+  This grant excludes upstream publication, Docker Hub and other refs.
 
 ## Subsystem design and review
 
