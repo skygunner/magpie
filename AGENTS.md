@@ -29,6 +29,12 @@ and [the generated ledger](PATCHES.md) on `integration/nightly`.
   `scripts/deploy-docker1.sh --accept-only --no-rollback` with image and
   container assertions and the preflight snapshot. Keep the backup and prior
   container. Alert the owner first on failure. Repair forward under a new version.
+- Merge the entire pinned upstream release history. Reassess fork patches
+  individually. Before deploying, require both
+  `git merge-base --is-ancestor "$TARGET" "$BUILD"` and zero from
+  `git rev-list --count "$TARGET" --not "$BUILD"`. Review conflict resolutions
+  for lost upstream behavior and record the counts. Never substitute selected
+  upstream cherry-picks for the full release merge.
 - Formal promotion requires a successful transaction, matching ACCEPTED receipt,
   real inference and an independent ten-minute observation with 11 healthy
   samples. Verify the exact source archive, live image, version and IDs through
