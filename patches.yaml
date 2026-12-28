@@ -1,6 +1,6 @@
 schema: 1
-upstream: v0.1.7744
-commit: 9f6f77c1ec74d525636d44458b4fb5b4c106ed96
+upstream: v0.1.7906
+commit: 61a9d7bcfd009c2e111c4ff6b97793684ae801db
 patches:
 - id: whole-reply
   status: active
