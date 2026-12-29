@@ -194,6 +194,10 @@ func (w *captureResponseWriter) WriteHeader(status int) {
 	w.ResponseWriter.WriteHeader(status)
 }
 
+// under is the writer beneath, for what is to be found there (namesUntold).
+// It is no Unwrap: what is held here is not to be written past.
+func (c *captureResponseWriter) under() http.ResponseWriter { return c.ResponseWriter }
+
 func (w *captureResponseWriter) Write(p []byte) (int, error) {
 	if w.status == 0 {
 		w.WriteHeader(http.StatusOK)

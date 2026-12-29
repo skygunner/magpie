@@ -64,6 +64,31 @@ func gatewayKeyAttr(a []otelAttribute, r Record) []otelAttribute {
 	return append(a, otelString("magpie.gateway_key.name", r.CallerKeyName))
 }
 
+// sessionAttr adds the session a span belongs to by OpenTelemetry's own name
+// for it, session.id, which Phoenix groups traces by and Langfuse reads too.
+// Traces only: a session is no dimension of a metric.
+func sessionAttr(a []otelAttribute, id string) []otelAttribute {
+	if id == "" {
+		return a
+	}
+	return append(a, otelString("session.id", id))
+}
+
+// gatewaySession is the session a gateway span is grouped by: the one its
+// request was told to have, else the row's, the agent's own before magpie's.
+// A conversation's ID is sent only with conversation tracing on.
+func gatewaySession(it otelItem, sp *OTelSpan) string {
+	switch {
+	case !it.config.Sessions:
+		return ""
+	case sp != nil:
+		return sp.SessionID
+	case it.record.NativeSession != "":
+		return it.record.NativeSession
+	}
+	return it.record.Session
+}
+
 func otelEnvelope(signal string, data any) map[string]any {
 	return map[string]any{"resource" + signal: []any{map[string]any{
 		"resource":       map[string]any{"attributes": otelResourceAttributes()},
@@ -159,7 +184,9 @@ func (e *otelExporter) traces(items []otelItem) any {
 			} else {
 				a = append(a, otelString("langfuse.observation.type", "generation"))
 			}
-			if sp.Session {
+			if !sp.Session {
+				a = sessionAttr(a, gatewaySession(it, sp))
+			} else {
 				span["name"], span["kind"] = sp.Name, 1
 				if sp.Type != "generation" {
 					a = []otelAttribute{otelString("magpie.agent", r.Agent)}
@@ -168,6 +195,7 @@ func (e *otelExporter) traces(items []otelItem) any {
 					}
 				}
 				a = append(a, otelString("langfuse.session.id", sp.SessionID), otelString("langfuse.trace.name", sp.TraceName))
+				a = sessionAttr(a, sp.SessionID)
 				// Replace the gateway-specific observation type, keeping the wire allowlist explicit.
 				filtered := a[:0]
 				for _, attr := range a {
@@ -190,6 +218,9 @@ func (e *otelExporter) traces(items []otelItem) any {
 					}
 				}
 			}
+			span["attributes"] = a
+		} else {
+			a = sessionAttr(a, gatewaySession(it, nil))
 			span["attributes"] = a
 		}
 		// Price only model calls, never their gateway/conversation parents or

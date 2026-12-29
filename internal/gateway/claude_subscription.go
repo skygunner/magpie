@@ -480,6 +480,8 @@ type subscriptionRun struct {
 	// the client was told them: a client that names them by ids of its own
 	// (AmpCode) has its results paired with them by position (remap)
 	shown []shownCall
+	// shownArgs is where the last of them's arguments are joined
+	shownArgs growing
 	// unended is whether the segment's reply has begun (KStart) and not
 	// ended, by its stop or an error, under r.mu: a Claude Code whose
 	// output ends then exited mid-reply (readOutput)
@@ -2776,12 +2778,15 @@ func (b *subscriptionBridge) rewritten(req *Request, owner string) (*subscriptio
 // toolsCover says tools has every one of names: a session resumed with
 // them has no call of a tool it isn't told of.
 func toolsCover(tools []Tool, names map[string]bool) bool {
-	for name := range names {
-		if !slices.ContainsFunc(tools, func(t Tool) bool { return t.Name == name }) {
-			return false
+	left := len(names)
+	had := make(map[string]bool, min(left, len(tools)))
+	for _, t := range tools {
+		if names[t.Name] && !had[t.Name] {
+			had[t.Name] = true
+			left--
 		}
 	}
-	return true
+	return left == 0
 }
 
 // callsTool says m calls a tool.
@@ -5324,7 +5329,7 @@ func (r *subscriptionRun) emit(ev Event) {
 			}
 		case KToolArgs:
 			if n := len(r.shown); n > 0 {
-				r.shown[n-1].args += ev.Text
+				r.shown[n-1].args = r.shownArgs.add(r.shown[n-1].args, "", ev.Text)
 			}
 		}
 	} else if ev.Kind == KError {
@@ -7216,22 +7221,59 @@ var urlImageBytes = struct {
 	keys []string
 }{got: map[string]Part{}}
 
-// urlImagesKept is how many downloaded images urlImageBytes keeps.
-const urlImagesKept = 32
+// urlImagesKept is how many downloaded images urlImageBytes keeps, and
+// urlImagesHeld the most of their base64 together, the oldest going first.
+// urlImagesAsked is how many images one request has downloaded, and
+// urlImagesMost the most the images it names by URL are, in base64.
+const (
+	urlImagesKept  = 32
+	urlImagesHeld  = 64 << 20
+	urlImagesAsked = 600
+	urlImagesMost  = 256 << 20
+)
+
+// keepURLImage keeps got, what url was downloaded as, for the turns after.
+func keepURLImage(url string, got Part) {
+	u := &urlImageBytes
+	u.Lock()
+	defer u.Unlock()
+	if _, ok := u.got[url]; !ok {
+		u.keys = append(u.keys, url)
+	}
+	u.got[url] = got
+	held := 0
+	for _, p := range u.got {
+		held += len(p.Data)
+	}
+	for len(u.keys) > 0 && (len(u.keys) > urlImagesKept || held > urlImagesHeld) {
+		held -= len(u.got[u.keys[0]].Data)
+		delete(u.got, u.keys[0])
+		u.keys = u.keys[1:]
+	}
+}
 
 // fetchURLImages fills in the bytes of msgs' images known by their URL
 // alone, in place: from public addresses only (publicClient), and each
-// must be an image. One that can't be had fails the request, saying which
-// and why.
+// must be an image, one named twice downloaded once. One that can't be had
+// fails the request, saying which and why, and so do more than
+// urlImagesAsked or urlImagesMost of them.
 func fetchURLImages(ctx context.Context, msgs []Message) error {
+	had := map[string]Part{}
+	asked, held := 0, 0
 	fill := func(p *Part) error {
 		if p.Data != "" || p.URL == "" {
 			return nil
 		}
-		urlImageBytes.Lock()
-		got, ok := urlImageBytes.got[p.URL]
-		urlImageBytes.Unlock()
+		got, ok := had[p.URL]
 		if !ok {
+			urlImageBytes.Lock()
+			got, ok = urlImageBytes.got[p.URL]
+			urlImageBytes.Unlock()
+		}
+		if !ok {
+			if asked++; asked > urlImagesAsked {
+				return fmt.Errorf("the messages name over %d images by URL: that many are downloaded for one request in the interactive mode", urlImagesAsked)
+			}
 			b, _, err := FetchImage(ctx, publicClient, p.URL)
 			if err != nil {
 				return fmt.Errorf("couldn't fetch the image at %s for the interactive mode: %v", p.URL, err)
@@ -7241,16 +7283,11 @@ func fetchURLImages(ctx context.Context, msgs []Message) error {
 				return fmt.Errorf("couldn't use the image at %s: it isn't an image (it reads as %s)", p.URL, mt)
 			}
 			got = Part{MediaType: mt, Data: base64.StdEncoding.EncodeToString(b)}
-			urlImageBytes.Lock()
-			if _, ok := urlImageBytes.got[p.URL]; !ok {
-				urlImageBytes.keys = append(urlImageBytes.keys, p.URL)
-				if len(urlImageBytes.keys) > urlImagesKept {
-					delete(urlImageBytes.got, urlImageBytes.keys[0])
-					urlImageBytes.keys = urlImageBytes.keys[1:]
-				}
-			}
-			urlImageBytes.got[p.URL] = got
-			urlImageBytes.Unlock()
+			keepURLImage(p.URL, got)
+		}
+		had[p.URL] = got
+		if held += len(got.Data); held > urlImagesMost {
+			return fmt.Errorf("the images the messages name by URL are over %d MB together", urlImagesMost>>20)
 		}
 		p.MediaType, p.Data = got.MediaType, got.Data
 		return nil
@@ -7331,11 +7368,12 @@ var (
 )
 
 // bridgeNames is the caller's name of each of tools by the name the MCP
-// helper offers it under, for those that differ (bridgeToolName).
+// helper offers it under, for those that differ (bridgeToolName) and
+// aren't too long to be given back (provider.NameBack).
 func bridgeNames(tools []Tool) map[string]string {
 	names := map[string]string{}
 	for _, t := range tools {
-		if b := bridgeToolName(t.Name); b != t.Name {
+		if b := bridgeToolName(t.Name); b != t.Name && provider.NameBack(t.Name) {
 			names[b] = t.Name
 		}
 	}
@@ -7587,6 +7625,7 @@ func (b *subscriptionBridge) match(req *Request) (*subscriptionRun, []Part, stri
 		i--
 	}
 	var fresh, loose []Part
+	var said growing // the last result's words, with the captions after it
 	for _, m := range req.Messages[i:] {
 		captions := toolsImages(m)
 		theirs := m.Role == "user" && !captions
@@ -7602,10 +7641,9 @@ func (b *subscriptionBridge) match(req *Request) (*subscriptionRun, []Part, stri
 				// not the tool's: continueWith tells them as a message of
 				// the user's (saidWithResults, #872, #1878).
 				last := &fresh[len(fresh)-1]
-				if last.Text != "" && p.Text != "" {
-					last.Text += "\n\n"
+				if p.Text != "" {
+					last.Text = said.add(last.Text, "\n\n", p.Text)
 				}
-				last.Text += p.Text
 			case p.Kind == Image && len(fresh) > 0 && theirs:
 				// the user's own, with their words: continueWith writes it
 				// in their message (imagesWithResults)
@@ -7928,9 +7966,20 @@ func withTaskNotices(results []Part, msgs []Message) []Part {
 	return out
 }
 
-// skillBody is the text Claude Code sends after a Skill call's result:
-// the skill's SKILL.md, headed with where its files are.
-var skillBody = lazyre.New(`^Base directory for this skill: `)
+// untagged is text without its <system-reminder> tags. Most have none, and
+// are not read by the pattern: it takes 32 KB of scratch each time Go's
+// pool has none left, which a request of many messages asked for again and
+// again (#11772).
+func untagged(text string) string {
+	if !strings.Contains(text, "system-reminder") {
+		return text
+	}
+	return reminderTag.ReplaceAllString(text, "")
+}
+
+// skillBody heads the text Claude Code sends after a Skill call's result:
+// the skill's SKILL.md, after where its files are.
+const skillBody = "Base directory for this skill: "
 
 // withSkillBodies hands the run each skill's body that came after the
 // results, at the end of its Skill call's result. Claude Code answers a
@@ -7956,6 +8005,9 @@ func withSkillBodies(results []Part, msgs []Message) []Part {
 		}
 	}
 	var out []Part
+	var said growing
+	calls := map[string]int{} // each result by its call's id, the first of one id
+	loads := 0                // the results before it are no Skill call's, or have their skill
 	seen := false
 	for _, m := range msgs[i:] {
 		if toolsImages(m) {
@@ -7969,27 +8021,31 @@ func withSkillBodies(results []Part, msgs []Message) []Part {
 				last = p.CallID
 			case p.Kind != Text || !seen:
 			default:
-				body := strings.TrimSpace(reminderTag.ReplaceAllString(p.Text, ""))
-				if !skillBody.MatchString(body) {
+				body := strings.TrimSpace(untagged(p.Text))
+				if !strings.HasPrefix(body, skillBody) {
 					continue
 				}
 				if out == nil {
 					out = slices.Clone(results)
+					for k, r := range out {
+						if _, ok := calls[r.CallID]; !ok {
+							calls[r.CallID] = k
+						}
+					}
 				}
 				// the Skill call's result, else the one it follows, else the last
-				k := slices.IndexFunc(out, func(r Part) bool {
-					return r.CallID != "" && skills[r.CallID] && !strings.Contains(r.Text, "Base directory for this skill: ")
-				})
-				if k < 0 {
-					k = slices.IndexFunc(out, func(r Part) bool { return r.CallID == last })
+				for loads < len(out) && (out[loads].CallID == "" || !skills[out[loads].CallID] ||
+					strings.Contains(out[loads].Text, skillBody)) {
+					loads++
 				}
-				if k < 0 {
-					k = len(out) - 1
+				k := loads
+				if k == len(out) {
+					var ok bool
+					if k, ok = calls[last]; !ok {
+						k = len(out) - 1
+					}
 				}
-				if out[k].Text != "" {
-					out[k].Text += "\n\n"
-				}
-				out[k].Text += body
+				out[k].Text = said.add(out[k].Text, "\n\n", body)
 			}
 		}
 	}
@@ -8053,7 +8109,7 @@ func midTurnSaid(text string) []string {
 // of the user's: empty within its reminder tags, or a hook's notice, a
 // token count, or a notice userWords knows (injected).
 func agentNotice(text string) bool {
-	t := strings.TrimSpace(reminderTag.ReplaceAllString(text, ""))
+	t := strings.TrimSpace(untagged(text))
 	if t == "" || hookNotice.MatchString(t) || tokenCount.MatchString(t) || desktopNote.MatchString(t) {
 		return true
 	}

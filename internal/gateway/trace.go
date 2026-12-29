@@ -1064,6 +1064,7 @@ func callerKeyOf(ctx context.Context) (id, name string) {
 }
 
 func (t *trace) begin(r Route) *Route {
+	keepNames(&r)
 	// the body is read for its folder before the lock: a long one takes
 	// a while, and every route waits on the lock
 	if r.dirOf != nil {
@@ -1208,6 +1209,7 @@ func (t *trace) update(r *Route, f func(r *Route)) {
 	done := r.Done
 	before := activityOf(r)
 	f(r)
+	keepNames(r)
 	if r.Done && !done {
 		t.totals.Requests++
 		for i, try := range r.Tries {
