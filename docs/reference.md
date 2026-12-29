@@ -5291,6 +5291,40 @@ services:
 `--http-api-update` makes Watchtower update only when asked; add
 `--http-api-periodic-polls` to keep its own schedule too.
 
+#### Kiri on Linux
+
+The Docker CLI can run the same image on Kiri. On a host with both
+engines, select Kiri explicitly for every command. A volume of the same
+name on the other engine has separate data. Back up and migrate your
+`/config` volume before switching engines.
+
+For a gateway with a fixed IPv4 address, set `MAGPIE_NETWORK` to an
+existing Kiri bridge network and `MAGPIE_IP` to a free address in its
+subnet. Keep these values and the volume when recreating the container.
+The example publishes the gateway only on the host's loopback.
+
+```sh
+engine=unix:///run/kiri/docker.sock
+docker -H "$engine" run -d --name magpie \
+  --network "${MAGPIE_NETWORK:?}" --ip "${MAGPIE_IP:?}" \
+  -p 127.0.0.1:3425:3425 -v magpie-config:/config \
+  ghcr.io/yetone/magpie:latest
+```
+
+An external updater can read the requested address before stopping
+the old container. An empty IPv4 field means no fixed IPv4 was requested.
+Don't pin a dynamically assigned `IPAddress` on the next run.
+
+```sh
+docker -H "$engine" inspect --format \
+  '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{with $net.IPAMConfig}}{{.IPv4Address}}{{end}}{{println}}{{end}}' magpie
+docker -H "$engine" exec magpie /magpie healthcheck
+```
+
+With HTTPS enabled, copy the public CA from the container with
+`docker -H "$engine" cp magpie:/config/magpie/mtls/ca.pem ./magpie-ca.crt`.
+This works independently of where the engine stores volumes on the host.
+
 #### LazyCat
 
 On a [LazyCat](https://lazycat.cloud) box (懒猫微服) magpie runs as an
