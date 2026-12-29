@@ -407,7 +407,7 @@ patches:
   commits: []
 - id: docker1
   status: active
-  reason: 生产部署事务与回执，切换时保留 magpie_net
+  reason: 保留 magpie_net 和独立请求归档挂载，停机时只用 zstd 备份主卷
   terms:
   - docker
   - deploy
@@ -417,7 +417,10 @@ patches:
   tests:
   - scripts/test_deploy_docker1.py#test_mismatch_preserves_candidate_and_field_diff
   - scripts/test_deploy_docker1.py#test_preserve_magpie_network
-  commits: [3b9e8555ee99cbcfdb8aa6bd65fd8e405870fe0a]
+  - scripts/test_deploy_docker1.py#test_archive_split_and_next_backup
+  - scripts/test_deploy_docker1.py#test_existing_archive_remains_mounted
+  - scripts/test_deploy_docker1.py#test_split_rejects_existing_destination_before_stop
+  commits: [3b9e8555ee99cbcfdb8aa6bd65fd8e405870fe0a, 692e0500b79535d292086ac49faf8467e745cfa8]
 - id: governance
   status: active
   reason: 分支、登记、监测及晋级工具
