@@ -245,7 +245,6 @@ func TestHeldKeysRefusalHasNoGoneName(t *testing.T) {
 // its own, read by magpie and not sent as it is, is named here.
 func TestReplyWritersSayWhatIsBeneath(t *testing.T) {
 	apart := []string{"ownAnswer", "sseTap", "recorder", "gathered", "replyRecorder", "listAnswer", "socketTurnWriter",
-		"conversationWriter", // its captureResponseWriter says
 	}
 	writes, says := map[string]string{}, map[string]bool{}
 	files, err := os.ReadDir(".")
