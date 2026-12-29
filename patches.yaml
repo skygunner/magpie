@@ -405,16 +405,20 @@ patches:
   commits: []
 - id: docker1
   status: active
-  reason: 生产部署事务与回执
+  reason: 生产部署事务与回执，保留 Kiri 静态 IPv4 并按卷挂载点定位 CA
   terms:
   - docker
   - deploy
+  - kiri
   paths:
   - scripts/deploy-docker1.sh
   - scripts/test_deploy_docker1.py
   tests:
   - scripts/test_deploy_docker1.py#test_mismatch_preserves_candidate_and_field_diff
-  commits: []
+  - scripts/test_deploy_docker1.py#test_preserve_kiri_magpie_network
+  - scripts/test_deploy_docker1.py#test_kiri_dynamic_address_cannot_stop_production
+  commits:
+  - dfd45b2311d1917e84cfc4405df60631fda59a96
 - id: governance
   status: active
   reason: 分支、登记、监测及晋级工具
