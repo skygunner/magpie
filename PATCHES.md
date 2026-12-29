@@ -35,6 +35,7 @@
 | docker1 | active | 保留 magpie_net 和独立请求归档挂载，停机时只用 zstd 备份主卷 | `test_mismatch_preserves_candidate_and_field_diff`, `test_preserve_magpie_network`, `test_archive_split_and_next_backup`, `test_existing_archive_remains_mounted`, `test_split_rejects_existing_destination_before_stop` |
 | governance | active | 分支、登记、监测及晋级工具 | `test_replaced`, `test_unregistered` |
 | 10412 | absorbed | 上游已保留 invalid_prompt，升级时双端复验 | `TestLateInvalidPromptKeepsCode`, `TestPolicyRefusalShapes` |
+| hindsight-streaming-b1 | active | Hindsight 整合和去重通过独立 provider 消费 Responses 流，完整终态交回原解析和重试流程 | `test_streaming_responses.py` |
 | 3035 | suspended | 遵循上游格式能力与 schema 错误分类 | 升级复评 |
 | 3487 | suspended | 不覆盖余额解释 | 升级复评 |
 | 3791 | suspended | 499 不计入慢候选惩罚 | 升级复评 |
