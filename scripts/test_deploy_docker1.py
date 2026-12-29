@@ -816,6 +816,13 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(self.result['observation_seconds'],0)
         self.assertFalse((self.deploy.directory/'runtime.env').exists())
 
+    def test_preserve_magpie_network(self):
+        self.io.containers[OLD]['HostConfig']['NetworkMode'] = 'magpie_net'
+        self.args.accept_only = True
+        self.assertEqual(self.execute(), 0)
+        create = next(call for call in self.io.calls if 'create' in call)
+        self.assertEqual(create[create.index('--network') + 1], 'magpie_net')
+
     def test_no_rollback_preserves_failed_candidate(self):
         self.args.accept_only=True
         self.args.no_rollback=True

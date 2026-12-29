@@ -430,7 +430,7 @@ class Deployment:
         require(config['User'] == 'nonroot' and config['Cmd'] ==
                 ['web', '--addr', '0.0.0.0:3430', '--no-open'], 'unsupported_old_command')
         require(host['RestartPolicy']['Name'] == 'unless-stopped'
-                and host['NetworkMode'] in ('default', 'bridge')
+                and host['NetworkMode'] in ('default', 'bridge', 'magpie_net')
                 and not host.get('Privileged') and not host.get('CapAdd')
                 and not host.get('ExtraHosts') and not host.get('SecurityOpt'), 'unsupported_old_host_config')
         bindings = host['PortBindings']
@@ -525,6 +525,7 @@ class Deployment:
         self.docker('rename', self.a.old_container_id, self.old_name)
         # CREATE + START is Docker run split locally to bind the immutable ID BEFORE it can write.
         self.docker('create', '--pull=never', '--name', self.candidate,
+                    '--network', self.old['HostConfig']['NetworkMode'],
                     '--label', 'magpie.deploy=' + self.token, '--restart', 'unless-stopped', '--user', 'nonroot',
                     '-p', '3425:3425', '-p', '3430:3430', '-v', 'magpie-config:/config:z',
                     '--env-file', str(self.directory / 'runtime.env'), self.a.target_image_id,
