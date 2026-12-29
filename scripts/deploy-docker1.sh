@@ -18,13 +18,15 @@ if [[ $# == 1 && $1 == --enable-https ]]; then
   flock -n 9
   docker=(/usr/bin/docker --host unix:///var/run/docker.sock)
   id=$("${docker[@]}" inspect --format '{{.Id}}' magpie)
+  volume=$("${docker[@]}" volume inspect --format '{{.Mountpoint}}' magpie-config)
+  [[ $volume == /* && -d $volume && ! -L $volume ]]
   state=$("${docker[@]}" exec "$id" /magpie https status)
   if [[ $state == 'HTTPS off' ]]; then
     "${docker[@]}" exec "$id" /magpie https on
   elif [[ $state != 'HTTPS on'* ]]; then
     exit 1
   fi
-  ca=/var/lib/docker/volumes/magpie-config/_data/magpie/mtls/ca.pem
+  ca=$volume/magpie/mtls/ca.pem
   if ! curl -fsS --retry 5 --retry-all-errors --max-time 4 --noproxy '*' --cacert "$ca" \
       --resolve docker1.home.arpa:3425:127.0.0.1 https://docker1.home.arpa:3425/magpie-ca.crt | cmp -s - "$ca"; then
     if [[ $state == 'HTTPS off' ]]; then "${docker[@]}" exec "$id" /magpie https off; fi
@@ -46,6 +48,7 @@ import collections
 import datetime as dt
 import fcntl
 import http.cookiejar
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -430,9 +433,19 @@ class Deployment:
         require(config['User'] == 'nonroot' and config['Cmd'] ==
                 ['web', '--addr', '0.0.0.0:3430', '--no-open'], 'unsupported_old_command')
         require(host['RestartPolicy']['Name'] == 'unless-stopped'
-                and host['NetworkMode'] in ('default', 'bridge')
+                and host['NetworkMode'] in ('default', 'bridge', 'magpie_net')
                 and not host.get('Privileged') and not host.get('CapAdd')
                 and not host.get('ExtraHosts') and not host.get('SecurityOpt'), 'unsupported_old_host_config')
+        self.network_args = []
+        if host['NetworkMode'] == 'magpie_net':
+            networks = self.old['NetworkSettings']['Networks']
+            require(set(networks) == {'magpie_net'}, 'unsupported_networks')
+            endpoint = networks['magpie_net']
+            ipam = endpoint.get('IPAMConfig') or {}
+            address = ipam.get('IPv4Address')
+            require(address and address == endpoint.get('IPAddress') and not ipam.get('IPv6Address'),
+                    'expected_static_ipv4')
+            self.network_args = ['--network', 'magpie_net', '--ip', str(ipaddress.IPv4Address(address))]
         bindings = host['PortBindings']
         require(set(bindings) == {'3425/tcp', '3430/tcp'}, 'unsupported_old_ports')
         for port in ('3425', '3430'):
@@ -524,7 +537,7 @@ class Deployment:
         self.io.run(['/usr/bin/tar', '-tzf', str(archive)], timeout=ARCHIVE_TIMEOUT)
         self.docker('rename', self.a.old_container_id, self.old_name)
         # CREATE + START is Docker run split locally to bind the immutable ID BEFORE it can write.
-        self.docker('create', '--pull=never', '--name', self.candidate,
+        self.docker('create', '--pull=never', '--name', self.candidate, *self.network_args,
                     '--label', 'magpie.deploy=' + self.token, '--restart', 'unless-stopped', '--user', 'nonroot',
                     '-p', '3425:3425', '-p', '3430:3430', '-v', 'magpie-config:/config:z',
                     '--env-file', str(self.directory / 'runtime.env'), self.a.target_image_id,

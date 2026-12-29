@@ -267,6 +267,24 @@ class FakeSystem:
 
 
 class TransactionTests(unittest.TestCase):
+    def test_preserve_kiri_magpie_network(self):
+        self.io.containers[OLD]['HostConfig']['NetworkMode'] = 'magpie_net'
+        self.io.containers[OLD]['NetworkSettings'] = {'Networks': {'magpie_net': {
+            'IPAMConfig': {'IPv4Address': '192.0.2.17', 'IPv6Address': ''},
+            'IPAddress': '192.0.2.17'}}}
+        self.args.accept_only = True
+        self.assertEqual(self.execute(), 0)
+        create, = [call for call in self.io.calls if 'create' in call]
+        self.assertEqual(create[create.index('--network') + 1], 'magpie_net')
+        self.assertEqual(create[create.index('--ip') + 1], '192.0.2.17')
+
+    def test_kiri_dynamic_address_cannot_stop_production(self):
+        self.io.containers[OLD]['HostConfig']['NetworkMode'] = 'magpie_net'
+        self.io.containers[OLD]['NetworkSettings'] = {'Networks': {'magpie_net': {
+            'IPAMConfig': None, 'IPAddress': '192.0.2.17'}}}
+        self.assertEqual(self.execute(), 1)
+        self.assertFalse(any('stop' in call for call in self.io.calls))
+
     def test_mismatch_preserves_candidate_and_field_diff(self):
         self.io.mode = 'model_list'
         self.assertEqual(self.execute(), 0)
