@@ -3,7 +3,7 @@
 由 `python3 scripts/forkctl.py sync` 生成。改动请登记在 [patches.yaml](patches.yaml)。
 
 当前正式生产为 **0.1.7906-p1**，构建 `408f26d0ab5ef56eab0f87104fad53ea82f7b305`，镜像 `sha256:1fbb3166f6269ff0983826a56088aeafc675fbe7aad1dbbfc47d30fb03d4a48f`。
-集成基线为 `v0.1.7906`，提交 `61a9d7bcfd009c2e111c4ff6b97793684ae801db`。
+集成基线为 `v0.1.7994`，提交 `a708800eb54b741f1a3dc5c70070e98cd9363e74`。
 生产引用只指向构建提交。即时验收后须通过独立十分钟观察，保留原始 ACCEPTED 回执。
 [晋级证据](docs/fork/production.json) · [流程](docs/fork/README.md) · [部署报告](docs/fork/evidence/) · [迁移前台账](docs/fork/archive/patches-through-7744-p4.md)
 
@@ -32,7 +32,7 @@
 | queued-model-3213 | active | 上游 #3213 · 明确点名当前模型队列的 5xx 只暂停该模型，保留原有重试、过载与整账号额度判定 | `TestQueuedModelRestsAlone`, `TestQueuedModelScope`, `TestQueuedModelPrecedence`, `TestQueuedModelOnTwoMates`, `TestQueuedModelFallback` |
 | claude-fixture-3280 | active | #3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、缓存标记与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。 | `TestClaudeClientCacheAbsentUnchanged`, `TestClaudeCodeEnvironmentInAUserTurnIsTheCallers` |
 | fixture-compat | active | 保留现有跨环境夹具调整，逐轮核对上游 | `TestAgyShell`, `TestGrokReasoningGoesBackThroughOtherAPIs` |
-| docker1 | active | 生产部署事务与回执 | `test_mismatch_preserves_candidate_and_field_diff` |
+| docker1 | active | 生产部署事务与回执，切换时保留 magpie_net | `test_mismatch_preserves_candidate_and_field_diff`, `test_preserve_magpie_network` |
 | governance | active | 分支、登记、监测及晋级工具 | `test_replaced`, `test_unregistered` |
 | 10412 | absorbed | 上游已保留 invalid_prompt，升级时双端复验 | `TestLateInvalidPromptKeepsCode`, `TestPolicyRefusalShapes` |
 | 3035 | suspended | 遵循上游格式能力与 schema 错误分类 | 升级复评 |
