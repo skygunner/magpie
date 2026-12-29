@@ -2,6 +2,8 @@
 
 当前补丁见 [PATCHES.md](../../PATCHES.md)，源清单为 [patches.yaml](../../patches.yaml)。[正式生产记录](production.json) 绑定实际构建、镜像与观察证据。历史迁移前的逐轮说明见 [归档](archive/patches-through-7744-p4.md)。旧部署流程仅供追溯。
 
+[Hindsight 记忆整合专用路由](evidence/2026-12-29-hindsight-long/README.md) 记录整合和去重共用的模型配置、候选顺序及非流式基线。[B1 流式试运行](evidence/2026-12-29-hindsight-long/b1-trial.md) 记录扩展校验、业务结果和回退步骤。
+
 ## 入口与分工
 
 | 工作位置或引用 | 用途 |
