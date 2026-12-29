@@ -2,7 +2,7 @@
 
 由 `python3 scripts/forkctl.py sync` 生成。改动请登记在 [patches.yaml](patches.yaml)。
 
-当前正式生产为 **0.1.7994-p2**，构建 `863297ca99ca0b9c993eea1d3f2d8b817a5d4f0d`，镜像 `sha256:97977cd04d6aaca81e1d42862b4e93f7469b6e11903cdf707b69d79aaa11efd4`。
+当前正式生产为 **0.1.7994-p3**，构建 `75135dbea85f4eaa6ac71c042039a83629340b3d`，镜像 `sha256:d4038cfeb70ac57707500ea73360ce225d62b1769e2cb29bc22ca6dcc11a5c5c`。
 集成基线为 `v0.1.7994`，提交 `a708800eb54b741f1a3dc5c70070e98cd9363e74`。
 生产引用只指向构建提交。即时验收后须通过独立十分钟观察，保留原始 ACCEPTED 回执。
 [晋级证据](docs/fork/production.json) · [流程](docs/fork/README.md) · [部署报告](docs/fork/evidence/) · [迁移前台账](docs/fork/archive/patches-through-7744-p4.md)
