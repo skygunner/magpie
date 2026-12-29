@@ -254,10 +254,12 @@ patches:
   - internal/gateway/observe.go
   - internal/gateway/protocol_reply.go
   - internal/gateway/protocol_reply_test.go
+  - internal/gateway/told_names_words_test.go
   - internal/gateway/trace.go
   tests:
   - internal/gateway/protocol_reply_test.go#TestProtocolFailureKeepsHTTPStatus
-  commits: []
+  - internal/gateway/told_names_words_test.go#TestReplyWritersSayWhatIsBeneath
+  commits: [833292cdecd08a7b1c80744e21c5e40c2b14d920]
 - id: usage-route
   status: active
   reason: P5 · 标记中途转交与重试成功，同页关联唯一最终状态，保留原始错误

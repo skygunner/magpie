@@ -24,7 +24,7 @@
 | tool-limit | active | 工具数超过上游限制时保留完整工具回退 | `TestGroupFailsOverAToolCountLimit` |
 | raccoon-chat | active | 折叠重复的推理别名 | `TestRaccoonReasoningRelay` |
 | raccoon-schema | active | JSON Schema 绕开不兼容候选，保留原始 schema | `TestRaccoonSchemaGroup` |
-| reply-diagnostics | active | 只保留有限响应检查和已提交 HTTP 状态 | `TestProtocolFailureKeepsHTTPStatus` |
+| reply-diagnostics | active | 只保留有限响应检查和已提交 HTTP 状态 | `TestProtocolFailureKeepsHTTPStatus`, `TestReplyWritersSayWhatIsBeneath` |
 | usage-route | active | P5 · 标记中途转交与重试成功，同页关联唯一最终状态，保留原始错误 | `usage-ledger-detail.test.cjs`, `ledger-retried.test.cjs`, `TestSearchRowKeepsRouteAndArchive` |
 | route-navigation | active | 从用量进入时展示所选路由 | `usage-routing-visible.test.cjs` |
 | wheel-scroll | active | 恢复被打断的像素滚动 | `view-open-wheel.test.cjs` |
