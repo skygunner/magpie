@@ -68,6 +68,9 @@ if __name__ == '__main__' and sys.argv[0] in ('-', '-c'):
 UTC = dt.timezone.utc
 DOCKER = ['/usr/bin/docker', '--host', 'unix:///var/run/docker.sock']
 ROOT = Path('/var/lib/magpie-deploy')
+CONFIG = Path('/mnt/docker-data/kiri/volumes/magpie-config/_data')
+ARCHIVE = Path('/mnt/docker-data/magpie-request-archive')
+ARCHIVE_DEST = '/config/magpie/request-archive'
 POLL = 3.0
 OBSERVE = 2760.0
 COMMAND_TIMEOUT = 20
@@ -381,10 +384,36 @@ class Deployment:
         require(info['Id'] == self.a.old_container_id and info['Image'] == self.a.old_image_id,
                 'old_identity_changed')
         require(info['Name'] in ('/magpie', '/' + self.old_name), 'old_name_changed')
-        require(len(info['Mounts']) == 1 and info['Mounts'][0]['Name'] == 'magpie-config'
-                and info['Mounts'][0]['Destination'] == '/config' and info['Mounts'][0]['RW'],
-                'unsupported_volume_layout')
+        mounted = self.archive_mount(info)
+        if self.old:
+            require(mounted == self.archive_mount(self.old), 'old_mount_changed')
         return info
+
+    @staticmethod
+    def archive_mount(info):
+        mounts = {m['Destination']: m for m in info['Mounts']}
+        extra = mounts.pop(ARCHIVE_DEST, None)
+        require(len(info['Mounts']) == 1 + bool(extra) and set(mounts) == {'/config'}
+                and mounts['/config'].get('Name') == 'magpie-config' and mounts['/config']['RW'],
+                'unsupported_volume_layout')
+        if extra:
+            require(extra['Type'] == 'bind' and extra['Source'] == str(ARCHIVE) and extra['RW'],
+                    'unexpected_archive_mount')
+        return bool(extra)
+
+    def check_archive(self):
+        local = CONFIG / 'magpie/request-archive'
+        require(self.volume.resolve(strict=True) == CONFIG and local.resolve() == local
+                and ARCHIVE.resolve() == ARCHIVE, 'unexpected_archive_path')
+        source = local if self.split else ARCHIVE
+        require(source.is_dir() and not source.is_symlink() and source.stat().st_mode & 0o077 == 0,
+                'unsafe_archive_directory')
+        if self.split:
+            require(self.no_rollback and not os.path.lexists(ARCHIVE)
+                    and local.stat().st_dev == ARCHIVE.parent.stat().st_dev, 'unsafe_archive_move')
+        else:
+            require(not local.exists() or not any(local.iterdir()),
+                    'archive_missing_or_shadowed')
 
     def volume_idle(self, permitted):
         ids = set(self.docker('ps', '--no-trunc', '--filter', 'volume=magpie-config',
@@ -443,6 +472,15 @@ class Deployment:
         self.volume = Path(volume['Mountpoint'])
         require(self.volume.is_absolute() and self.volume.is_dir() and not self.volume.is_symlink(),
                 'invalid_volume_path')
+        require(os.access('/usr/bin/zstd', os.X_OK), 'missing_zstd')
+        self.split = getattr(self.a, 'split_archive', False)
+        mounted = self.archive_mount(self.old)
+        require(not (mounted and self.split), 'archive_already_split')
+        self.external = mounted or self.split
+        if self.external:
+            self.check_archive()
+        else:
+            require(not os.path.lexists(ARCHIVE), 'missing_archive_mount')
         self.volume_idle([self.a.old_container_id])
         settings = self.volume / 'magpie/settings.json'
         self.probe_tls = {}
@@ -517,21 +555,28 @@ class Deployment:
         require(self.old_checked()['State']['Status'] == 'exited', 'old_stop_not_confirmed')
         self.volume_idle([])
         self.usage(self.io.now())  # Validate the old log tail and fix the new run's starting offset.
-        archive = self.directory / 'volume.tgz'
-        self.io.run(['/usr/bin/tar', '--numeric-owner', '-C', str(self.volume), '-czf', str(archive), '.'],
+        mount = []
+        if self.external:
+            self.check_archive()
+            if self.split:
+                (CONFIG / 'magpie/request-archive').rename(ARCHIVE)
+            mount = ['--mount', f'type=bind,src={ARCHIVE},dst={ARCHIVE_DEST}']
+        archive = self.directory / 'volume.tar.zst'
+        self.io.run(['/usr/bin/tar', '--numeric-owner', '-C', str(self.volume), '-I', 'zstd -1 -T2', '-cf', str(archive), '.'],
                     timeout=ARCHIVE_TIMEOUT)
         os.chmod(archive, 0o600)
-        self.io.run(['/usr/bin/tar', '-tzf', str(archive)], timeout=ARCHIVE_TIMEOUT)
+        self.io.run(['/usr/bin/tar', '-tf', str(archive)], timeout=ARCHIVE_TIMEOUT)
         self.docker('rename', self.a.old_container_id, self.old_name)
         # CREATE + START is Docker run split locally to bind the immutable ID BEFORE it can write.
         self.docker('create', '--pull=never', '--name', self.candidate,
                     '--network', self.old['HostConfig']['NetworkMode'],
                     '--label', 'magpie.deploy=' + self.token, '--restart', 'unless-stopped', '--user', 'nonroot',
-                    '-p', '3425:3425', '-p', '3430:3430', '-v', 'magpie-config:/config:z',
+                    '-p', '3425:3425', '-p', '3430:3430', '-v', 'magpie-config:/config:z', *mount,
                     '--env-file', str(self.directory / 'runtime.env'), self.a.target_image_id,
                     'web', '--addr', '0.0.0.0:3430', '--no-open')
-        self.owned_new()
+        info = self.owned_new()
         require(self.new_id is not None, 'candidate_missing')
+        require(self.archive_mount(info) == self.external, 'candidate_archive_mount_mismatch')
         require(self.named('magpie') is None, 'name_taken_before_start')
         self.docker('rename', self.new_id, 'magpie')
         require(self.named('magpie') == self.new_id, 'new_name_mismatch')
@@ -849,6 +894,7 @@ def main():
     parser.add_argument('--old-image-id', help='optional assertion, full sha256 ID')
     parser.add_argument('--accept-only', action='store_true', help='finish after healthy API and real inference checks')
     parser.add_argument('--no-rollback', action='store_true', help='leave containers in place on failure for forward repair')
+    parser.add_argument('--split-archive', action='store_true', help='move the local request archive out of the Kiri config volume once')
     parser.add_argument('--expected-snapshot', help='private reviewed baseline/candidate snapshots bound to target image ID')
     parser.add_argument('--refresh-https-url', action='store_true', help='republish the running HTTPS gateway with its TLS URL, using the same image')
     args = parser.parse_args()

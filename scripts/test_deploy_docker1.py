@@ -150,7 +150,7 @@ class FakeSystem:
         self.assert_safe_args(argv)
         if argv[:len(g.DOCKER)] != g.DOCKER:
             if argv[0] == '/usr/bin/tar':
-                self.fault('backup' if '-czf' in argv else 'archive_check' if '-tzf' in argv else 'restore')
+                self.fault('backup' if '-cf' in argv else 'archive_check' if '-tf' in argv else 'restore')
             if argv[0] == '/usr/bin/find': self.fault('clean_volume')
             for arg in argv:
                 if arg.startswith('/') and arg != argv[0]:
@@ -201,6 +201,10 @@ class FakeSystem:
             assert env.stat().st_mode & 0o777 == 0o600
             assert SENTINEL in env.read_text()
             self.containers[NEW]=self.container(NEW,'/'+name,TARGET,token=token)
+            if '--mount' in args:
+                assert args[args.index('--mount')+1] == f'type=bind,src={g.ARCHIVE},dst=/config/magpie/request-archive'
+                self.containers[NEW]['Mounts'].append(dict(Type='bind', Source=str(g.ARCHIVE),
+                    Destination='/config/magpie/request-archive', RW=True))
             result=(NEW+'\n').encode()
         elif command == 'start':
             cid=args[1]
@@ -816,6 +820,45 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(self.result['observation_seconds'],0)
         self.assertFalse((self.deploy.directory/'runtime.env').exists())
 
+    def test_archive_split_and_next_backup(self):
+        self.args.no_rollback = self.args.accept_only = self.args.split_archive = True
+        folder = self.io.volume / 'magpie/request-archive'
+        folder.mkdir(mode=0o700)
+        (folder / 'history').write_text('saved')
+        external = self.path / 'archive'
+        with patch.object(g, 'ARCHIVE', external), patch.object(g, 'CONFIG', self.io.volume.resolve()):
+            self.assertEqual(self.execute(), 0)
+            self.assertEqual((external / 'history').read_text(), 'saved')
+            self.assertFalse(folder.exists())
+            names = subprocess.check_output(['tar', '-tf', self.deploy.directory / 'volume.tar.zst'])
+            self.assertIn(b'./magpie/providers.json', names)
+            self.assertNotIn(b'request-archive', names)
+            self.io.containers[OLD]['Mounts'] = self.io.containers[NEW]['Mounts'][::-1]
+            self.args.split_archive = False
+            self.assertTrue(g.Deployment(self.args, self.io, self.root).archive_mount(self.io.containers[OLD]))
+            self.io.containers[OLD]['Mounts'][0]['Source'] = '/other'
+            with self.assertRaises(g.Failure):
+                self.deploy.old_checked()
+
+    def test_existing_archive_remains_mounted(self):
+        self.args.accept_only = True
+        external = self.path / 'archive'
+        external.mkdir(mode=0o700)
+        (external / 'history').write_text('saved')
+        self.io.containers[OLD]['Mounts'].append(dict(Type='bind', Source=str(external),
+            Destination='/config/magpie/request-archive', RW=True))
+        with patch.object(g, 'ARCHIVE', external), patch.object(g, 'CONFIG', self.io.volume.resolve()):
+            self.assertEqual(self.execute(), 0)
+            self.assertTrue(self.deploy.archive_mount(self.io.containers[NEW]))
+            self.assertEqual((external / 'history').read_text(), 'saved')
+
+    def test_split_rejects_existing_destination_before_stop(self):
+        self.args.no_rollback = self.args.split_archive = True
+        (self.io.volume / 'magpie/request-archive').mkdir(mode=0o700)
+        with patch.object(g, 'ARCHIVE', self.path), patch.object(g, 'CONFIG', self.io.volume.resolve()):
+            self.assertEqual(self.execute(), 1)
+        self.assertFalse(any('stop' in call for call in self.io.calls))
+
     def test_preserve_magpie_network(self):
         self.io.containers[OLD]['HostConfig']['NetworkMode'] = 'magpie_net'
         self.args.accept_only = True
@@ -831,7 +874,7 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(self.result['outcome'],'FAILED_NO_ROLLBACK')
         self.assertEqual(self.io.containers[NEW]['Name'],'/magpie')
         self.assertEqual(self.io.containers[OLD]['State']['Status'],'exited')
-        self.assertTrue((self.deploy.directory/'volume.tgz').exists())
+        self.assertTrue((self.deploy.directory/'volume.tar.zst').exists())
         self.assertFalse((self.deploy.directory/'runtime.env').exists())
 
     def test_accept_only_rolls_back_failed_inference(self):

@@ -46,6 +46,17 @@ git merge --no-ff --no-commit "refs/tags/v$VERSION"
 
 在授权的生产切换前执行独立容器预验收，使用已测入口、锁、停机备份、完整 ID、预审快照及 `--accept-only --no-rollback`。遇到失败保留现场，通知所有者，在新版本前向修复。每次尝试都在 [evidence](evidence/) 留脱敏说明。原始资料留在私有目录，禁止提交密钥、请求、配置或原始日志。
 
+docker1 使用 Kiri，主卷 magpie-config 挂载到 /config。请求归档单独从
+/mnt/docker-data/magpie-request-archive 读写挂载到 /config/magpie/request-archive。
+首次分离才使用 --split-archive 和 --no-rollback。停止唯一写入者后同盘重命名，
+后续升级自动沿用挂载。主卷下的同名目录必须为空。恢复旧版也要重建双挂载，
+不要直接启动分离前的单卷容器。旧备份中的归档不可覆盖当前目录。
+
+停机备份只打包主卷，文件为 volume.tar.zst，使用 zstd -1 -T2，启动前用
+tar -tf 校验。隔离恢复时先把主卷解包到空卷，检查 UID 和权限，再挂载独立归档。
+旧版 volume.tgz 继续保留。新备份不含历史请求归档，归档仍由应用按容量淘汰。
+
+
 入口返回成功后，在干净的 `integration/nightly` 分支执行以下命令。RELEASE 含 -pN，BUILD 是完整构建提交，RUN 为私有轮次目录。按工作站升级说明保留 remote、image、source.tar.gz、build.exit、smoke.exit。Docker 主机同一目录保留 source.tar.gz 和 build.log，部署单元名与远程目录末级相同。
 
 ```bash
