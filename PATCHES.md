@@ -35,6 +35,7 @@
 | docker1 | active | 保留 magpie_net 和独立请求归档挂载，停机时只用 zstd 备份主卷 | `test_mismatch_preserves_candidate_and_field_diff`, `test_preserve_magpie_network`, `test_archive_split_and_next_backup`, `test_existing_archive_remains_mounted`, `test_split_rejects_existing_destination_before_stop` |
 | governance | active | 分支、登记、监测及晋级工具 | `test_replaced`, `test_unregistered` |
 | 10412 | absorbed | 上游已保留 invalid_prompt，升级时双端复验 | `TestLateInvalidPromptKeepsCode`, `TestPolicyRefusalShapes` |
+| 11920 | active | Responses 组内遇到 Command Code 仅指向 input 的通用拒绝时，安全可重放的请求交给下一候选，原账号不冷却 | `TestGroupUnnamedInputFallback`, `TestGroupUnnamedInputAfterOutput` |
 | 3035 | suspended | 遵循上游格式能力与 schema 错误分类 | 升级复评 |
 | 3487 | suspended | 不覆盖余额解释 | 升级复评 |
 | 3791 | suspended | 499 不计入慢候选惩罚 | 升级复评 |
@@ -55,3 +56,4 @@
 - [#9639](https://github.com/yetone/magpie/issues/9639#issuecomment-8136669727) · recent-slow, nested-pace · [fix/scoped-slow-ties](https://github.com/skygunner/magpie/tree/fix/scoped-slow-ties) · [966154d9f](https://github.com/skygunner/magpie/commit/966154d9f9538ccd1048b4bdc5b016e43ddc3009) · 三策略优先级、路径隔离、恢复及启用条件
 - [#2670](https://github.com/yetone/magpie/issues/2670#issuecomment-8136668862) · chat-tool · [fix/isolate-tools-conflict](https://github.com/skygunner/magpie/tree/fix/isolate-tools-conflict) · [0e6e839f3](https://github.com/skygunner/magpie/commit/0e6e839f31e4ef376d8936936184cdc9bcb9557c) · 工具冲突后普通Chat不改道，保留仅Chat回退
 - [#3948](https://github.com/yetone/magpie/issues/3948#issuecomment-8136669302) · reply-diagnostics · [fix/protocol-reply-evidence](https://github.com/skygunner/magpie/tree/fix/protocol-reply-evidence) · [8d6788730](https://github.com/skygunner/magpie/commit/8d67887306f7576eba0ca5f1dd546b39935581e7) · 畸形200记协议错误，保留响应，截断和流式不误判
+- [#11920](https://github.com/yetone/magpie/issues/11920#issuecomment-8207058653) · 11920 · [fix/command-code-input-fallback](https://github.com/skygunner/magpie/tree/fix/command-code-input-fallback) · [24a848ad7](https://github.com/skygunner/magpie/commit/24a848ad71634e1249b099a9f0d35342e1c84936) · 400 和 422 组内切换、账号不冷却、透传与有状态请求保护、部分输出后不重放
