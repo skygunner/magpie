@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"net/http"
 	"slices"
 	"strings"
 
@@ -49,6 +50,24 @@ func unnamedInput(b []byte) bool {
 }
 
 var unnamedInputWords = lazyre.New(`(?i)the provider rejected this request \((?:type: invalid_request_error|code: invalid_value), param: input(?:\[\d+\](?:\.type)?)?\)`)
+
+// Command Code can reject the entire input without naming an item. After
+// the more specific repairs, another member may accept the unchanged turn.
+func (h *holdWriter) inputFallback(r *http.Request, body []byte) bool {
+	if !badRequest(h.status) || h.given || h.noRetry || h.failure != 0 || !h.mayAskAgain() || h.retryRules().passes(h.status) {
+		return false
+	}
+	fault := h.errBody()
+	if !unnamedInput(fault) || !unnamedRefusal(h.p.Name, fault) {
+		return false
+	}
+	if inCompaction(r.Context()) || compactionTriggerIn(body) || sealedTaskIn(body) || isPredictionKind(requestCallKind(r.Header, requestSessionMetadata(r.Header, body))) {
+		return false
+	}
+	// ExtraBody can replace the tool list after the replay check.
+	return !noReplay(r.Context()) && h.p.ExtraBody["tools"] == nil && h.p.ExtraBody["!tools"] == nil &&
+		canRetryInference(r, provider.Responses, h.p, body)
+}
 
 // unnamedRefusal reports whether b, the body of a 400 of the provider
 // called name, says nothing of what was wrong with the request: Command
