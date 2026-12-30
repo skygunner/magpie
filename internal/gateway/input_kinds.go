@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"net/http"
 	"slices"
 	"strings"
 
@@ -49,6 +50,48 @@ func unnamedInput(b []byte) bool {
 }
 
 var unnamedInputWords = lazyre.New(`(?i)the provider rejected this request \((?:type: invalid_request_error|code: invalid_value), param: input(?:\[\d+\](?:\.type)?)?\)`)
+
+// Command Code can reject the entire input without naming an item. After
+// the more specific repairs, another member may accept the unchanged turn.
+func (h *holdWriter) inputFallback(r *http.Request, body []byte) bool {
+	if !badRequest(h.status) || h.given || h.noRetry || h.failure != 0 || !h.mayAskAgain() || h.retryRules().passes(h.status) {
+		return false
+	}
+	fault := h.errBody()
+	if !unnamedInput(fault) || !unnamedRefusal(h.p.Name, fault) {
+		return false
+	}
+	if inCompaction(r.Context()) || compactionTriggerIn(body) || sealedTaskIn(body) || isPredictionKind(requestCallKind(r.Header, requestSessionMetadata(r.Header, body))) {
+		return false
+	}
+	// Stored turns, server-side tools and continuations can have side effects.
+	if !isAgentTurn(r) || r.Method != http.MethodPost || unaryCompact(r) || ixAsked(r.Context()) || h.p.PluginPassesThrough() {
+		return false
+	}
+	if a := prevAskOf(r.Context()); a != nil && a.id != "" {
+		return false
+	}
+	for _, k := range []string{"background", "store"} {
+		if topView(body, k).Bool() || h.p.ExtraBody[k] != nil || h.p.ExtraBody["!"+k] != nil {
+			return false
+		}
+	}
+	for _, k := range []string{"conversation", "previous_response_id", "mcp_servers", "web_search_options"} {
+		if topView(body, k).Exists() || h.p.ExtraBody[k] != nil || h.p.ExtraBody["!"+k] != nil {
+			return false
+		}
+	}
+	tools := topView(body, "tools")
+	if h.p.ExtraBody["tools"] != nil || h.p.ExtraBody["!tools"] != nil || tools.Exists() && !tools.IsArray() {
+		return false
+	}
+	for _, tool := range tools.Array() {
+		if tool.Get("type").String() != "function" {
+			return false
+		}
+	}
+	return true
+}
 
 // unnamedRefusal reports whether b, the body of a 400 of the provider
 // called name, says nothing of what was wrong with the request: Command

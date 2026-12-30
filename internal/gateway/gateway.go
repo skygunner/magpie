@@ -7943,7 +7943,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				continue
 			}
 		}
-		if !last && (hw.failed() && shapeRefused(hw.code(), hw.errBody()) || !hw.passing && pluginShapeRefused(hw.code(), hw.header)) {
+		inputRefused := !last && isGroup && !pass && pin == "" && checkpoint == nil && aff.Why != "strict" &&
+			from == provider.Responses && call.To == provider.Responses && hw.inputFallback(r, attemptBody)
+		if inputRefused || !last && (hw.failed() && shapeRefused(hw.code(), hw.errBody()) || !hw.passing && pluginShapeRefused(hw.code(), hw.header)) {
 			// a request this vendor's API can't read (xAI's 422 over an
 			// input item it doesn't know, #350) another's may: the next is
 			// asked once, as each is, and this one doesn't rest. A plugin
