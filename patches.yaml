@@ -456,7 +456,7 @@ patches:
   - 1fb7b5db4
 - id: hindsight-streaming-b1
   status: active
-  reason: Hindsight 整合和去重通过独立 provider 消费 Responses 流，完整终态交回原解析和重试流程
+  reason: Hindsight 整合和去重通过独立 provider 消费 Responses 流，去重按 scope 走 fast-cheap，完整终态交回原解析和重试流程
   terms:
   - OpenAIResponsesLLM
   - response.completed
@@ -468,6 +468,7 @@ patches:
   - integrations/hindsight/test_streaming_responses.py
   commits:
   - fe451debf
+  - e42f76fca
 - id: '3035'
   status: suspended
   reason: 遵循上游格式能力与 schema 错误分类
