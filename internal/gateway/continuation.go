@@ -796,8 +796,10 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 				heard, stopKeep := keepThroughSilence(keepaliveEvery, &wmu, func() {
 					if failed == "" && !cut && !relooped && sw.quiet() >= keepaliveEvery/2 {
 						enc.keepalive()
+						sw.settle() // the reader is waiting already
 					}
 				})
+				apart := sw.settled(rd, &wmu)
 				serr = readSSEAlive(rd, func(_, data string) error {
 					wmu.Lock()
 					defer wmu.Unlock()
@@ -830,6 +832,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 					alive()
 				})
 				stopKeep()
+				apart()
 				res.Body.Close()
 				if errors.Is(serr, errStreamCut) || errors.Is(serr, errDoneSaid) {
 					// a cut's error event is in hand; a [DONE] said
@@ -889,6 +892,18 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 			if held != nil {
 				held()
 			}
+			if zen != nil && zen.retry && r.Context().Err() == nil {
+				zen.answer(r.Context(), req, s.askTranslated(p, actual, model, r.Header, http.Header{}), func(ev Event) {
+					if ev.Kind == KAlive {
+						alive()
+					} else {
+						emit(ev)
+					}
+				})
+				if failed != "" {
+					break
+				}
+			}
 			if (empty || counts && uncounted(this) || voids && stop == "" || chatThoughtEmpty(actual, tail.thought, tail.hasUsage, stop)) && !said && answersNothing(stop) {
 				if !budgeted && empties < emptyRetries(w, r.Context()) && r.Context().Err() == nil && !p.PassesErrors() {
 					// asked again here first, for the agent to have the
@@ -919,6 +934,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 				// at the same limit: its budget is spent, and a second ask
 				// at the same max_tokens would mostly spend it twice over
 				// before the error (#2972, its review)
+				fails := cutVoidFailed(p.Name, 0, 0)
 				if named > 0 {
 					// asked again here, once, for more than the request
 					// named (voided), the reasoning the client has staying
@@ -934,10 +950,10 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 						enc.keepalive()
 						continue
 					}
-					failed = msg
-					break
-				}
-				if !budgeted && request.MaxTokens <= 0 && s.noteVoid(p, model, this.Output) && r.Context().Err() == nil {
+					if fails = msg; smallVoid(this.Output, request.MaxTokens) {
+						fails = "" // goes as it came
+					}
+				} else if !budgeted && request.MaxTokens <= 0 && s.noteVoid(p, model, this.Output) && r.Context().Err() == nil {
 					// the request named no limit, and the API's own
 					// default cut it: asked again here, once, for the
 					// room the model has (voidRoom), the reasoning the
@@ -951,8 +967,10 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 						continue
 					}
 				}
-				failed = cutVoidFailed(p.Name, 0, 0)
-				break
+				if fails != "" {
+					failed = fails
+					break
+				}
 			}
 			for _, ev := range kept {
 				enc.event(ev)

@@ -1,12 +1,14 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// Settings' search reads each row's words once a letter, not once for each
-// time it asks what is found (up to four times: the words, a concept's
-// settings, the related ones, then the draw). Reading them was most of the
-// first letter's time on a long list. What it shows is the same as when it
-// reads them every time: after every letter the search runs once as it is
-// and once more keeping nothing, on the same page at the same moment, and
-// the whole Settings page is the same after both, with rows renamed, added
-// and taken away between letters. No backend, the API is faked here.
+// Settings' search reads a row's words once, not once for each time it asks
+// what is found (up to four times: the words, a concept's settings, the
+// related ones, then the draw) and not again for each search a letter
+// makes (what it draws and each script that comes in search again): only a
+// part touched since is read again. Reading them was most of the first
+// letter's time on a long list. What it shows is the same as when it reads
+// them every time: after every letter the search runs once as it is and
+// once more keeping nothing, on the same page at the same moment, and the
+// whole Settings page is the same after both, with rows renamed, added and
+// taken away between letters. No backend, the API is faked here.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -52,8 +54,10 @@ function server(lang) {
     let body = await fs.readFile(file);
     if (url.pathname === "/finder.js") {
       const was = String(body);
-      body = was.replace("  kept = {};\n", "  kept = window.readsEach ? null : {};\n");
-      assert.notEqual(body, was, "finder.js keeps what a search reads in `kept`");
+      const each = was.replace("  kept = new Map();\n", "  kept = window.readsEach ? null : new Map();\n");
+      assert.notEqual(each, was, "finder.js keeps what a search asked in `kept`");
+      body = each.replace("part = partRows.get(id);", "part = window.readsEach ? null : partRows.get(id);");
+      assert.notEqual(body, each, "and each part's rows in `partRows`");
     }
     await route.fulfill({ body, contentType });
   };
@@ -141,23 +145,83 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await found("Zebra stripes"), 0, "it isn't found once it is gone");
         assert(shown.size > 12, `the words show different pages: ${shown.size}`);
 
-        // how many times one search reads a row's words
+        // how many times one search reads a row's words: not again while its
+        // part is as it was, once when something in it was touched
         const reads = await page.evaluate(() => {
           const row = document.querySelector("#themeSegs").closest(".row"), of = row.querySelectorAll;
-          const counts = [false, true].map((on) => {
+          const count = (on) => {
             let n = 0;
             row.querySelectorAll = function (s) { if (s === "[data-en]") n++; return of.call(this, s); };
             window.readsEach = on;
             window.setFind();
             return n;
-          });
+          };
+          window.setFind();
+          const counts = [count(false)];
+          row.querySelector(".name").append(" ");
+          counts.push(count(false), count(true));
           delete row.querySelectorAll;
           return counts;
         });
-        assert.equal(reads[0], 1, "a search reads a row's words once");
-        assert(reads[1] > 1, `and more often when nothing is kept: ${reads[1]}`);
+        assert.equal(reads[0], 0, "a search doesn't read a part again that nothing touched");
+        assert.equal(reads[1], 1, "it reads a row's words once when its part was touched");
+        assert(reads[2] > 1, `and more often when nothing is kept: ${reads[2]}`);
         assert.deepEqual(page.errors, []);
       });
     }
+    // what one letter costs: it searched again for what it drew itself (the
+    // rows of the other pages, the HTTPS rows as Network showed), read every
+    // row twice at the first one, and wrote the whole page's marks and the
+    // found rows anew
+    await t.test("a letter runs one search and writes only what changes", async (t) => {
+      const page = await open(t, "en");
+      const got = await page.evaluate(async () => {
+        const q = document.querySelector("#setQ"), v = document.querySelector("#view-settings");
+        const frames = async (n) => { while (n--) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); };
+        const row = document.querySelector("#themeSegs").closest(".row"), of = row.querySelectorAll;
+        let searches = 0, reads = 0;
+        const find = window.setFind;
+        window.setFind = () => { searches++; find(); };
+        const type = async (s) => {
+          searches = reads = 0;
+          row.querySelectorAll = function (s) { if (s === "[data-en]") reads++; return of.call(this, s); };
+          q.value = s;
+          q.dispatchEvent(new Event("input", { bubbles: true }));
+          await frames(4);
+          delete row.querySelectorAll;
+          return [searches, reads];
+        };
+        // each part has been shown once, so what it asks for is there
+        await type("p");
+        await type("");
+        v.querySelector("#setPage-general .row").append(" "); // the part is to be read again
+        q.blur();
+        q.focus();
+        await frames(6);
+        const out = { first: await type("p") };
+        const found = () => new Map([...v.querySelectorAll(".find-row, .feat-find")].map((r) => [r.closest(".set-page").dataset.page + " " + (r.dataset.key || r.dataset.id) + " " + r.textContent, r]));
+        const was = found(), marks = [];
+        const seen = new MutationObserver((rs) => { for (const r of rs) if (r.target.matches(".row, .list, .row-head")) marks.push([r.oldValue, r.target.className]); });
+        seen.observe(v, { subtree: true, attributeFilter: ["class"], attributeOldValue: true });
+        out.second = await type("pr");
+        seen.disconnect();
+        const now = found(), both = [...now.keys()].filter((k) => was.has(k));
+        out.both = both.length;
+        out.anew = both.filter((k) => was.get(k) !== now.get(k));
+        out.marks = marks.length;
+        out.idle = marks.filter(([a, b]) => a === b).length;
+        out.end = await type("");
+        out.missed = v.querySelectorAll(".set-miss").length;
+        return out;
+      });
+      assert.deepEqual(got.first, [1, 0], "the first letter searches once, and the focus read the rows for it");
+      assert.deepEqual(got.second, [1, 0], "and the next one too");
+      assert(got.both > 1, `both letters find some of the same: ${got.both}`);
+      assert.deepEqual(got.anew, [], "a row both letters find stays the one it was");
+      assert(got.marks > 0, "some rows come or go");
+      assert.equal(got.idle, 0, "no mark is written that was there");
+      assert.deepEqual([got.end, got.missed], [[0, 0], 0], "the search's end searches no more and leaves no mark");
+      assert.deepEqual(page.errors, []);
+    });
   });
 }

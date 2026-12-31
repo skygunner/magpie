@@ -313,8 +313,7 @@ func checkClaudeClientCacheAbsentUnchanged(t *testing.T) {
 		var turn struct {
 			Message struct {
 				Content []struct {
-					Text         string
-					CacheControl map[string]string `json:"cache_control"`
+					Text string
 				}
 			}
 		}
@@ -325,7 +324,7 @@ func checkClaudeClientCacheAbsentUnchanged(t *testing.T) {
 			t.Fatal("ordinary prompt has no content")
 		}
 		block := turn.Message.Content[0]
-		if block.Text != "<external_system_instructions>\nshared\n</external_system_instructions>\n\n" || len(block.CacheControl) != 2 || block.CacheControl["ttl"] != "1h" || block.CacheControl["type"] != "ephemeral" {
+		if block.Text != "<external_system_instructions>\nshared\n</external_system_instructions>\n\n" || strings.Contains(raw, `"cache_control"`) {
 			t.Fatalf("ordinary prompt changed: %+v", block)
 		}
 	}

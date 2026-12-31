@@ -22,7 +22,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { test } = require("node:test");
 const { chromium, webkit } = require("playwright");
-const reader = require("./reader.cjs");
+const { openPage } = require("./reader.cjs");
 
 const assets = process.env.MAGPIE_OPEN_WHEEL_ASSETS || path.resolve(__dirname, "../assets");
 const now = new Date();
@@ -136,18 +136,18 @@ for (const engine of ["chromium", "webkit"]) {
           assert.equal(await p.evaluate(() => localStorage.getItem("magpie.unheardWheels")), "1", "wheels the page never heard are learned");
         }
         const view = p.locator("#view-" + name);
-        // opened again: what it drew the first time is there while it reads again
+        // At 420px Usage and Routing are in More (#8144).
+        // Opened again: what it drew the first time is there while it reads again
         if (visit === "opened again") {
-          await reader.openPage(p, name);
+          await openPage(p, name);
           await p.waitForTimeout(1000);
-          await reader.openPage(p, "agents");
+          await openPage(p, "agents");
           await p.waitForTimeout(300);
         }
         let release;
         gate.wait = new Promise((ok) => { release = ok; });
         gate.on = true;
-        await reader.openPage(p, name);
-        await view.waitFor();
+        await openPage(p, name);
         await p.waitForTimeout(150);
         // every frame's place, and how far what was under the pointer the
         // frame before has moved on the screen since

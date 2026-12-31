@@ -193,7 +193,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.deepEqual((await values()).slice(0, 2).map((v) => v.replace(/[^\d.]/g, "")), ["200", "2.4"]);
         // its tokens, the cache's beside in and out, though none was read (#1839)
         assert.equal((await values())[2], w.tokens);
-        // how fast it wrote (#860)
+        // both decode speed and whole-request speed (including first token's wait)
         assert.equal((await values())[3], w.speed);
         assert.deepEqual((await values()).slice(4, 8), ["chatcmpl-77", "/v1/messages → /v1/chat/completions", "Anthropic → Chat", w.subagent]);
         // the first token split: magpie's own 40 ms, the vendor's 660 ms
