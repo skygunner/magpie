@@ -1,6 +1,6 @@
 schema: 1
-upstream: v0.1.7994
-commit: a708800eb54b741f1a3dc5c70070e98cd9363e74
+upstream: v0.1.8105
+commit: 05f6df746c057d332bb23a04f0bdbd91ecb66694
 patches:
 - id: whole-reply
   status: active
@@ -303,7 +303,7 @@ patches:
   commits: []
 - id: wheel-scroll
   status: active
-  reason: 恢复被打断的像素滚动
+  reason: 恢复被打断的像素滚动，沿用上游 1578a9649 的页面导航
   terms:
   - '4385'
   - webkit
@@ -351,7 +351,7 @@ patches:
   - 52532e0f7
 - id: claude-fixture-3280
   status: active
-  reason: '#3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、缓存标记与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。'
+  reason: '#3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、普通请求无缓存标记（4ec4db8bd）与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。'
   terms:
   - '3280'
   - xpg_echo
@@ -569,7 +569,7 @@ contributions:
   commits:
   - 2360847d9d9d913eec57b90a60085f3ebd8b56c6
   - b854c2542ea52d4184372ba777d50f74616a86b7
-  verify: 首提交核对中英文双速度断言，后续重试展示单独验证
+  verify: 7d8ef3e3a 已覆盖中英文双速度断言。独立验证重试和客户端处理展示
 - issue: 11734
   comment: 0
   ids:

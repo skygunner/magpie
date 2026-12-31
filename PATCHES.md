@@ -3,7 +3,7 @@
 由 `python3 scripts/forkctl.py sync` 生成。改动请登记在 [patches.yaml](patches.yaml)。
 
 当前正式生产为 **0.1.7994-p3**，构建 `75135dbea85f4eaa6ac71c042039a83629340b3d`，镜像 `sha256:d4038cfeb70ac57707500ea73360ce225d62b1769e2cb29bc22ca6dcc11a5c5c`。
-集成基线为 `v0.1.7994`，提交 `a708800eb54b741f1a3dc5c70070e98cd9363e74`。
+集成基线为 `v0.1.8105`，提交 `05f6df746c057d332bb23a04f0bdbd91ecb66694`。
 生产引用只指向构建提交。即时验收后须通过独立十分钟观察，保留原始 ACCEPTED 回执。
 [晋级证据](docs/fork/production.json) · [流程](docs/fork/README.md) · [部署报告](docs/fork/evidence/) · [迁移前台账](docs/fork/archive/patches-through-7744-p4.md)
 
@@ -27,10 +27,10 @@
 | reply-diagnostics | active | 只保留有限响应检查和已提交 HTTP 状态 | `TestProtocolFailureKeepsHTTPStatus`, `TestReplyWritersSayWhatIsBeneath` |
 | usage-route | active | P5 · 标记中途转交与重试成功，同页关联唯一最终状态，保留原始错误 | `usage-ledger-detail.test.cjs`, `ledger-retried.test.cjs`, `TestSearchRowKeepsRouteAndArchive` |
 | route-navigation | active | 从用量进入时展示所选路由 | `usage-routing-visible.test.cjs` |
-| wheel-scroll | active | 恢复被打断的像素滚动 | `view-open-wheel.test.cjs` |
+| wheel-scroll | active | 恢复被打断的像素滚动，沿用上游 1578a9649 的页面导航 | `view-open-wheel.test.cjs` |
 | version | active | -pN 版本按上游基础版本比较 | `TestNewerTreatsAProdBuildAsItsBase` |
 | queued-model-3213 | active | 上游 #3213 · 明确点名当前模型队列的 5xx 只暂停该模型，保留原有重试、过载与整账号额度判定 | `TestQueuedModelRestsAlone`, `TestQueuedModelScope`, `TestQueuedModelPrecedence`, `TestQueuedModelOnTwoMates`, `TestQueuedModelFallback` |
-| claude-fixture-3280 | active | #3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、缓存标记与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。 | `TestClaudeClientCacheAbsentUnchanged`, `TestClaudeCodeEnvironmentInAUserTurnIsTheCallers` |
+| claude-fixture-3280 | active | #3280 · 用 printf 原样记录 Claude 测试数据，检查解码后的提示、普通请求无缓存标记（4ec4db8bd）与工作目录说明。仅测试，保留默认 shell 和 xpg_echo 覆盖。 | `TestClaudeClientCacheAbsentUnchanged`, `TestClaudeCodeEnvironmentInAUserTurnIsTheCallers` |
 | fixture-compat | active | 保留现有跨环境夹具调整，逐轮核对上游 | `TestAgyShell`, `TestGrokReasoningGoesBackThroughOtherAPIs` |
 | docker1 | active | 保留 magpie_net 和独立请求归档挂载，停机时只用 zstd 备份主卷 | `test_mismatch_preserves_candidate_and_field_diff`, `test_preserve_magpie_network`, `test_archive_split_and_next_backup`, `test_existing_archive_remains_mounted`, `test_split_rejects_existing_destination_before_stop` |
 | governance | active | 分支、登记、监测及晋级工具 | `test_replaced`, `test_unregistered` |
@@ -50,7 +50,7 @@
 贡献仅覆盖相关 ID 的部分行为。按[升级复评](docs/fork/README.md)逐项验证。
 
 - [#3788](https://github.com/yetone/magpie/issues/3788#issuecomment-8131549974) · whole-reply · [fix/3788-whole-reply-timeout](https://github.com/skygunner/magpie/tree/fix/3788-whole-reply-timeout) · [05849030c](https://github.com/skygunner/magpie/commit/05849030c8be36fdc98d498664c73487e70c5c1b), [b29694ba0](https://github.com/skygunner/magpie/commit/b29694ba08d905988d762b69262397832b8236df), [c157184bc](https://github.com/skygunner/magpie/commit/c157184bc372f08dd3c379abe3c1a815c8beedfa) · 整答超时、取消、提交边界、OTLP和编辑器
-- [#10079](https://github.com/yetone/magpie/issues/10079#issuecomment-8131550358) · usage-route · [fix/usage-retry-outcomes](https://github.com/skygunner/magpie/tree/fix/usage-retry-outcomes) · [2360847d9](https://github.com/skygunner/magpie/commit/2360847d9d9d913eec57b90a60085f3ebd8b56c6), [b854c2542](https://github.com/skygunner/magpie/commit/b854c2542ea52d4184372ba777d50f74616a86b7) · 首提交核对中英文双速度断言，后续重试展示单独验证
+- [#10079](https://github.com/yetone/magpie/issues/10079#issuecomment-8131550358) · usage-route · [fix/usage-retry-outcomes](https://github.com/skygunner/magpie/tree/fix/usage-retry-outcomes) · [2360847d9](https://github.com/skygunner/magpie/commit/2360847d9d9d913eec57b90a60085f3ebd8b56c6), [b854c2542](https://github.com/skygunner/magpie/commit/b854c2542ea52d4184372ba777d50f74616a86b7) · 7d8ef3e3a 已覆盖中英文双速度断言。独立验证重试和客户端处理展示
 - [#11734](https://github.com/yetone/magpie/issues/11734) · deadline · [fix/client-request-deadline](https://github.com/skygunner/magpie/tree/fix/client-request-deadline) · [5240c719a](https://github.com/skygunner/magpie/commit/5240c719a9479e76658020f87a05701baebb5ae5) · 上传、排队、重试共享预算，剥离头且不延长父截止时间
 - [#11735](https://github.com/yetone/magpie/issues/11735) · peer-handoff · [fix/timeout-provider-tie](https://github.com/skygunner/magpie/tree/fix/timeout-provider-tie) · [5e27516a6](https://github.com/skygunner/magpie/commit/5e27516a6c0edb2724d296f696a3d7d08a68bb1e) · Smart同级换供应商，手动顺序与已提交流不变
 - [#9639](https://github.com/yetone/magpie/issues/9639#issuecomment-8136669727) · recent-slow, nested-pace · [fix/scoped-slow-ties](https://github.com/skygunner/magpie/tree/fix/scoped-slow-ties) · [966154d9f](https://github.com/skygunner/magpie/commit/966154d9f9538ccd1048b4bdc5b016e43ddc3009) · 三策略优先级、路径隔离、恢复及启用条件
