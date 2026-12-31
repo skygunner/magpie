@@ -137,10 +137,16 @@ class StreamingTests(unittest.IsolatedAsyncioTestCase):
         (body,) = self.requests
         self.assertTrue(body["stream"])
         self.assertFalse(body["store"])
+        self.assertEqual(body["model"], "group/hindsight-long")
         self.assertEqual(body["text"]["format"]["type"], "json_schema")
         self.assertTrue(body["text"]["format"]["strict"])
         self.assertEqual(body["text"]["verbosity"], "low")
         self.assertTrue(stream.closed)
+
+    async def test_dedup_uses_fast_cheap_only(self):
+        await self.call(Events(terminal(message())), scope="consolidation_dedup")
+        await self.call(Events(terminal(message())), scope="consolidation")
+        self.assertEqual([r["model"] for r in self.requests], ["group/fast-cheap", "group/hindsight-long"])
 
     async def test_rebuild_only_complete_items_in_order(self):
         result = await self.call(

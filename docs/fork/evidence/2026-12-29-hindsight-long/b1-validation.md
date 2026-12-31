@@ -20,7 +20,7 @@ uvx ruff check --no-cache integrations/hindsight
 uvx ruff format --check --no-cache --line-length 110 integrations/hindsight
 ```
 
-[12 项测试](../../../../integrations/hindsight/test_streaming_responses.py) 通过，覆盖自定义类加载、整合与去重、推理分离、终态缺失、取消、并发隔离、重试、日志脱敏及超时。Ruff 检查和格式检查通过。生产镜像与测试 wheel 的 llm_wrapper.py 和 openai_responses_llm.py 校验和一致。
+[13 项测试](../../../../integrations/hindsight/test_streaming_responses.py) 通过，覆盖自定义类加载、整合与去重、去重模型分流、推理分离、终态缺失、取消、并发隔离、重试、日志脱敏及超时。Ruff 检查和格式检查通过。生产镜像与测试 wheel 的 llm_wrapper.py 和 openai_responses_llm.py 校验和一致。
 
 ## 合成验证
 
@@ -38,6 +38,6 @@ HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=magpie_extensions.streaming_responses:S
 HINDSIGHT_API_CONSOLIDATION_LLM_MODEL=group/hindsight-long
 ```
 
-整合和去重共享上述设置，影响所有库。不要改全局 provider。上线前应核对自定义工厂未直接转发的 service tier 和 cache affinity、监控中的 provider 名、真实工作负载下的首内容分布及失败重试开销。更新 Hindsight 版本时应复查私有方法签名和 SDK 事件模型。
+整合和去重共享上述 provider 设置，影响所有库。可选设置 `HINDSIGHT_API_CONSOLIDATION_DEDUP_LLM_MODEL`（默认 `group/fast-cheap`）把 `scope="consolidation_dedup"` 的模型单独改写；扩展在 `call()` 中记录请求局部 scope，并在 `_create_response()` 中只对去重请求替换模型。生产自 2026-12-31 UTC 将去重指向 `group/fast-cheap`，普通整合仍用 `group/hindsight-long`，见 [并发与去重分流](p0-p1-20270101.md)。不要改全局 provider。上线前应核对自定义工厂未直接转发的 service tier 和 cache affinity、监控中的 provider 名、真实工作负载下的首内容分布及失败重试开销。更新 Hindsight 版本时应复查私有方法签名和 SDK 事件模型。
 
 本次部署已重建 Hindsight 并验证健康、整合及去重。回退时移除整合 provider 覆盖和扩展挂载，保留方案 A 模型并重建。无需数据库迁移或重启 Magpie。

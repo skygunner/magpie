@@ -1,6 +1,8 @@
 """Hindsight 1.4.1 consolidation transport for Magpie's Responses endpoint."""
 
 import asyncio
+import os
+from contextvars import ContextVar
 from typing import Any
 
 from hindsight_api.engine.llm_interface import ProviderContentPolicyError
@@ -10,6 +12,9 @@ from hindsight_api.engine.providers.openai_responses_llm import (
 )
 from hindsight_api.engine.remote_retry import is_transient_remote_error
 from openai import APIConnectionError, APIError, APIStatusError
+
+_SCOPE = ContextVar("hindsight_llm_scope", default=None)
+_DEDUP_MODEL = os.environ.get("HINDSIGHT_API_CONSOLIDATION_DEDUP_LLM_MODEL", "group/fast-cheap")
 
 _PROGRESS = {
     "response.output_text.delta",
@@ -60,8 +65,17 @@ class StreamingResponsesLLM(OpenAIResponsesLLM):
 
     idle_seconds = 90.0
 
+    async def call(self, *args: Any, **kwargs: Any) -> Any:
+        scope = kwargs.get("scope", args[4] if len(args) > 4 else "memory")
+        token = _SCOPE.set(scope)
+        try:
+            return await super().call(*args, **kwargs)
+        finally:
+            _SCOPE.reset(token)
+
     async def _create_response(self, params: dict[str, Any]) -> Any:
-        body = {**params, "stream": True, "store": False}
+        model = _DEDUP_MODEL if _SCOPE.get() == "consolidation_dedup" else params["model"]
+        body = {**params, "model": model, "stream": True, "store": False}
         if "extra_body" in body:
             body["extra_body"] = {k: v for k, v in body["extra_body"].items() if k not in ("stream", "store")}
         try:
