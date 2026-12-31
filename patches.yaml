@@ -269,6 +269,7 @@ patches:
   - usage detail
   paths:
   - internal/gui/assets/plugins/usage/page.js
+  - internal/gui/assets/plugins/routing/names.js
   - docs/subsystems/gui-shell.md
   - internal/gui/assets/plugins/usage/i18n.js
   - internal/gui/trace.go
@@ -276,6 +277,7 @@ patches:
   - internal/gui/search_row_archive_test.go
   - internal/gui/tests/usage-ledger-detail.test.cjs
   - internal/gui/tests/ledger-retried.test.cjs
+  - internal/gui/tests/routing-deciding.test.cjs
   - internal/gui/tests/usage-routing-visible.test.cjs
   - internal/gui/tests/usage-speed-every-row.test.cjs
   - internal/gui/tests/usage-focus-steady.test.cjs
@@ -283,6 +285,7 @@ patches:
   tests:
   - internal/gui/tests/usage-ledger-detail.test.cjs
   - internal/gui/tests/ledger-retried.test.cjs
+  - internal/gui/tests/routing-deciding.test.cjs
   - internal/gui/search_row_archive_test.go#TestSearchRowKeepsRouteAndArchive
   commits:
   - 0c995ed1e
