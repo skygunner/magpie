@@ -55,10 +55,10 @@ function decidingMs(r) {
 // classifiers took, and the model its usage said it was counted against
 // (counted), are kept there and not in the ledger
 const routesRead = new Map();
-function routeOf(id, time) {
+function routeOf(id, time, refresh = false) {
   const r = window.liveRoute?.(id);
   if (r) return Promise.resolve(r);
-  if (!routesRead.has(id)) {
+  if (refresh || !routesRead.has(id)) {
     routesRead.set(id, fetch("api/gateway/route?id=" + encodeURIComponent(id) + "&day=" + encodeURIComponent(String(time).slice(0, 10)))
       .then((res) => res.ok ? res.json() : null).catch(() => null));
   }
