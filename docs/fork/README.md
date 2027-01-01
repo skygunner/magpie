@@ -2,7 +2,7 @@
 
 当前补丁见 [PATCHES.md](../../PATCHES.md)，源清单为 [patches.yaml](../../patches.yaml)。[正式生产记录](production.json) 绑定实际构建、镜像与观察证据。历史迁移前的逐轮说明见 [归档](archive/patches-through-7744-p4.md)。旧部署流程仅供追溯。
 
-[Hindsight 记忆整合专用路由](evidence/2026-12-29-hindsight-long/README.md) 记录整合和去重共用的模型配置、候选顺序及非流式基线。[B1 流式试运行](evidence/2026-12-29-hindsight-long/b1-trial.md) 记录扩展校验、业务结果和回退步骤。
+Hindsight 扩展已迁至 [skygunner/hindsight-extensions](https://github.com/skygunner/hindsight-extensions)。本分支保留 [B1 历史记录](evidence/2026-12-29-hindsight-long/README.md) 供追溯。扩展变更和回归测试在独立项目维护，网关自身的修改仍按本仓库流程处理。
 
 ## 入口与分工
 
